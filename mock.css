@@ -67,3 +67,37 @@ main.wrap{padding:1.25rem 0 3rem}
 }
 @media(max-width:26rem){.wrap{width:calc(100% - 1.1rem)}.top{font-size:.91rem}.sticky{gap:.4rem;padding:.35rem}.sticky button{padding:.25rem .45rem}.pager{justify-content:flex-start}#flag{order:3}
 }
+/* Keep the current question and answer sheet reachable under the sticky toolbar. */
+#question,#nav-title{scroll-margin-block-start:calc(var(--mock-sticky-height,4rem) + .75rem)}
+.navigator-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem}
+.navigator-head h3{margin:0;font-size:1.06rem}
+#back-to-question{font-size:.88rem}
+.top nav{align-items:center}
+.theme-button{padding:.18rem .65rem}
+.sticky h2{min-width:0}
+#clock,#open-navigator,#open-submit{white-space:nowrap}
+@media(max-width:26rem){
+  .sticky h2{font-size:.84rem;line-height:1.16}
+  #clock{font-size:1rem}
+  #open-navigator,#open-submit{font-size:.88rem}
+}
+
+/* Share the course pages' stored theme preference. */
+body[data-study-dark]{
+  color-scheme:dark;--ink:#e8eefc;--muted:#aebdd7;--stroke:#344969;
+  --paper:#142137;--wash:#1c2c48;--blue:#a8c8ff;--light:#223b5c;
+  --green:#a1ebc9;--mark:#ffe0ab;--over:#ffadba;--ring:#c0d6ff;
+  background:linear-gradient(145deg,#0e182c,#0c1324 72%,#131e32);
+}
+body[data-study-dark] :is(.sitebar,.sticky,button){background:var(--paper)}
+body[data-study-dark] button{border-color:#5c7597}
+body[data-study-dark] button:hover:not(:disabled){background:var(--light)}
+body[data-study-dark] button.primary{background:#205ec9;color:#fff;border-color:#518ce8}
+body[data-study-dark] button.primary:hover:not(:disabled){background:#2969d5}
+body[data-study-dark] :is(.eyebrow,.dimensions li){color:#b0ceff}
+body[data-study-dark] :is(.dimensions li,.option){border-color:var(--stroke)}
+body[data-study-dark] .option:has(input:checked){border-color:#9bbcff}
+body[data-study-dark] :is(.numbers .partial,#flag[aria-pressed=true]){background:#4b3525;border-color:#ac805a}
+body[data-study-dark] .numbers .complete{background:#234337}
+body[data-study-dark] .numbers .marked{border-bottom-color:#edaf73}
+body[data-study-dark] #submit-dialog{background:var(--paper)}

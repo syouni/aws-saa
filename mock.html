@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="学习实验室的 SAA-C03 全真节奏练习：65 道原创题，130 分钟，交卷后看分数与解析。">
   <title>SAA-C03 限时模拟 · 学习实验室</title>
-  <link rel="stylesheet" href="./mock.css">
+  <link rel="stylesheet" href="./mock.css?v=2">
   <script defer src="./practice-config.js"></script>
-  <script defer src="./mock.js"></script>
+  <script defer src="./reading.js?v=2"></script>
+  <script defer src="./mock.js?v=2"></script>
 </head>
 <body>
   <header class="sitebar">
-    <div class="wrap top"><a class="brand" href="./">学习实验室</a><nav aria-label="站内导航"><a href="./saa.html">SAA 教程</a><a href="./practice.html">按题型练习</a></nav></div>
+    <div class="wrap top"><a class="brand" href="./">学习实验室</a><nav aria-label="站内导航"><a href="./saa.html">SAA 教程</a><a href="./practice.html">按题型练习</a><button type="button" class="theme-button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div>
   </header>
   <main class="wrap">
     <section class="card hero" id="intro">
@@ -29,6 +30,7 @@
       <div class="sticky">
         <h2 id="exam-title">SAA-C03 模拟</h2>
         <p id="clock" role="timer" aria-label="剩余时间" aria-live="off">130:00</p>
+        <button type="button" id="open-navigator" aria-controls="navigator">答题卡</button>
         <button type="button" id="open-submit">交卷</button>
       </div>
       <p class="muted" id="draw-note"></p>
@@ -41,7 +43,7 @@
           <div class="action-row pager"><button type="button" id="previous">上一题</button><button type="button" id="flag" aria-pressed="false">标记稍后查看</button><button type="button" id="next" class="primary">下一题</button></div>
         </article>
         <aside class="card question-nav" aria-labelledby="nav-title">
-          <h3 id="nav-title">答题卡</h3><p id="answer-count"></p><div id="navigator" class="numbers"></div><p class="muted legend">● 已答　◐ 未选满　⚑ 已标记</p>
+          <div class="navigator-head"><h3 id="nav-title" tabindex="-1">答题卡</h3><button type="button" id="back-to-question">回到当前题</button></div><p id="answer-count"></p><div id="navigator" class="numbers"></div><p class="muted legend">● 已答　◐ 未选满　⚑ 已标记</p>
         </aside>
       </div>
     </section>

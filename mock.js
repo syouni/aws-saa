@@ -131,6 +131,12 @@ function selectionNote(q){
   const n=(data.current.answers[q.id]||[]).length;
   by('selection-note').textContent='已选 '+n+' / '+q.correct.length;
 }
+function focusExamItem(id){
+  const node=by(id), bar=by('open-submit').closest('.sticky');
+  by('exam').style.setProperty('--mock-sticky-height',bar.offsetHeight+'px');
+  node.focus({preventScroll:true});
+  node.scrollIntoView({block:'start',behavior:'instant'});
+}
 function renderQuestion(focus){
   if(!timer())return;
   const a=data.current,q=a.questions[a.pos],box=by('option-list'),answer=a.answers[q.id]||[];
@@ -150,7 +156,7 @@ function renderQuestion(focus){
   by('flag').textContent=marked?'取消标记':'标记稍后查看';
   by('previous').disabled=a.pos===0;by('next').disabled=a.pos===64;
   selectionNote(q);setNavigator();
-  if(focus)by('question').focus();
+  if(focus)focusExamItem('question');
 }
 function jump(i){
   if(!timer()||!Number.isInteger(i)||i<0||i>=65)return;
@@ -245,6 +251,8 @@ function bind(){
     const a=data.current,id=a.questions[a.pos].id;a.flags[id]=!a.flags[id];save();
     by('flag').setAttribute('aria-pressed',String(a.flags[id]));by('flag').textContent=a.flags[id]?'取消标记':'标记稍后查看';setNavigator();
   });
+  by('open-navigator').addEventListener('click',()=>{if(timer())focusExamItem('nav-title');});
+  by('back-to-question').addEventListener('click',()=>{if(timer())focusExamItem('question');});
   by('open-submit').addEventListener('click',()=>{
     if(!timer())return;
     const s=stats(data.current);by('submit-text').textContent='已答 '+s.answered+' / 65，'+(65-s.answered)+' 道未答或未选满。交卷后不能修改。';
