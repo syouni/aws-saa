@@ -28,9 +28,12 @@
     const correct = [...current].filter(([id,a]) => isCorrect(byId.get(id), a.selected)).length;
     el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`;
   }
+  function addedScenario(q) {
+    return q.category === 'scenario' && q.id >= 'saa-v1-052' && q.id <= 'saa-v1-083';
+  }
   function resetRange() {
     const f = el('filter').value, category = el('catalog-type').value, l = latest(), oldId = state.current?.id;
-    state.shown = bank.filter(q => (category === 'all' || q.category === category) &&
+    state.shown = bank.filter(q => (category === 'all' || (category === 'new' ? addedScenario(q) : q.category === category)) &&
       (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected))));
     state.filteredDirty = false;
     renderQuestion(Math.max(0,state.shown.findIndex(q => q.id === oldId)),false);
@@ -214,10 +217,15 @@
     const config=window.SAA_SUPABASE;
     const onlineCatalog = await loadCatalog(config);
     const available = new Set(bank.map(q => q.category));
-    [...el('catalog-type').options].forEach(option => {
+    if (bank.some(addedScenario)) available.add('new');
+    const categorySelect = el('catalog-type');
+    [...categorySelect.options].forEach(option => {
       option.disabled = option.value !== 'all' && !available.has(option.value);
     });
-    el('catalog-type').disabled = !onlineCatalog;
+    if (available.has('new') && new URLSearchParams(window.location.search).get('set') === 'new') {
+      categorySelect.value = 'new';
+    }
+    categorySelect.disabled = !onlineCatalog;
     el('filter').disabled = false;
     el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
       '完整题库暂时连不上，先练本地基础题。刷新页面可重试。';
