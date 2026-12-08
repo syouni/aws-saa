@@ -121,7 +121,7 @@
       }
       window.STUDY_TRACK=Object.freeze({slug,questions:course.questions,domainTitle,domainIds:course.domains.map(d=>d.id)});
       const engine=document.createElement('script');
-      engine.src='./practice.js?v=7';
+      engine.src='./practice.js?v=8';
       engine.onerror=()=>{byId('catalog-status').textContent='练习组件没载入。请刷新页面重试。';};
       document.head.append(engine);
     }catch{loading.hidden=false;loading.textContent='这条学习路线暂时打不开。请刷新页面，或者回首页。';}

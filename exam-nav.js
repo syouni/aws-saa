@@ -31,10 +31,11 @@
   const examNav = make('nav', 'exam-nav__exams');
   examNav.setAttribute('aria-label', '切换考试');
   const exams = make('div', 'exam-nav__grid');
+  const examLinks = new Map();
   for (const [key, exam] of Object.entries(routes)) {
     const active = key === slug;
-    // Stay in question practice when switching exams from practice or a mock.
-    const node = active ? make('span') : link('', mode === 'learn' ? exam.learn : exam.practice);
+    const node = active ? make('span') : link('', exam.learn);
+    if (!active) examLinks.set(key, node);
     node.className = 'exam-nav__exam';
     node.dataset.exam = key;
     if (active) node.setAttribute('aria-current', 'true');
@@ -65,7 +66,13 @@
   }
   function renderCurrentView() {
     const hash = location.hash.slice(1);
-    const current = mode === 'learn' && ['glossary','resources'].includes(hash) ? hash : mode;
+    const reference = mode === 'learn' && ['glossary','resources'].includes(hash);
+    const current = reference ? hash : mode;
+    // Keep the current view when changing exams; mock is only available for SAA.
+    for (const [key, node] of examLinks) {
+      const exam = routes[key];
+      node.href = mode === 'learn' ? exam.learn + (reference ? '#' + hash : '') : exam.practice;
+    }
     for (const node of views.children) {
       if (node.dataset.view === current) node.setAttribute('aria-current', 'page');
       else node.removeAttribute('aria-current');

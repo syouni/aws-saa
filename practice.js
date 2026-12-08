@@ -11,7 +11,7 @@
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
-  const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, filteredDirty: false };
+  const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, reviewingOutsideRange: false };
   let sdkLoad, rerun = false;
   const key = user => prefix + (user?.id || 'guest');
   const read = user => {
@@ -44,12 +44,50 @@
     if (/^exp-[1-4]$/.test(group)) return expansionScenario(q) && q.domain === Number(group.slice(-1));
     return q.category === group;
   }
-  function resetRange() {
-    const f = el('filter').value, category = el('catalog-type').value, l = latest(), oldId = state.current?.id;
-    state.shown = bank.filter(q => matchesGroup(q, category) &&
+  function filteredRange() {
+    const f = el('filter').value, category = el('catalog-type').value, l = latest();
+    return bank.filter(q => matchesGroup(q, category) &&
       (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected))));
-    state.filteredDirty = false;
-    renderQuestion(Math.max(0,state.shown.findIndex(q => q.id === oldId)),false);
+  }
+  function resetRange() {
+    const current=state.current;
+    state.shown=filteredRange();
+    state.reviewingOutsideRange=false;
+    renderQuestion(Math.max(0,state.shown.indexOf(current)),false);
+  }
+  function updateRangeControls(index) {
+    const q=state.current;
+    el('previous').disabled=!q || index<=0;
+    el('next').disabled=!q || index>=state.shown.length-1;
+    el('counter').textContent=!q ? '' : state.reviewingOutsideRange
+      ? `当前题已移出筛选 · 符合条件的题还剩 ${state.shown.length-1} 道`
+      : `${index+1} / ${state.shown.length} · ${q.topic}`;
+  }
+  function refreshRangeForReview() {
+    const current=state.current;
+    if(!current) {resetRange();return;}
+    const range=filteredRange();
+    let i=range.indexOf(current);
+    state.reviewingOutsideRange=i<0;
+    if(state.reviewingOutsideRange) {
+      // Keep the explanation and selections visible until the learner moves on.
+      const remaining=new Set(range);
+      const next=bank.slice(bank.indexOf(current)+1).find(q=>remaining.has(q));
+      i=next ? range.indexOf(next) : range.length;
+      range.splice(i,0,current);
+    }
+    state.shown=range;
+    updateRangeControls(i);
+  }
+  function moveQuestion(delta) {
+    const current=state.current;
+    const target=state.shown[state.shown.indexOf(current)+delta];
+    if(!current || !target) return;
+    if(state.reviewingOutsideRange) {
+      state.shown=state.shown.filter(q=>q!==current);
+      state.reviewingOutsideRange=false;
+    }
+    renderQuestion(state.shown.indexOf(target),true);
   }
   function renderQuestion(index, focus) {
     state.current = state.shown[index] || null;
@@ -57,9 +95,7 @@
     el('choices').querySelectorAll('label').forEach(n => n.remove());
     el('feedback').hidden = true;
     el('quiz-form').hidden = !q;
-    el('previous').disabled = !q || index <= 0;
-    el('next').disabled = !q || index >= state.shown.length - 1;
-    el('counter').textContent = q ? `${index + 1} / ${state.shown.length} · ${q.topic}` : '';
+    updateRangeControls(index);
     el('question-title').textContent = q?.prompt || '这个范围暂时没有题目。';
     el('choice-legend').textContent = q ? (q.correct.length > 1 ? '多选题（选 ' + q.correct.length + ' 项）' : '单选题') : '';
     el('check').disabled = false;
@@ -122,7 +158,7 @@
       for(const a of remote) merged.set(a.attempt_id,a);
       state.data=[...merged.values()];
       persist(); renderStats();
-      if (state.current === null && !state.filteredDirty) resetRange();
+      refreshRangeForReview();
       el('sync-status').textContent = state.data.some(a=>a.pending) ? '有新记录等待同步。' : '已同步，可在另一台设备登录查看。';
     } catch {
       if(current()) el('sync-status').textContent='暂时无法同步；本机记录保留。请检查连接后点「重新同步」。';
@@ -143,15 +179,15 @@
     el('check').disabled=true;
     state.data.push({attempt_id:crypto.randomUUID(),question_id:q.id,selected,answered_at:new Date().toISOString(),pending:!!state.user});
     const saved = persist();
-    state.filteredDirty=true;
     renderStats();
+    refreshRangeForReview();
     if(state.user) sync();
     else if(saved) el('sync-status').textContent='已保存在当前浏览器。';
   });
   el('catalog-type').addEventListener('change', resetRange);
   el('filter').addEventListener('change',resetRange);
-  el('previous').addEventListener('click',()=>renderQuestion(state.shown.indexOf(state.current)-1,true));
-  el('next').addEventListener('click',()=>renderQuestion(state.shown.indexOf(state.current)+1,true));
+  el('previous').addEventListener('click',()=>moveQuestion(-1));
+  el('next').addEventListener('click',()=>moveQuestion(1));
   el('sync-now').addEventListener('click',sync);
   window.addEventListener('online',sync);
   el('sign-in').addEventListener('submit',async e=>{
