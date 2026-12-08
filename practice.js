@@ -1,11 +1,12 @@
 'use strict';
 (function () {
-  const bank = (window.BANK || []).map((entry, i) => ({
+  const fallbackBank = (window.BANK || []).map((entry, i) => ({
     // Stable IDs: append new questions; do not reorder existing entries.
-    id: 'saa-v1-' + String(i + 1).padStart(3, '0'), topic: entry[1],
+    id: 'saa-v1-' + String(i + 1).padStart(3, '0'), topic: entry[1], category: 'warmup',
     prompt: entry[2], choices: entry[3], correct: entry[4], explanation: entry[5]
   }));
-  const byId = new Map(bank.map(q => [q.id, q]));
+  let bank = fallbackBank;
+  let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
   const prefix = 'saa-practice-v1:';
   const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, filteredDirty: false };
@@ -28,8 +29,9 @@
     el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`;
   }
   function resetRange() {
-    const f = el('filter').value, l = latest(), oldId = state.current?.id;
-    state.shown = bank.filter(q => f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected)));
+    const f = el('filter').value, category = el('catalog-type').value, l = latest(), oldId = state.current?.id;
+    state.shown = bank.filter(q => (category === 'all' || q.category === category) &&
+      (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected))));
     state.filteredDirty = false;
     renderQuestion(Math.max(0,state.shown.findIndex(q => q.id === oldId)),false);
   }
@@ -128,6 +130,7 @@
     if(state.user) sync();
     else if(saved) el('sync-status').textContent='已保存在当前浏览器。';
   });
+  el('catalog-type').addEventListener('change', resetRange);
   el('filter').addEventListener('change',resetRange);
   el('previous').addEventListener('click',()=>renderQuestion(state.shown.indexOf(state.current)-1,true));
   el('next').addEventListener('click',()=>renderQuestion(state.shown.indexOf(state.current)+1,true));
@@ -165,10 +168,61 @@
       document.head.append(s);
     });
   }
+  function configValid(config) {
+    return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config?.url || '') &&
+      /^sb_publishable_[A-Za-z0-9_-]+$/.test(config?.publishableKey || '');
+  }
+  async function loadCatalog(config) {
+    if (!configValid(config)) return false;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const query = new URLSearchParams({
+        select: 'id,topic,prompt,category,explanation,saa_catalog_options(position,label,is_correct)',
+        order: 'id.asc'
+      });
+      const response = await fetch(config.url + '/rest/v1/saa_catalog_questions?' + query, {
+        headers: {apikey: config.publishableKey}, signal: controller.signal
+      });
+      if (!response.ok) return false;
+      const rows = await response.json();
+      if (!Array.isArray(rows) || rows.length <= fallbackBank.length) return false;
+      const remote = rows.map(row => {
+        const {id, topic, prompt, category, explanation} = row;
+        const options = [...row.saa_catalog_options].sort((a, b) => a.position - b.position);
+        const correct = options.filter(option => option.is_correct === true).map(option => option.position);
+        if (!/^saa-v1-[0-9]{3}$/.test(id) || !['warmup','review','scenario'].includes(category) ||
+            ![topic,prompt,explanation].every(value => typeof value === 'string' && value.trim()) ||
+            options.length < 2 || options.length > 5 ||
+            !options.every((option, i) => option.position === i && typeof option.label === 'string' && option.label.trim()) ||
+            !correct.length || correct.length === options.length) throw Error('Invalid catalog');
+        return {id,topic,prompt,category,explanation,choices:options.map(option => option.label),correct};
+      });
+      const nextById = new Map(remote.map(q => [q.id, q]));
+      if (nextById.size !== remote.length || !fallbackBank.every(q => nextById.has(q.id))) return false;
+      bank = remote;
+      byId = nextById;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function init(){
-    state.data=read(null); renderStats(); resetRange(); describeAccount();
+    state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
-    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config?.url || '') || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(config?.publishableKey || '')) return;
+    const onlineCatalog = await loadCatalog(config);
+    const available = new Set(bank.map(q => q.category));
+    [...el('catalog-type').options].forEach(option => {
+      option.disabled = option.value !== 'all' && !available.has(option.value);
+    });
+    el('catalog-type').disabled = !onlineCatalog;
+    el('filter').disabled = false;
+    el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
+      '完整题库暂时连不上，先练本地基础题。刷新页面可重试。';
+    renderStats(); resetRange();
+    if (!configValid(config)) return;
     try{
       const sdk=await loadSDK();
       state.client=sdk.createClient(config.url,config.publishableKey,{auth:{storageKey:'aws-saa-site-auth-v1'}});
