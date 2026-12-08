@@ -109,13 +109,20 @@
               if(location.hash===initialAnchor&&Math.abs(window.scrollY-loadingScrollY)<4) section.scrollIntoView();
             });
           });
-        } else if(initialAnchor.startsWith('#section-')) {
+        } else if(initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
           requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});
         }
         return;
       }
       byId('study-practice').hidden=false;
       byId('title').textContent=course.exam+' 中文练习';
+      const from=course.chapters.find(c=>c.id===qs.get('from'));
+      if(from) {
+        const back=byId('chapter-back');
+        back.href=prefix+'#section-'+from.id;
+        back.textContent='← 返回章节：'+from.title;
+        byId('chapter-origin').hidden=false;
+      }
       for(const d of course.domains) {
         const o=document.createElement('option');o.value=d.id;o.textContent=d.title;byId('catalog-type').append(o);
       }

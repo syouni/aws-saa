@@ -127,3 +127,12 @@ h1{font-size:clamp(2.75rem,7.7vw,5.55rem);line-height:1.05;letter-spacing:-.04em
 @media(prefers-reduced-motion:no-preference){
   .primary,.outline,.ref-card{transition:background-color .14s,border-color .14s}
 }
+
+
+/* Match the four exam cards without adding extra buttons to the main roadmap. */
+.ref-course{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:.78rem;padding:.75rem .82rem}
+.ref-course>strong{font-family:ui-monospace,monospace;font-size:.93rem}
+.ref-course>div{display:flex;flex-wrap:wrap;gap:0 .82rem;margin-top:.15rem}
+.ref-course a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue-ink);text-decoration:underline;text-underline-offset:.2em;font-size:.88rem}
+.reference-tools{margin-top:.7rem}
+@media(min-width:960px){.reference-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -50,7 +50,7 @@
   const views = make('div','exam-nav__tabs');
   const intra = id => (mode === 'learn' ? '' : route.learn) + '#' + id;
   const options = [
-    ['learn','教程',route.learn], ['practice','刷题',route.practice],
+    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice],
     ['glossary','缩写速查',intra('glossary')], ['resources','中文资料',intra('resources')]
   ];
   if (route.mock) options.splice(2, 0, ['mock','限时模拟',route.mock]);
@@ -58,7 +58,7 @@
     const node = link(title, href);
     node.dataset.view = key;
     // Re-selecting the current page does not discard a filter or restart the view.
-    if (!['glossary','resources'].includes(key)) node.addEventListener('click', event => {
+    if (key === 'practice' || key === 'mock') node.addEventListener('click', event => {
       if (node.getAttribute('aria-current') === 'page' &&
           !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault();
     });
@@ -66,12 +66,13 @@
   }
   function renderCurrentView() {
     const hash = location.hash.slice(1);
-    const reference = mode === 'learn' && ['glossary','resources'].includes(hash);
-    const current = reference ? hash : mode;
+    const section = hash === 'resources' ? 'resources' :
+      hash === 'glossary' || (slug === 'saa' && /^term-[a-z0-9-]+$/.test(hash) && document.getElementById(hash)) ? 'glossary' : '';
+    const current = mode === 'learn' && section ? section : mode;
     // Keep the current view when changing exams; mock is only available for SAA.
     for (const [key, node] of examLinks) {
       const exam = routes[key];
-      node.href = mode === 'learn' ? exam.learn + (reference ? '#' + hash : '') : exam.practice;
+      node.href = mode === 'learn' ? exam.learn + (section ? '#' + section : hash === 'chapters' ? '#chapters' : '') : exam.practice;
     }
     for (const node of views.children) {
       if (node.dataset.view === current) node.setAttribute('aria-current', 'page');
@@ -83,4 +84,23 @@
   viewNav.append(views);
   mount.replaceChildren(examNav,viewNav);
   mount.hidden = false;
+  if (mode === 'learn' && typeof IntersectionObserver !== 'undefined') {
+    mount.id = 'exam-navigation';
+    mount.tabIndex = -1;
+    const back = link('考试导航 ↑', '#exam-navigation');
+    back.className = 'exam-nav-back';
+    back.hidden = true;
+    document.body.append(back);
+    const observer = new IntersectionObserver(([entry]) => {
+      back.hidden = entry.isIntersecting || entry.boundingClientRect.bottom >= 0;
+    });
+    observer.observe(mount);
+    back.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Returning to the controls must not discard the current reference URL.
+      mount.focus({preventScroll:true});
+      mount.scrollIntoView({block:'start',behavior:'instant'});
+    });
+  }
 })();
