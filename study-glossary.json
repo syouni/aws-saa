@@ -1,0 +1,620 @@
+{
+  "dva": [
+    {
+      "term": "DVA",
+      "full": "AWS Certified Developer – Associate",
+      "zh": "AWS 认证开发人员（助理级）",
+      "use": "DVA-C03 是这门课程对应的考试代码，关注应用开发、部署、权限与故障排查。"
+    },
+    {
+      "term": "AI",
+      "full": "Artificial Intelligence",
+      "zh": "人工智能",
+      "use": "用模型辅助分析日志或整理需求。让模型提出建议，让业务系统校验和执行。"
+    },
+    {
+      "term": "API",
+      "full": "Application Programming Interface",
+      "zh": "应用程序编程接口",
+      "use": "Vue 通过接口提交订单，后端校验权限和参数后返回结果。"
+    },
+    {
+      "term": "ARN",
+      "full": "Amazon Resource Name",
+      "zh": "亚马逊资源名称",
+      "use": "IAM 策略用 ARN 指向具体的队列、函数或其他 AWS 资源。"
+    },
+    {
+      "term": "AWS",
+      "full": "Amazon Web Services",
+      "zh": "亚马逊云科技",
+      "use": "本课程的云平台名称；考试介绍与服务文档以 AWS 官方更新为准。"
+    },
+    {
+      "term": "CI",
+      "full": "Continuous Integration",
+      "zh": "持续集成",
+      "use": "代码合并后自动构建和跑测试，尽早发现不兼容的变更。"
+    },
+    {
+      "term": "CI/CD",
+      "full": "Continuous Integration / Continuous Delivery or Continuous Deployment",
+      "zh": "持续集成／持续交付或持续部署",
+      "use": "CD 可指通过验收后随时可发，也可指通过门禁后自动发；区分是否保留人工审批。"
+    },
+    {
+      "term": "CORS",
+      "full": "Cross-Origin Resource Sharing",
+      "zh": "跨源资源共享",
+      "use": "Vue 与 API 的域名不同时，浏览器依据服务端响应头决定是否让页面读取结果。"
+    },
+    {
+      "term": "ECS",
+      "full": "Amazon Elastic Container Service",
+      "zh": "亚马逊弹性容器服务",
+      "use": "用它运行容器化服务；发布失败时回滚到已验证的任务定义和镜像。"
+    },
+    {
+      "term": "FIFO",
+      "full": "First In, First Out",
+      "zh": "先进先出",
+      "use": "SQS FIFO 队列在同一个消息组内保序；多个消息组可以并行处理。"
+    },
+    {
+      "term": "GSI",
+      "full": "Global Secondary Index",
+      "zh": "全局二级索引",
+      "use": "给 DynamoDB 增加另一种查询方式，例如按 customerId 找订单，不必扫描整张表。"
+    },
+    {
+      "term": "HTTP",
+      "full": "Hypertext Transfer Protocol",
+      "zh": "超文本传输协议",
+      "use": "API 请求和响应使用的协议；读、写的处理方式要结合请求方法与状态码看。"
+    },
+    {
+      "term": "IAM",
+      "full": "Identity and Access Management",
+      "zh": "身份和访问管理",
+      "use": "给应用分配 IAM 角色，只准它调用必要的服务和资源。"
+    },
+    {
+      "term": "ID",
+      "full": "Identifier",
+      "zh": "标识符",
+      "use": "用订单 ID 标识订单；重试同一个请求时，用幂等键避免重复写入。"
+    },
+    {
+      "term": "JAR",
+      "full": "Java Archive",
+      "zh": "Java 归档文件",
+      "use": "Spring Boot 常把代码和依赖打成 JAR；发布或回滚时要能够找回同一构建产物。"
+    },
+    {
+      "term": "JSON",
+      "full": "JavaScript Object Notation",
+      "zh": "JavaScript 对象表示法",
+      "use": "常用于接口负载、结构化日志和事件消息。"
+    },
+    {
+      "term": "JWT",
+      "full": "JSON Web Token",
+      "zh": "JSON Web 令牌",
+      "use": "客户端可携带它向 API 表明身份；后端要校验签名、过期时间和适用对象。"
+    },
+    {
+      "term": "KMS",
+      "full": "AWS Key Management Service",
+      "zh": "AWS 密钥管理服务",
+      "use": "使用服务端加密时还要确认谁有权使用对应的密钥。"
+    },
+    {
+      "term": "OIDC",
+      "full": "OpenID Connect",
+      "zh": "基于 OAuth 2.0 的身份认证协议",
+      "use": "让流水线用外部身份换取 AWS 临时凭证，而不是把长期访问密钥放进仓库。"
+    },
+    {
+      "term": "POST",
+      "full": "POST (HTTP request method)",
+      "zh": "HTTP 请求方法；不是缩写",
+      "use": "常用来提交数据或创建资源；超时后重试不天然安全，需要幂等设计。"
+    },
+    {
+      "term": "S3",
+      "full": "Amazon Simple Storage Service",
+      "zh": "亚马逊简单存储服务",
+      "use": "把构建产物、日志归档或文件存为对象；访问策略和保留规则要分别设置。"
+    },
+    {
+      "term": "SAM",
+      "full": "AWS Serverless Application Model",
+      "zh": "AWS 无服务器应用模型",
+      "use": "用模板声明 Lambda、API 等资源，并把构建与部署纳入可重复的流程。"
+    },
+    {
+      "term": "SDK",
+      "full": "Software Development Kit",
+      "zh": "软件开发工具包",
+      "use": "Java 服务通过 AWS SDK 调用 DynamoDB 等服务，不用手写每次请求的签名逻辑。"
+    },
+    {
+      "term": "SLA",
+      "full": "Service Level Agreement",
+      "zh": "服务等级协议",
+      "use": "这是对外承诺的服务约定，可能含补偿条款；不要和内部目标 SLO 混淆。"
+    },
+    {
+      "term": "SNS",
+      "full": "Amazon Simple Notification Service",
+      "zh": "亚马逊简单通知服务",
+      "use": "通过一个主题把事件分发给多个订阅者，需要独立消费时可各接一个队列。"
+    },
+    {
+      "term": "SPA",
+      "full": "Single-Page Application",
+      "zh": "单页应用",
+      "use": "Vue 站点可做成 SPA；前端路由和 API 身份验证是两件事。"
+    },
+    {
+      "term": "SQS",
+      "full": "Amazon Simple Queue Service",
+      "zh": "亚马逊简单队列服务",
+      "use": "让生产者与消费者解耦；处理任务失败后可重新投递，因此写入逻辑应能处理重复消息。"
+    },
+    {
+      "term": "SSE",
+      "full": "Server-Side Encryption",
+      "zh": "服务器端加密",
+      "use": "在服务端存盘时加密；SSE-KMS 使用 KMS 密钥，还需管理使用权限。"
+    }
+  ],
+  "sap": [
+    {
+      "term": "SAP",
+      "full": "AWS Certified Solutions Architect – Professional",
+      "zh": "AWS 认证解决方案架构师（专业级）",
+      "use": "SAP-C03 是这门课程对应的考试代码，关注多账户架构、迁移、治理与优化。"
+    },
+    {
+      "term": "AI",
+      "full": "Artificial Intelligence",
+      "zh": "人工智能",
+      "use": "用模型辅助分析日志或整理需求。让模型提出建议，让业务系统校验和执行。"
+    },
+    {
+      "term": "ML",
+      "full": "Machine Learning",
+      "zh": "机器学习",
+      "use": "从数据学习并做预测；设计推理应用时还要验证模型效果、成本和延迟。"
+    },
+    {
+      "term": "API",
+      "full": "Application Programming Interface",
+      "zh": "应用程序编程接口",
+      "use": "Vue 通过接口提交订单，后端校验权限和参数后返回结果。"
+    },
+    {
+      "term": "AWS",
+      "full": "Amazon Web Services",
+      "zh": "亚马逊云科技",
+      "use": "本课程的云平台名称；考试介绍与服务文档以 AWS 官方更新为准。"
+    },
+    {
+      "term": "BGP",
+      "full": "Border Gateway Protocol",
+      "zh": "边界网关协议",
+      "use": "混合网络中用它交换路由；链路存在不代表正确网段已被通告。"
+    },
+    {
+      "term": "CDC",
+      "full": "Change Data Capture",
+      "zh": "变更数据捕获",
+      "use": "数据库完成全量迁移后继续同步新增、更新和删除，以缩短最终停写时间。"
+    },
+    {
+      "term": "CIDR",
+      "full": "Classless Inter-Domain Routing",
+      "zh": "无类别域间路由",
+      "use": "10.0.0.0/16 这类写法定义地址范围；要避免多个 VPC 或本地机房网段重叠。"
+    },
+    {
+      "term": "CPU",
+      "full": "Central Processing Unit",
+      "zh": "中央处理器",
+      "use": "CPU 利用率持续高时先结合延迟和负载判断瓶颈，别只看到告警就扩容。"
+    },
+    {
+      "term": "DDL",
+      "full": "Data Definition Language",
+      "zh": "数据定义语言",
+      "use": "CREATE TABLE、ALTER TABLE 等会改表结构；迁移时要单独检查结构变化能否被同步。"
+    },
+    {
+      "term": "DLQ",
+      "full": "Dead-Letter Queue",
+      "zh": "死信队列",
+      "use": "把反复处理失败的消息隔离起来，先查原因，再决定是否重放。"
+    },
+    {
+      "term": "DMS",
+      "full": "AWS Database Migration Service",
+      "zh": "AWS 数据库迁移服务",
+      "use": "做全量迁移和持续复制；切换前要核对复制延迟和数据一致性。"
+    },
+    {
+      "term": "DNS",
+      "full": "Domain Name System",
+      "zh": "域名系统",
+      "use": "把域名解析到目标服务；切换站点前要考虑旧记录的缓存时间。"
+    },
+    {
+      "term": "DX",
+      "full": "AWS Direct Connect",
+      "zh": "AWS 专线连接",
+      "use": "为本地机房到 AWS 提供专用连接；如果有加密要求，要单独设计加密方案。"
+    },
+    {
+      "term": "EC2",
+      "full": "Amazon Elastic Compute Cloud",
+      "zh": "亚马逊弹性计算云",
+      "use": "运行虚拟机；迁移或自动扩缩时要考虑实例配置、镜像与应用启动时间。"
+    },
+    {
+      "term": "FIFO",
+      "full": "First In, First Out",
+      "zh": "先进先出",
+      "use": "SQS FIFO 队列在同一个消息组内保序；多个消息组可以并行处理。"
+    },
+    {
+      "term": "GB",
+      "full": "Gigabyte",
+      "zh": "千兆字节／吉字节",
+      "use": "估算数据量和费用时先确认厂商使用 GB 还是 GiB，不要把容量和流量混在一起。"
+    },
+    {
+      "term": "HTTP",
+      "full": "Hypertext Transfer Protocol",
+      "zh": "超文本传输协议",
+      "use": "API 请求和响应使用的协议；读、写的处理方式要结合请求方法与状态码看。"
+    },
+    {
+      "term": "IAM",
+      "full": "Identity and Access Management",
+      "zh": "身份和访问管理",
+      "use": "给应用分配 IAM 角色，只准它调用必要的服务和资源。"
+    },
+    {
+      "term": "ID",
+      "full": "Identifier",
+      "zh": "标识符",
+      "use": "用订单 ID 标识订单；重试同一个请求时，用幂等键避免重复写入。"
+    },
+    {
+      "term": "IP",
+      "full": "Internet Protocol",
+      "zh": "互联网协议",
+      "use": "排查跨网互通时，要一起确认源和目的 IP、路由与安全规则。"
+    },
+    {
+      "term": "KMS",
+      "full": "AWS Key Management Service",
+      "zh": "AWS 密钥管理服务",
+      "use": "使用服务端加密时还要确认谁有权使用对应的密钥。"
+    },
+    {
+      "term": "NAT",
+      "full": "Network Address Translation",
+      "zh": "网络地址转换",
+      "use": "私有子网的应用需要主动访问公网时，可用 NAT；这不会把应用开放给公网入站。"
+    },
+    {
+      "term": "OU",
+      "full": "Organizational Unit",
+      "zh": "组织单位",
+      "use": "在 AWS Organizations 中给同类账号分组，便于统一施加治理策略。"
+    },
+    {
+      "term": "PDF",
+      "full": "Portable Document Format",
+      "zh": "可移植文档格式",
+      "use": "保留文档布局的文件格式；在灾备演练里，文档归档与在线数据库恢复是两类需求。"
+    },
+    {
+      "term": "PII",
+      "full": "Personally Identifiable Information",
+      "zh": "可识别个人身份的信息",
+      "use": "把提示词或日志送到外部服务前，先检查是否含姓名、证件号等可识别信息。"
+    },
+    {
+      "term": "RAG",
+      "full": "Retrieval-Augmented Generation",
+      "zh": "检索增强生成",
+      "use": "先检索有权限查看的资料，再把检索结果交给模型生成回复。"
+    },
+    {
+      "term": "RPO",
+      "full": "Recovery Point Objective",
+      "zh": "恢复点目标",
+      "use": "RPO 为 5 分钟表示设计上最多允许丢失故障前约 5 分钟的数据。"
+    },
+    {
+      "term": "RTO",
+      "full": "Recovery Time Objective",
+      "zh": "恢复时间目标",
+      "use": "RTO 为 30 分钟表示目标是在故障后 30 分钟内恢复服务。"
+    },
+    {
+      "term": "S3",
+      "full": "Amazon Simple Storage Service",
+      "zh": "亚马逊简单存储服务",
+      "use": "把构建产物、日志归档或文件存为对象；访问策略和保留规则要分别设置。"
+    },
+    {
+      "term": "SCP",
+      "full": "Service Control Policy",
+      "zh": "服务控制策略",
+      "use": "给成员账户的权限设置上限，并不直接给用户授予操作权限。"
+    },
+    {
+      "term": "SLI",
+      "full": "Service Level Indicator",
+      "zh": "服务等级指标",
+      "use": "实际观测到的量，例如成功请求比例或延迟达标比例。"
+    },
+    {
+      "term": "SLO",
+      "full": "Service Level Objective",
+      "zh": "服务等级目标",
+      "use": "给指标设目标，例如「30 天内 99.9% 的请求成功」。"
+    },
+    {
+      "term": "SNS",
+      "full": "Amazon Simple Notification Service",
+      "zh": "亚马逊简单通知服务",
+      "use": "通过一个主题把事件分发给多个订阅者，需要独立消费时可各接一个队列。"
+    },
+    {
+      "term": "SQS",
+      "full": "Amazon Simple Queue Service",
+      "zh": "亚马逊简单队列服务",
+      "use": "让生产者与消费者解耦；处理任务失败后可重新投递，因此写入逻辑应能处理重复消息。"
+    },
+    {
+      "term": "SSE",
+      "full": "Server-Side Encryption",
+      "zh": "服务器端加密",
+      "use": "在服务端存盘时加密；SSE-KMS 使用 KMS 密钥，还需管理使用权限。"
+    },
+    {
+      "term": "TB",
+      "full": "Terabyte",
+      "zh": "太字节",
+      "use": "评估大规模迁移时，用数据量和有效吞吐粗算传输时间，并预留验证时间。"
+    },
+    {
+      "term": "TCO",
+      "full": "Total Cost of Ownership",
+      "zh": "总拥有成本",
+      "use": "比较方案别只盯云账单，还要算运维、迁移、数据传输和故障成本。"
+    },
+    {
+      "term": "TCP",
+      "full": "Transmission Control Protocol",
+      "zh": "传输控制协议",
+      "use": "如果题目要求转发四层 TCP 流量，别把它当 HTTP 路径路由题。"
+    },
+    {
+      "term": "TGW",
+      "full": "AWS Transit Gateway",
+      "zh": "AWS 中转网关",
+      "use": "把多个 VPC 和本地网络接到集中枢纽；是否互通仍取决于路由设计。"
+    },
+    {
+      "term": "TTL",
+      "full": "Time to Live",
+      "zh": "生存时间",
+      "use": "在 DNS 中指可以缓存多久；在 DynamoDB 中可标记过期时间，但不承诺到点立即删除。"
+    },
+    {
+      "term": "VPC",
+      "full": "Virtual Private Cloud",
+      "zh": "虚拟私有云",
+      "use": "AWS 内的隔离网络空间；子网、路由表与连接方式会决定流量走向。"
+    },
+    {
+      "term": "VPN",
+      "full": "Virtual Private Network",
+      "zh": "虚拟专用网络",
+      "use": "通过加密隧道连接本地与云端网络；要考虑冗余、路由与吞吐要求。"
+    }
+  ],
+  "dop": [
+    {
+      "term": "DOP",
+      "full": "AWS Certified DevOps Engineer – Professional",
+      "zh": "AWS 认证 DevOps 工程师（专业级）",
+      "use": "DOP-C02 是这门课程对应的考试代码，重点是自动交付、监控、恢复与合规。"
+    },
+    {
+      "term": "API",
+      "full": "Application Programming Interface",
+      "zh": "应用程序编程接口",
+      "use": "Vue 通过接口提交订单，后端校验权限和参数后返回结果。"
+    },
+    {
+      "term": "AWS",
+      "full": "Amazon Web Services",
+      "zh": "亚马逊云科技",
+      "use": "本课程的云平台名称；考试介绍与服务文档以 AWS 官方更新为准。"
+    },
+    {
+      "term": "AZ",
+      "full": "Availability Zone",
+      "zh": "可用区",
+      "use": "在同一区域跨 AZ 部署，可以减少单个可用区故障的影响。"
+    },
+    {
+      "term": "CI/CD",
+      "full": "Continuous Integration / Continuous Delivery or Continuous Deployment",
+      "zh": "持续集成／持续交付或持续部署",
+      "use": "CD 可指通过验收后随时可发，也可指通过门禁后自动发；区分是否保留人工审批。"
+    },
+    {
+      "term": "CPU",
+      "full": "Central Processing Unit",
+      "zh": "中央处理器",
+      "use": "CPU 利用率持续高时先结合延迟和负载判断瓶颈，别只看到告警就扩容。"
+    },
+    {
+      "term": "DLQ",
+      "full": "Dead-Letter Queue",
+      "zh": "死信队列",
+      "use": "把反复处理失败的消息隔离起来，先查原因，再决定是否重放。"
+    },
+    {
+      "term": "DNS",
+      "full": "Domain Name System",
+      "zh": "域名系统",
+      "use": "把域名解析到目标服务；切换站点前要考虑旧记录的缓存时间。"
+    },
+    {
+      "term": "EBS",
+      "full": "Amazon Elastic Block Store",
+      "zh": "亚马逊弹性块存储",
+      "use": "给 EC2 提供块存储；做恢复演练时要验证从快照恢复后的应用，而不只看快照创建成功。"
+    },
+    {
+      "term": "EC2",
+      "full": "Amazon Elastic Compute Cloud",
+      "zh": "亚马逊弹性计算云",
+      "use": "运行虚拟机；迁移或自动扩缩时要考虑实例配置、镜像与应用启动时间。"
+    },
+    {
+      "term": "ECR",
+      "full": "Amazon Elastic Container Registry",
+      "zh": "亚马逊弹性容器镜像仓库",
+      "use": "在流水线里保存容器镜像，用固定摘要标识要发布的版本。"
+    },
+    {
+      "term": "ECS",
+      "full": "Amazon Elastic Container Service",
+      "zh": "亚马逊弹性容器服务",
+      "use": "用它运行容器化服务；发布失败时回滚到已验证的任务定义和镜像。"
+    },
+    {
+      "term": "EMF",
+      "full": "Embedded Metric Format",
+      "zh": "嵌入式指标格式",
+      "use": "在 CloudWatch 的结构化 JSON 日志里嵌入指标定义，由 CloudWatch 提取指标。"
+    },
+    {
+      "term": "IAM",
+      "full": "Identity and Access Management",
+      "zh": "身份和访问管理",
+      "use": "给应用分配 IAM 角色，只准它调用必要的服务和资源。"
+    },
+    {
+      "term": "ID",
+      "full": "Identifier",
+      "zh": "标识符",
+      "use": "用订单 ID 标识订单；重试同一个请求时，用幂等键避免重复写入。"
+    },
+    {
+      "term": "KMS",
+      "full": "AWS Key Management Service",
+      "zh": "AWS 密钥管理服务",
+      "use": "使用服务端加密时还要确认谁有权使用对应的密钥。"
+    },
+    {
+      "term": "OIDC",
+      "full": "OpenID Connect",
+      "zh": "基于 OAuth 2.0 的身份认证协议",
+      "use": "让流水线用外部身份换取 AWS 临时凭证，而不是把长期访问密钥放进仓库。"
+    },
+    {
+      "term": "OU",
+      "full": "Organizational Unit",
+      "zh": "组织单位",
+      "use": "在 AWS Organizations 中给同类账号分组，便于统一施加治理策略。"
+    },
+    {
+      "term": "PITR",
+      "full": "Point-in-Time Recovery",
+      "zh": "时间点恢复",
+      "use": "误删或误改后恢复到事故前的时间点；仍要核对恢复后的业务数据。"
+    },
+    {
+      "term": "RDS",
+      "full": "Amazon Relational Database Service",
+      "zh": "亚马逊关系型数据库服务",
+      "use": "托管关系型数据库；看清题目要的是高可用切换、读扩容，还是备份恢复。"
+    },
+    {
+      "term": "RPO",
+      "full": "Recovery Point Objective",
+      "zh": "恢复点目标",
+      "use": "RPO 为 5 分钟表示设计上最多允许丢失故障前约 5 分钟的数据。"
+    },
+    {
+      "term": "RTO",
+      "full": "Recovery Time Objective",
+      "zh": "恢复时间目标",
+      "use": "RTO 为 30 分钟表示目标是在故障后 30 分钟内恢复服务。"
+    },
+    {
+      "term": "S3",
+      "full": "Amazon Simple Storage Service",
+      "zh": "亚马逊简单存储服务",
+      "use": "把构建产物、日志归档或文件存为对象；访问策略和保留规则要分别设置。"
+    },
+    {
+      "term": "SCP",
+      "full": "Service Control Policy",
+      "zh": "服务控制策略",
+      "use": "给成员账户的权限设置上限，并不直接给用户授予操作权限。"
+    },
+    {
+      "term": "SDLC",
+      "full": "Software Development Life Cycle",
+      "zh": "软件开发生命周期",
+      "use": "把安全检查、测试和审计贯穿设计、开发、发布和维护，不只在部署前检查。"
+    },
+    {
+      "term": "SLI",
+      "full": "Service Level Indicator",
+      "zh": "服务等级指标",
+      "use": "实际观测到的量，例如成功请求比例或延迟达标比例。"
+    },
+    {
+      "term": "SLO",
+      "full": "Service Level Objective",
+      "zh": "服务等级目标",
+      "use": "给指标设目标，例如「30 天内 99.9% 的请求成功」。"
+    },
+    {
+      "term": "SQS",
+      "full": "Amazon Simple Queue Service",
+      "zh": "亚马逊简单队列服务",
+      "use": "让生产者与消费者解耦；处理任务失败后可重新投递，因此写入逻辑应能处理重复消息。"
+    },
+    {
+      "term": "SSE",
+      "full": "Server-Side Encryption",
+      "zh": "服务器端加密",
+      "use": "在服务端存盘时加密；SSE-KMS 使用 KMS 密钥，还需管理使用权限。"
+    },
+    {
+      "term": "STS",
+      "full": "AWS Security Token Service",
+      "zh": "AWS 安全令牌服务",
+      "use": "通过角色获取短期凭证，减少长期访问密钥的使用。"
+    },
+    {
+      "term": "UTC",
+      "full": "Coordinated Universal Time",
+      "zh": "协调世界时",
+      "use": "跨区域排障统一用 UTC 对齐日志；日本时间等于 UTC 加 9 小时。"
+    }
+  ]
+}

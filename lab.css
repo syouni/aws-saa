@@ -15,3 +15,26 @@ body.lab-page[arco-theme=dark]{--bg:#0e131d;--panel:#172131;--line:#304057;--tex
 .lab-route-nav{display:flex;gap:5px;flex-wrap:wrap;margin:20px 0 -18px;font:700 .86rem ui-monospace,monospace}.lab-route-nav a{border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--dim);padding:4px 10px;text-decoration:none}.lab-route-nav a[aria-current=page]{color:var(--accent);background:var(--chip);border-color:var(--accent)}
 .lab-theme{border:1px solid var(--line);background:var(--panel);color:var(--text);min-height:33px;border-radius:8px;padding:4px 9px}.lab-hero-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.lab-hero-facts span{background:var(--chip);color:var(--text);border-radius:6px;padding:3px 8px;font-size:.84rem}.lab-reading-mini{border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:6px;font-size:.82rem;color:var(--dim)}.lab-reading-mini p{margin:2px 0}.lab-reading-mini progress{width:100%;height:7px;accent-color:var(--accent)}.lab-reading-mini a{padding:4px 0;color:var(--accent);font-weight:680}.lab-done{display:block;color:var(--accent);font-size:.73rem;margin-left:1.3rem}
 .lab-exercise{background:var(--chip);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:8px 10px;margin:10px 0}.lab-exercise summary{color:var(--text);cursor:pointer;font-weight:720}.lab-exercise p:last-child{margin-bottom:0}.lab-chapter-actions{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:9px;font-size:.92rem}.lab-chapter-actions button{color:var(--accent);background:var(--panel);border-color:var(--line);min-height:34px;border-radius:8px;padding:3px 8px}.lab-chapter-actions button[aria-pressed=true]{background:var(--chip);color:var(--text)}@media(max-width:650px){.lab-route-nav{margin:12px 0 -8px}}
+/* Searchable course glossaries use the same colors as the lesson cards. */
+.lab-tabs{flex-wrap:wrap}
+.lab-tabs a{min-height:42px;display:inline-flex;align-items:center}
+.lab-glossary{scroll-margin-block-start:14px;margin:28px 0 0;padding:clamp(14px,4vw,27px);background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.lab-glossary-head h2{margin:0;font-size:clamp(1.35rem,3.3vw,1.75rem);color:var(--text)}
+.lab-glossary-head p{margin:.3rem 0;color:var(--dim)}
+.lab-glossary-head .lab-glossary-kicker{font:700 .8rem ui-monospace,monospace;color:var(--accent);margin:0 0 .35rem}
+.lab-glossary-tools{margin-top:1rem}
+.lab-glossary-tools label{display:block;font-weight:700;margin-bottom:.3rem}
+.lab-glossary-controls{display:flex;align-items:center;gap:.45rem;max-width:34rem}
+.lab-glossary-controls input,.lab-glossary-controls button{min-height:44px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--panel);font:inherit}
+.lab-glossary-controls input{flex:1;min-width:0;padding:.45rem .7rem;background:var(--bg);font-size:16px}
+.lab-glossary-controls input::placeholder{color:var(--dim);opacity:1}
+.lab-glossary-controls button{padding:.35rem .7rem;white-space:nowrap}
+.lab-glossary-count,.lab-glossary-empty{color:var(--dim);margin:.55rem 0 .7rem;font-size:.9rem}
+.lab-glossary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}
+.lab-glossary-card{min-width:0;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem}
+.lab-glossary-card dt{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.38rem .55rem}
+.lab-glossary-code{background:var(--chip);color:var(--accent);border-radius:5px;font:750 .89rem ui-monospace,monospace;padding:.24rem .43rem}
+.lab-glossary-full{font-weight:700;line-height:1.38;padding-top:.14rem}
+.lab-glossary-card dd{margin:.36rem 0 0}
+.lab-glossary-card dd p{margin:.2rem 0 0;color:var(--dim)}
+@media(max-width:39rem){.lab-glossary-list{grid-template-columns:1fr}}

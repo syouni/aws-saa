@@ -34,6 +34,21 @@
     }
     return course;
   }
+  const lookupText = text => text.normalize('NFKC').toLowerCase();
+  async function loadGlossary(vm) {
+    try {
+      const response = await fetch('./study-glossary.json?v=1');
+      if (!response.ok) throw Error('Glossary unavailable.');
+      const glossary = (await response.json())[slug];
+      if (!Array.isArray(glossary) || !glossary.length ||
+          !glossary.every(row => row && [row.term,row.full,row.zh,row.use].every(goodText)) ||
+          new Set(glossary.map(row => row.term)).size !== glossary.length) throw Error('Invalid glossary.');
+      vm.terms = glossary;
+      vm.glossaryState = 'ready';
+    } catch {
+      vm.glossaryState = 'failed';
+    }
+  }
   async function init(){
     if(!Object.hasOwn(official,slug)){loading.textContent='没有这条学习路线。请从「全部路线」重新选择。';return;}
     if(!window.Vue){loading.textContent='学习页面暂时没加载成功。刷新页面试试，或回首页继续刷 SAA。';return;}
@@ -49,21 +64,54 @@
       try{const x=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(x))saved=[...new Set(x.filter(id=>chapterIds.has(id)))];}catch{}
       const examSpec=slug==='dva'?'65 道 · 130 分钟':'75 道 · 180 分钟';
       const app=window.Vue.createApp({
-        data:()=>({course,practicing,learnUrl:prefix,practiceUrl:prefix+'&view=practice',official:official[slug],domainTitle,examSpec,read:saved}),
-        computed:{nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));}},
-        methods:{toggleRead(id){
-          this.read=this.read.includes(id)?this.read.filter(x=>x!==id):[...this.read,id];
-          try{localStorage.setItem(readingKey,JSON.stringify(this.read));}catch{}
-        }}
+        data:()=>({course,practicing,learnUrl:prefix,practiceUrl:prefix+'&view=practice',official:official[slug],domainTitle,examSpec,read:saved,terms:[],termQuery:'',glossaryState:'loading'}),
+        computed:{
+          nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));},
+          matchingTerms(){
+            const words=lookupText(this.termQuery).trim().split(/\s+/).filter(Boolean);
+            return this.terms.filter(row=>{
+              const english=lookupText(row.full);
+              const zh=lookupText(row.zh);
+              const use=lookupText(row.use);
+              const term=lookupText(row.term);
+              return words.every(word=>term.includes(word)||english.includes(word)||zh.includes(word)||use.includes(word));
+            });
+          }
+        },
+        methods:{
+          clearTermSearch(){
+            this.termQuery='';
+            byId('glossary-search')?.focus();
+          },
+          toggleRead(id){
+            this.read=this.read.includes(id)?this.read.filter(x=>x!==id):[...this.read,id];
+            try{localStorage.setItem(readingKey,JSON.stringify(this.read));}catch{}
+          }
+        }
       });
       const components=window.ArcoVue?.default||window.ArcoVue;
       if(components?.install)app.use(components);
       else app.component('a-tag',{template:'<span class="lab-inline-tag"><slot></slot></span>'});
-      app.mount('#lab-app');
+      const vm = app.mount('#lab-app');
       document.title='学习实验室 · '+course.exam+' · '+(practicing?'刷题':'中文教程');
       loading.hidden=true;
       if(!practicing) {
-        if(location.hash.startsWith('#section-'))requestAnimationFrame(()=>byId(location.hash.slice(1))?.scrollIntoView());
+        const initialAnchor=location.hash;
+        const glossaryReady=loadGlossary(vm);
+        if(initialAnchor === '#glossary') {
+          requestAnimationFrame(()=>{
+            const section=byId('glossary');
+            if(!section||location.hash!==initialAnchor)return;
+            section.scrollIntoView();
+            const loadingScrollY=window.scrollY;
+            void glossaryReady.then(async()=>{
+              await window.Vue.nextTick();
+              if(location.hash===initialAnchor&&Math.abs(window.scrollY-loadingScrollY)<4) section.scrollIntoView();
+            });
+          });
+        } else if(initialAnchor.startsWith('#section-')) {
+          requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});
+        }
         return;
       }
       byId('study-practice').hidden=false;
