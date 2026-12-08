@@ -51,7 +51,17 @@
           "label": "DynamoDB 条件表达式",
           "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
         }
-      ]
+      ],
+      "lab": {
+        "goal": "在纸上或本地脚本重放重复与乱序的订单事件。",
+        "steps": [
+          "准备 paid:e1、重复的 paid:e1，以及 shipped:e2 三条合成事件。先按正常顺序处理，再用空状态按 e2、e1、e1 重放。",
+          "定义库存扣减幂等键，记录每条消息产生的状态、库存和回执；千万不要把暂时失败标成成功。",
+          "为不合法的乱序消息明确重试或人工复核策略。"
+        ],
+        "verify": "重复接收只扣一次库存；非法父状态不被覆盖；处理回执可回溯事件。",
+        "cost": "纸上或本地即可。结束后清理本练习的模拟文件，不需 AWS 账户。"
+      }
     },
     {
       "id": "dva-lesson-2",
@@ -187,6 +197,96 @@
           "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/services-xray.html"
         }
       ]
+    },
+    {
+      "id": "dva-lesson-7",
+      "domain": "development",
+      "title": "实战：Spring Boot 订单接 DynamoDB",
+      "summary": "完成请求、条件写和错误排查的证据闭环。离线先验证应用逻辑，不把本地成功当成云权限通过。",
+      "points": [
+        {
+          "title": "本地与生产完全分开",
+          "text": "建立 OrderRepository 接口。离线用内存实现或 DynamoDB Local；AWS SDK（Software Development Kit，软件开发工具包）for Java 2.x 明确配置本地端点与虚构凭证。生产取消端点和假签名覆盖，由 IAM（Identity and Access Management，身份和访问管理）工作负载角色提供临时凭证。"
+        },
+        {
+          "title": "同一业务请求只生效一次",
+          "text": "用调用者、幂等键、请求摘要定义语义，使用 DynamoDB 条件写控制并发。相同内容重试返回原结果，改金额重用同一个键则返回冲突。先读后无条件写无法防并发。"
+        },
+        {
+          "title": "用证据排查权限",
+          "text": "记录 SDK 实际调用身份、区域、动作、资源 ARN（Amazon Resource Name，亚马逊资源名称）和请求 ID，绝不记录秘密。若 Query 查询 GSI（Global Secondary Index，全局二级索引），权限应覆盖目标索引。DynamoDB Local 不验证云端 IAM。"
+        }
+      ],
+      "example": "Vue 发 POST /orders 与 Idempotency-Key。Spring Boot 处理正常提交、同键重试和同键改金额（409）。模拟创建成功但列表 Query 返回 AccessDenied：核对查询索引，不给进程加管理员权限。",
+      "links": [
+        {
+          "label": "DynamoDB 本地部署",
+          "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/DynamoDBLocal.html"
+        },
+        {
+          "label": "Java SDK 默认凭证链",
+          "url": "https://docs.aws.amazon.com/zh_cn/sdk-for-java/latest/developer-guide/credentials-chain.html"
+        },
+        {
+          "label": "DynamoDB 表与索引授权",
+          "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/iam-policy-specific-table-indexes.html"
+        }
+      ],
+      "lab": {
+        "goal": "提交一份本地幂等测试结果和一条模拟权限排障记录。",
+        "steps": [
+          "编写 POST /orders 的请求与响应样例；内存仓储即可起步。有 DynamoDB Local 才连接仅本机可访问的端点，使用假凭证。",
+          "测试正常提交、同键重试、同键不同内容、并发提交。断言订单号、写入次数与冲突状态。",
+          "令仓储对列表查询返回模拟 AccessDenied。写下脱敏的动作、请求 ID、区域和目标索引，再列待核验的最小权限。明确这只是模拟，不能证明云端授权。"
+        ],
+        "verify": "重试返回原订单，并发仅写一次，改金额返回冲突；排障记录指出应检查角色与索引 ARN，不含秘密。",
+        "cost": "全程可离线，不需部署。退出本地数据库进程并删除本练习产生的临时目录。"
+      }
+    },
+    {
+      "id": "dva-lesson-8",
+      "domain": "deployment",
+      "title": "实战：AI 辅助验收、灰度与回滚",
+      "summary": "把一次代码修复变成可审查的发布决定：负向测试、样本充足的灰度指标和数据兼容检查。",
+      "points": [
+        {
+          "title": "先证明测试能抓住错误",
+          "text": "向 AI（Artificial Intelligence，人工智能）提供脱敏的 API（Application Programming Interface，应用程序编程接口）契约、失败样例与局部改动。不得提供生产令牌。人工检查生成实现权限、异常和依赖；在旧实现上验证用例确实因目标缺陷失败。"
+        },
+        {
+          "title": "同一制品，渐进发布",
+          "text": "CI/CD（Continuous Integration and Continuous Delivery，持续集成与持续交付）先用同一制品做独立环境的集成测试。生产将小比例流量切给新的 Lambda 版本；分别观察新版本错误率、尾延迟和样本量。"
+        },
+        {
+          "title": "流量回滚和数据修复分别验证",
+          "text": "CodeDeploy 可依靠告警停止和回滚部署，但不会撤销已写入的数据。旧版本须能读新数据；用扩展—收缩策略保留回滚窗口，再删旧字段。"
+        }
+      ],
+      "example": "Spring Boot 订单服务修复重复下单，同时新增字段。由开发者审查 AI 生成测试，覆盖重复、旧格式、慢依赖。模拟一次只给新版 10% 流量，失败则切回旧版本并审查期间写入。",
+      "links": [
+        {
+          "label": "DVA-C03 技术和概念",
+          "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/dva-03-technologies-concepts.html"
+        },
+        {
+          "label": "CodeDeploy 重新部署和回滚",
+          "url": "https://docs.aws.amazon.com/zh_cn/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html"
+        },
+        {
+          "label": "SAM 渐进部署",
+          "url": "https://docs.aws.amazon.com/zh_cn/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html"
+        }
+      ],
+      "lab": {
+        "goal": "演练一次继续灰度、一次停止部署，留下测试、指标和回滚记录。",
+        "steps": [
+          "写至少四个合成场景：正常、重复、旧版输入、下游暂时失败。可请 AI 草拟断言，但不分享生产数据。先证明旧实现会失败，再验证修复。",
+          "模拟新版本 40 次请求中 6 次失败、旧版本 400 次请求中 2 次失败。设置阈值：连续两个窗口各至少 20 次新版请求且失败率大于 5% 才回滚；样本不足不扩大。另造一个异常窗口和一个健康窗口，各自演练。",
+          "写出回滚后检查旧版本可读性、核对期间写入及暂停不可逆迁移的步骤。"
+        ],
+        "verify": "先记录失败再记录通过；可据样本与窗口做决定；切流后还会验数据。",
+        "cost": "本地测试和表格足够。不要为这项演练创建云资源；结束后移除临时测试数据。"
+      }
     }
   ],
   "questions": [
@@ -499,6 +599,130 @@
         2
       ],
       "explanation": "单一热门分区键是根因。写分片能分布负载，但读取须承担聚合开销。"
+    },
+    {
+      "id": "dva-v1-021",
+      "domain": "development",
+      "prompt": "库存、订单和待发送事件都写 DynamoDB。三个记录必须一起成功，不允许只扣库存，事件稍后由单独消费者处理。方案怎么选？",
+      "choices": [
+        "分别用三次 PutItem 并增大重试次数",
+        "用 TransactWriteItems 同时更新库存、订单和待发事件，包含适当的条件",
+        "把订单和库存放到一条 SQS 消息但仍独立做无条件写",
+        "把 BatchWriteItem 视为支持条件的原子事务"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "事务将多项受支持的写入作为一个原子单元；BatchWriteItem 可部分成功且不能替代条件事务。待发记录可供异步发布器重试。"
+    },
+    {
+      "id": "dva-v1-022",
+      "domain": "development",
+      "prompt": "Step Functions Standard 的订单确认任务要重试临时限流，但业务校验错误应直接进入人工处理；避免对外部扣款重试造成第二笔付款。选两项。",
+      "choices": [
+        "对所有异常无限重试",
+        "在工作流对临时错误配置有界 Retry，针对业务失败配置 Catch",
+        "提高 Lambda 内存解决重复扣款",
+        "向支付服务传稳定的业务幂等键并测试重复调用",
+        "遇到业务失败一律把整个流程重新执行"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "Retry 和 Catch 分别规定重试与错误转移。工作流重试不能使外部写入天然幂等，需有稳定业务键与支付接口支持。"
+    },
+    {
+      "id": "dva-v1-023",
+      "domain": "security",
+      "prompt": "Spring Boot 在本地用 DynamoDB Local 验证通过，生产能写订单但查询 customer-history GSI 时 AccessDenied。确认使用生产任务角色且没有显式拒绝。补什么？",
+      "choices": [
+        "开启强一致的索引读取",
+        "在 DynamoDB Local 配置生产访问密钥",
+        "给指定生产角色授予目标 GSI ARN 上的 Query 权限",
+        "给整个账户所有 DynamoDB 操作权限"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "DynamoDB Local 不模拟 AWS IAM 的授权判断。Query 指向二级索引时需要匹配相应索引资源，扩大成全账户权限不是最小修复。"
+    },
+    {
+      "id": "dva-v1-024",
+      "domain": "security",
+      "prompt": "开发流水线通过 IAM 角色发布 Lambda。某个新版本尝试读生产秘密但失败；架构师要保留开发者的发布权并分隔应用运行时的秘密读取。怎么做？",
+      "choices": [
+        "仅给目标环境的函数执行角色授予所需 secret 的访问及必要的解密权，部署身份不读取秘密",
+        "给开发者和部署身份 Secrets Manager 管理权限",
+        "把秘密放进代码制品，由流水线传给前端",
+        "扩大 Lambda 资源策略允许公网调用来修复读取失败"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "部署角色和运行角色服务不同主体；用受限运行权限解密秘密，不需要给部署者同样的权限。还应控制可以被部署身份传递的角色。"
+    },
+    {
+      "id": "dva-v1-025",
+      "domain": "deployment",
+      "prompt": "AI 为订单服务生成修复和测试，发布后新增字段可能影响回滚时旧版读取。发布负责人要求事先验证测试有效性与版本兼容性。选两项。",
+      "choices": [
+        "让回归测试先跑在旧实现上，确认它因已知缺陷失败，再验证修复",
+        "只运行 AI 生成的成功路径",
+        "立即删除旧格式并依靠流量回滚恢复数据",
+        "将旧版本跑在新格式测试数据上并保留兼容期",
+        "用生产真实密钥复制测试才算可信"
+      ],
+      "correct": [
+        0,
+        3
+      ],
+      "explanation": "回归测试必须能捕获真实缺陷。流量回滚不逆转数据变更，旧版与新写入兼容才有可靠的撤退路线。"
+    },
+    {
+      "id": "dva-v1-026",
+      "domain": "deployment",
+      "prompt": "生产灰度仅 5% 流量。新版本五分钟内只有一条成功请求，错误率为 0%；发布门禁要求避免以样本太少的指标继续放量。应该怎么办？",
+      "choices": [
+        "立即切 100%，因为新版零错误",
+        "关闭告警，等待用户反馈",
+        "仅依据旧版请求采样判定新版",
+        "保持小流量，按规定等待新版本最小样本或补受控合成验证，并再评估"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "0% 错误率不代表统计上有足够证据。最小样本与真实灰度指标结合，合成验证不能代替所有实流量证据。"
+    },
+    {
+      "id": "dva-v1-027",
+      "domain": "operations",
+      "prompt": "新发布后用户看到 HTTP 502。API Gateway 已到达 Lambda，Lambda 日志显示 handler 正常返回，但 Lambda 代理集成的响应字段不符合当前载荷格式。优先改哪里？",
+      "choices": [
+        "增加 API Gateway 请求配额",
+        "修正函数返回的响应格式并添加对该契约的集成测试",
+        "打开客户端 CORS 所有源",
+        "将数据库切到不同区域"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Lambda 代理集成可能因不合规的输出格式返回 502。增加吞吐和改数据库都不修复响应契约。"
+    },
+    {
+      "id": "dva-v1-028",
+      "domain": "operations",
+      "prompt": "异步调用的 Lambda 在高峰没报频繁应用异常，但部分事件等待后最终丢弃；团队需要证实是否延迟并保留后续失败样本。哪项最佳？",
+      "choices": [
+        "只查 Lambda Duration 的平均值",
+        "在应用日志打印全部客户数据",
+        "查看 AsyncEventAge 和 AsyncEventsDropped 等指标并配置适用的失败目的地",
+        "只能增加预置并发且不收失败事件"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "AsyncEventAge 表示异步事件从排队到调用的耗时，AsyncEventsDropped 提示异步事件被丢弃；失败目的地启用后可留作排查，不会追溯挽回历史事件。"
     }
   ]
 }

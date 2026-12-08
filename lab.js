@@ -30,6 +30,7 @@
     for(const c of course.chapters) {
       if(!ids.has(c.domain)||!domainId.test(c.id)||![c.title,c.summary,c.example].every(goodText)||!c.points?.every(p=>[p.title,p.text].every(goodText)))throw Error('Invalid lesson.');
       c.links = Array.isArray(c.links) ? c.links.filter(l=>goodText(l.label)&&cleanLink(l.url)) : [];
+      if(c.lab&&(![c.lab.goal,c.lab.verify,c.lab.cost].every(goodText)||!Array.isArray(c.lab.steps)||!c.lab.steps.length||!c.lab.steps.every(goodText))) throw Error('Invalid lab.');
     }
     return course;
   }
@@ -37,16 +38,27 @@
     if(!Object.hasOwn(official,slug)){loading.textContent='没有这条学习路线。请从「全部路线」重新选择。';return;}
     if(!window.Vue){loading.textContent='学习页面暂时没加载成功。刷新页面试试，或回首页继续刷 SAA。';return;}
     try{
-      const response=await fetch('./track-'+slug+'.json?v=1');
+      const response=await fetch('./track-'+slug+'.json?v=2');
       if(!response.ok)throw Error('Unable to fetch course.');
       const course=normalize(await response.json());
       const domainTitle=id=>course.domains.find(d=>d.id===id)?.title||id;
       const prefix='./track.html?course='+slug;
-      const app=window.Vue.createApp({data:()=>({course,practicing,learnUrl:prefix,practiceUrl:prefix+'&view=practice',official:official[slug],domainTitle})});
+
+      const readingKey='study-lab:read:v1:'+slug, chapterIds=new Set(course.chapters.map(c=>c.id));
+      let saved=[];
+      try{const x=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(x))saved=[...new Set(x.filter(id=>chapterIds.has(id)))];}catch{}
+      const examSpec=slug==='dva'?'65 道 · 130 分钟':'75 道 · 180 分钟';
+      const app=window.Vue.createApp({
+        data:()=>({course,practicing,learnUrl:prefix,practiceUrl:prefix+'&view=practice',official:official[slug],domainTitle,examSpec,read:saved}),
+        computed:{nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));}},
+        methods:{toggleRead(id){
+          this.read=this.read.includes(id)?this.read.filter(x=>x!==id):[...this.read,id];
+          try{localStorage.setItem(readingKey,JSON.stringify(this.read));}catch{}
+        }}
+      });
       const components=window.ArcoVue?.default||window.ArcoVue;
       if(components?.install)app.use(components);
       else app.component('a-tag',{template:'<span class="lab-inline-tag"><slot></slot></span>'});
-      if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.body.setAttribute('arco-theme','dark');
       app.mount('#lab-app');
       document.title='学习实验室 · '+course.exam+' · '+(practicing?'刷题':'中文教程');
       loading.hidden=true;
@@ -61,7 +73,7 @@
       }
       window.STUDY_TRACK=Object.freeze({slug,questions:course.questions,domainTitle,domainIds:course.domains.map(d=>d.id)});
       const engine=document.createElement('script');
-      engine.src='./practice.js?v=6';
+      engine.src='./practice.js?v=7';
       engine.onerror=()=>{byId('catalog-status').textContent='练习组件没载入。请刷新页面重试。';};
       document.head.append(engine);
     }catch{loading.hidden=false;loading.textContent='这条学习路线暂时打不开。请刷新页面，或者回首页。';}

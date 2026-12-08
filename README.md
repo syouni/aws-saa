@@ -2,7 +2,7 @@
 
 同一学习站下按主题、路线组织内容，AWS 认证是第一个专区。为兼容旧链接，GitHub 仓库路径和 Pages 网址保留 `aws-saa`。
 
-- SAA-C03：`index.html#saa-course` 教程，`practice.html` 题库；旧链接和旧进度继续使用。
+- SAA-C03：`saa.html` 独立教程（旧首页章节锚点自动跳转），`practice.html` 题库；旧链接和旧进度继续使用。
 - DVA-C03 / SAP-C03 / DOP-C02：`track.html?course=dva`（替换 `dva` 为 `sap` 或 `dop`），追加 `&view=practice` 可直接刷题。各路线由 `track-*.json` 定义模块、文章和原创备用题库。页面用 Vue 3 和 Arco Design Vue。
 - 新路线题库从 Supabase 公开只读表 `study_cert_questions` 读取，连接失败时回退同一版本的本地题。登录沿用本项目原来的 Supabase Auth；`study_cert_attempts` 只允许各账号读写自己的练习记录，SAA 继续单独使用 `saa_attempts`。
 - 自行部署可先应用原有 SAA SQL，再应用 `supabase-study-tracks.sql` 和 `supabase-study-tracks-seed.sql`。内容新增时只追加稳定题目 ID，勿重排已有选项。不在仓库或静态前端写入数据库密码、管理令牌和服务端密钥。
@@ -12,3 +12,7 @@
 ## Tailwind 样式学习
 
 `tailwind.html` 提供本站类名的对照练习。`tailwind-source.css` 通过 Tailwind CSS 4.1.18 编译为已提交的 `tailwind.compiled.css`；仅生成带 `tw:` 前缀的工具类，不引入 Preflight，不替换 Arco 的组件样式。
+
+## 独立教程与离线练习
+
+首页是一份课程目录。SAA-C03、DVA-C03、SAP-C03、DOP-C02 各自使用独立课程入口。读章标记只保存在当前设备，登录后的答题记录仍按考试分别同步。`supabase-study-tracks-plus.sql` 只追加新题，必须在首次题库 seed 后运行。实验默认可在本机或纸上完成；不需要在生产 AWS 账户执行。
