@@ -1,0 +1,514 @@
+{
+  "slug": "dop",
+  "exam": "DOP-C02",
+  "name": "AWS Certified DevOps Engineer – Professional（DevOps 工程师专业级）",
+  "subtitle": "DOP-C02 · 180 分钟 · 75 道单选或多选 · 从自动交付、运维响应到组织级合规。",
+  "domains": [
+    {
+      "id": "sdlc",
+      "title": "软件开发生命周期（SDLC）自动化",
+      "weight": 22
+    },
+    {
+      "id": "iac",
+      "title": "配置管理和基础设施即代码（IaC）",
+      "weight": 17
+    },
+    {
+      "id": "resilience",
+      "title": "韧性云解决方案",
+      "weight": 15
+    },
+    {
+      "id": "observability",
+      "title": "监控和日志记录",
+      "weight": 15
+    },
+    {
+      "id": "incident",
+      "title": "安全事件与事件响应",
+      "weight": 14
+    },
+    {
+      "id": "security",
+      "title": "安全性与合规性",
+      "weight": 17
+    }
+  ],
+  "chapters": [
+    {
+      "id": "sdlc",
+      "domain": "sdlc",
+      "title": "交付流水线：从提交到自动回滚",
+      "summary": "把每次版本变更走成一条可观察、可停止、可重放的流程。重点是候选产物和验证标准，不只是背工具名。",
+      "points": [
+        {
+          "title": "先确定不同阶段的职责",
+          "text": "SDLC（Software Development Life Cycle，软件开发生命周期）可划分为源码、构建、测试、发布与运营。CI/CD（Continuous Integration / Continuous Delivery，持续集成／持续交付）让门禁能够按同一标准重放；自动部署到生产不是必然要求。"
+        },
+        {
+          "title": "同一个产物经过环境验证",
+          "text": "在 CodeBuild 产出固定版本的包或镜像；CodePipeline 在测试与生产传递这个候选。记录镜像摘要，不让两个阶段分别拉可能变化的 latest 标签。生产切换可以用 CodeDeploy 逐步移流，并用 CloudWatch 告警停止或回滚。"
+        },
+        {
+          "title": "考点是部署动作的取舍",
+          "text": "一次性移流简单但影响范围最大；Canary（金丝雀）小量试流；Linear（线性）按步增加；蓝绿部署保留上一套环境。数据库不兼容变更不能只靠应用回滚，需分阶段演进。"
+        }
+      ],
+      "example": "订单 Lambda 先把 10% 流量导向候选版本，若该版本的 5xx 或尾延迟越过阈值，就停止移流；保留当前版本为回滚目标。",
+      "links": [
+        {
+          "label": "CodeDeploy 部署配置",
+          "url": "https://docs.aws.amazon.com/zh_cn/codedeploy/latest/userguide/deployment-configurations.html"
+        }
+      ]
+    },
+    {
+      "id": "iac",
+      "domain": "iac",
+      "title": "配置与多账户基础设施",
+      "summary": "给应用账户建立同样的起点，同时允许不同团队在边界内演进。理解模板、输入差异、偏离检测和组织范围。",
+      "points": [
+        {
+          "title": "把配置定义当成代码",
+          "text": "IaC（Infrastructure as Code，基础设施即代码）通过模板、参数和版本记录期望状态；CloudFormation Change Set（变更集）先列出预期变化，再申请执行。对关键数据库尤其要看替换、删除和依赖影响。"
+        },
+        {
+          "title": "中央部署不是手工串跑",
+          "text": "用 CloudFormation StackSets 在多个账户和区域部署同类基线。OU（Organizational Unit，组织单元）可作为服务托管权限与自动部署的目标；需要显式区分账户／区域例外。"
+        },
+        {
+          "title": "偏离检测和配置合规不是一件事",
+          "text": "Drift Detection（偏离检测）识别受支持且模板显式管理的差异；AWS Config 用规则评估资源当前配置。发现问题后先判断风险，再让 Systems Manager Automation 执行修复。"
+        }
+      ],
+      "example": "把 CloudTrail 之外的组织基线（如每个应用账户部署的配置资源）纳入 StackSet。测试 OU 先预览运行，合格后推同模板至生产 OU。",
+      "links": [
+        {
+          "label": "CloudFormation StackSets",
+          "url": "https://docs.aws.amazon.com/zh_cn/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+        }
+      ]
+    },
+    {
+      "id": "resilience",
+      "domain": "resilience",
+      "title": "韧性：让故障不等于全站停机",
+      "summary": "用恢复目标决定系统架构，而不是把所有资源都跨区复制。分别处理应用实例、数据、流量和备份。",
+      "points": [
+        {
+          "title": "先定义恢复目标",
+          "text": "RTO（Recovery Time Objective，恢复时间目标）衡量恢复服务可等待多久；RPO（Recovery Point Objective，恢复点目标）衡量数据最多能倒退多久。要分别写出 AZ（Availability Zone，可用区）和区域级故障目标。"
+        },
+        {
+          "title": "副本不是历史备份",
+          "text": "跨可用区与跨区域复制可应对故障范围，但误删、误写等逻辑破坏也可能复制。用备份或 PITR（Point-in-Time Recovery，时间点恢复）回到已知正确状态，并测试恢复时间。"
+        },
+        {
+          "title": "验证切流后的完整系统",
+          "text": "演练时要检查凭证、配置、依赖端点、队列重放与域名缓存，不只是数据库启动。自动切流必须用可靠的健康信号，并预先定义回切和源端控制。"
+        }
+      ],
+      "example": "东京主站区域不可用时，在大阪预运行小型备用，从指标判断是否切流；演练记录数据库恢复点、入口生效时间和订单对账。",
+      "links": [
+        {
+          "label": "AWS 云端灾难恢复策略",
+          "url": "https://docs.aws.amazon.com/zh_cn/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "domain": "observability",
+      "title": "监控和日志：从红灯找到根因",
+      "summary": "观察系统状态首先要分清信号用途；报警应能对应具体版本或用户路径。控制维度和日志敏感字段。",
+      "points": [
+        {
+          "title": "指标、日志、追踪各回答一个问题",
+          "text": "指标回答异常何时出现、规模多大；日志回答具体发生了什么；追踪串起跨服务调用。用关联标识连接，而不是把每个用户或订单号塞进每条指标的维度。"
+        },
+        {
+          "title": "以用户结果设门禁",
+          "text": "SLI（Service Level Indicator，服务水平指标）可使用请求成功率或尾延迟。SLO（Service Level Objective，服务水平目标）是目标值；发布时监控候选版本并与基线对比。告警还要明确缺失数据和最低有效样本。"
+        },
+        {
+          "title": "结构化日志与度量",
+          "text": "EMF（Embedded Metric Format，嵌入式指标格式）能从结构化记录中提取 CloudWatch 指标。保留请求 ID 用于调查；在发布前验证采集链路，并避免把凭证或完整个人信息写入日志。"
+        }
+      ],
+      "example": "在订单发版时同时看目标版本错误率和 p95 响应延迟。若错误率上升，先按请求 ID 在日志查失败，再用追踪确认是依赖超时、连接池还是代码分支。",
+      "links": [
+        {
+          "label": "CloudWatch 嵌入式指标格式",
+          "url": "https://docs.aws.amazon.com/zh_cn/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
+        }
+      ]
+    },
+    {
+      "id": "incident",
+      "domain": "incident",
+      "title": "事件响应：从检测到安全恢复",
+      "summary": "把低风险、可逆的处置自动化，让高风险步骤有明确的人工闸门。问题缓解以后还能审计为何采取动作。",
+      "points": [
+        {
+          "title": "分开匹配、编排、执行",
+          "text": "EventBridge 按事件来源和属性匹配；Systems Manager Automation 运行具体 Runbook（处置手册）。需要跨服务编排时可选择 Step Functions，显式定义重试、超时和人工决策。"
+        },
+        {
+          "title": "自动化得能重复执行",
+          "text": "事件传递可能重复；用请求或资源标识判断步骤是否已完成。目标受限为指定账户、标签和状态，先写入或保留证据，再做可能影响诊断的改动。"
+        },
+        {
+          "title": "重新验证、记录、复盘",
+          "text": "恢复健康应由独立的实际业务检查确认，不只是告警暂时消失。记录受影响版本、时间线、动作和结果，以便随后修正告警和流程。"
+        }
+      ],
+      "example": "指定测试实例失去健康检查时，先保留控制台日志，再自动替换实例；若同一账户短时超过正常数量，改成通知人工核实而不批量处置。",
+      "links": [
+        {
+          "label": "Systems Manager Automation",
+          "url": "https://docs.aws.amazon.com/zh_cn/systems-manager/latest/userguide/systems-manager-automation.html"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "domain": "security",
+      "title": "交付安全和组织合规",
+      "summary": "从流水线身份、凭证管理、跨账号授权和事后审计四个角度守住生产访问。不能把有权签发与有权执行混为一谈。",
+      "points": [
+        {
+          "title": "权限最小并使用临时身份",
+          "text": "IAM（Identity and Access Management，身份和访问管理）角色、STS（AWS Security Token Service，安全令牌服务）临时凭证适合跨账户发布。信任策略管谁能扮演，权限策略管扮演后能做什么。"
+        },
+        {
+          "title": "权限上限不直接授权",
+          "text": "SCP（Service Control Policy，服务控制策略）限制组织成员账户可用的权限上限；角色还要有实际授权。跨账户读加密制品，需同时检查对象访问、KMS（AWS Key Management Service，密钥管理服务）密钥策略和请求方权限。"
+        },
+        {
+          "title": "把敏感数据与交付产物分开",
+          "text": "应用密码由 Secrets Manager 注入或运行时读取，代码与构建日志只记录引用。CloudTrail 负责审计支持的 API 行为；检查是否需要显式记录对象级数据事件。"
+        }
+      ],
+      "example": "生产部署角色只允许中央流水线扮演，而且仅能改指定服务；制品桶保持私有，KMS 策略授权该角色读取所需加密包。",
+      "links": [
+        {
+          "label": "IAM 安全最佳实践",
+          "url": "https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/best-practices.html"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "dop-v1-001",
+      "domain": "sdlc",
+      "prompt": "经 Java 构建的支付镜像在预生产测试通过，生产阶段却重新执行 Docker build，偶尔基础镜像已变化。要求线上运行的镜像与验证的候选完全相同。怎么改？",
+      "choices": [
+        "保留每次测试镜像，把生产阶段改成手动重新打包",
+        "各环境各自构建一次，全部使用 latest 标签",
+        "流水线只构建一次，把镜像推入 ECR；各环境都用同一镜像摘要部署",
+        "重新运行相同 Git 提交的构建但不固定基础镜像"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "ECR（Elastic Container Registry，弹性容器注册表）中的镜像摘要标识镜像内容。相同源代码不代表在不同时间重建得到同一产物。"
+    },
+    {
+      "id": "dop-v1-002",
+      "domain": "sdlc",
+      "prompt": "活动开始前发布订单 Lambda，新逻辑旧版本均可用，团队希望让一小部分实时请求先走候选，而且监控错误率触发自动回滚。选两项。",
+      "choices": [
+        "一开始将别名一次性全部指到候选",
+        "只为旧版本配置低错误率指标作为成功条件",
+        "令客户端一直直接调用 $LATEST",
+        "为候选发布新 Lambda 版本，共用调用别名并用 CodeDeploy 金丝雀部署",
+        "配置目标错误告警和相应的自动回滚条件"
+      ],
+      "correct": [
+        3,
+        4
+      ],
+      "explanation": "版本不可变，别名可以承接逐步流量迁移；CodeDeploy 结合 CloudWatch 告警和回滚配置撤回异常版本。"
+    },
+    {
+      "id": "dop-v1-003",
+      "domain": "sdlc",
+      "prompt": "ECS 蓝绿发布的测试结果合格，但测试之后、正式移流之前新增了一个环境配置错误。安装后需要确认实际生产监听器成功接候选，并在验证失败时回滚。最合适的设计？",
+      "choices": [
+        "在流量未转前只读取旧任务集日志",
+        "在 CodeDeploy 的 AfterAllowTraffic 生命周期事件使用验证钩子",
+        "只用 BeforeInstall 检查源码静态格式",
+        "测试通过后立刻删除蓝环境再切流"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "AfterAllowTraffic 发生在生产流量转向替换任务集后。此时可从真实入口检测；勾连自动回滚才能把验证失败转成处置。"
+    },
+    {
+      "id": "dop-v1-004",
+      "domain": "sdlc",
+      "prompt": "两个团队共用一个服务。同一生产环境只能一次完成一个版本发布，较旧版本不应该在较新版本后到达生产；每个发布必须保留执行记录并处理，不允许取消旧执行。怎么配置？",
+      "choices": [
+        "用 CodePipeline V2 的 QUEUED 执行模式并保持该生产部署串行",
+        "使用 SUPERSEDED 模式并把中间运行自动取消当成成功",
+        "使用 PARALLEL 模式并认为版本永远按提交顺序完成",
+        "在每个阶段改拉最新标签"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "QUEUED 顺序处理执行；SUPERSEDED 可能让新执行替代旧执行，PARALLEL 不提供该顺序。"
+    },
+    {
+      "id": "dop-v1-005",
+      "domain": "sdlc",
+      "prompt": "部署新应用的同时要把数据库列从 int 改成新结构；主持人希望旧应用在一键回滚后仍可读写。团队允许两三次小发布。首选哪项？",
+      "choices": [
+        "修改为不兼容类型，在故障时只回滚容器镜像",
+        "先增加向后兼容的字段、迁移或双写并切换读取，确认旧应用不用后再删旧列",
+        "旧列直接删除并在同一刻部署新应用",
+        "等发布全部完成后再做首次备份"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "扩展／收缩迁移把应用与数据库的切换解耦，避免仅回滚应用不能恢复正确数据契约。"
+    },
+    {
+      "id": "dop-v1-006",
+      "domain": "iac",
+      "prompt": "要向现有和未来加入专用 OU 的应用账户推送基础日志和规则资源；不得为每个新账户人工建部署角色，组织允许使用受信任访问。怎么做？",
+      "choices": [
+        "只用 AWS Config 的评估规则，不建部署方案",
+        "每个账户用各自 shell 脚本创建后由值班员手工记录",
+        "在组织管理账户单独建一个栈，认为它会自动复制",
+        "用服务托管权限的 CloudFormation StackSets 设 OU 目标，并配置自动部署"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "服务托管 StackSets 可向组织单元和区域部署，启用自动部署便可处理范围内的新增账户。"
+    },
+    {
+      "id": "dop-v1-007",
+      "domain": "iac",
+      "prompt": "有人通过控制台改了栈内安全组配置，运维想判断哪些模板显式配置的属性偏离了管理基线。希望不执行实际更新。选什么？",
+      "choices": [
+        "只比较模板文件最后修改日期",
+        "重新执行模板部署后再把所有变化算作漂移",
+        "用 CodeBuild 构建应用看是否可以编译",
+        "对栈运行 CloudFormation 漂移检测，确认资源及属性受支持"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "漂移检测会比较资源当前配置和模板的显式期望；并非所有资源属性都支持检测，也不是修复操作。"
+    },
+    {
+      "id": "dop-v1-008",
+      "domain": "iac",
+      "prompt": "RDS 堆栈更新可能触发重建，值班人员只有获批才能执行，且需要保护旧物理库以便回收。选两项。",
+      "choices": [
+        "直接执行更新，事后再看事件",
+        "按资源需求配置 UpdateReplacePolicy: Retain 或 Snapshot 并核对备份",
+        "先创建 CloudFormation Change Set 核查 Replacement，再经审批实施",
+        "只给数据库添加标签就保证无法替换",
+        "仅开启 Stack policy 后认为任何人为误操作都不可能"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "explanation": "变更集先提供预览但不实际更新；UpdateReplacePolicy 控制替换时旧物理资源的处理，不同于整栈删除场景。"
+    },
+    {
+      "id": "dop-v1-009",
+      "domain": "resilience",
+      "prompt": "生产 PostgreSQL 一个小时内被错误的批处理更新，副本已经同步错误。已开启 RDS 自动备份，必须先恢复到事故前验证，现有库暂时留作取证。如何做？",
+      "choices": [
+        "发起 RDS 时间点恢复到事故前的新库并校验，再有计划地切换",
+        "删除原实例后恢复当前最新快照",
+        "只重启 writer 节点使写入撤销",
+        "立刻提升最新只读副本覆盖生产"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "PITR（Point-in-Time Recovery，时间点恢复）创建新实例，可回到已知安全点；副本不是防止逻辑损坏的备份。"
+    },
+    {
+      "id": "dop-v1-010",
+      "domain": "resilience",
+      "prompt": "灾备区平时已有可连接的小型服务池和自动同步的数据库。目标 10 分钟内能接生产容量，但目前只测过能启动。怎样降低不达标风险？",
+      "choices": [
+        "定期演练升容、依赖与流量切换，再用实际事务对账和计时",
+        "只测试写入东京 RDS endpoint 是否仍通",
+        "将全部灾备流量长期留在未扩容的小池",
+        "只把灾备的 ECS DesiredCount 写进文档"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "恢复目标涉及扩容速度、可用配额、依赖切换和有效事务，不是备用环境可启动就算可恢复。"
+    },
+    {
+      "id": "dop-v1-011",
+      "domain": "resilience",
+      "prompt": "结算消费者在数据库事务成功后、删除 SQS 消息前崩溃，另一消费者重试造成重复扣款。怎么保证重试安全又不丢任务？",
+      "choices": [
+        "先删除消息再执行数据库事务",
+        "用稳定幂等键及原子条件写或同一事务记录业务副作用，成功后删除消息",
+        "每次重试生成新付款单号让结果更清楚",
+        "设 24 小时可见性超时就无需幂等"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "可见性窗口不能提供端到端恰好一次；把幂等状态和实际扣款结果可靠关联，重试才不会重复生效。"
+    },
+    {
+      "id": "dop-v1-012",
+      "domain": "observability",
+      "prompt": "一次蓝绿发布后某些请求飞涨，团队只有按整分钟汇总的系统平均 CPU，无法区分外部依赖时间与应用 CPU。保留已有指标，另做什么？",
+      "choices": [
+        "对请求加入分布式追踪，按版本查看跨服务耗时明细",
+        "为 ECR 镜像增加标签但不采集运行信号",
+        "只查 RDS 备份状态判断应用性能",
+        "把 CPU 报警从 80 调到 90 就可以定位链路"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "X-Ray 或 OpenTelemetry 可关联各调用段。整体 CPU 指标可诊断容量，不足以解释单请求的跨服务耗时。"
+    },
+    {
+      "id": "dop-v1-013",
+      "domain": "observability",
+      "prompt": "团队从每条请求日志提取指标，维度包括请求号及用户 ID，导致 CloudWatch 自定义指标数量急升。保留查单能力，如何做？（选两项）",
+      "choices": [
+        "删掉全部日志并依赖看板定位每笔调用",
+        "同一条metric再添加完整堆栈字符串为维度",
+        "从度量的维度里去掉请求号、用户 ID，只保留服务或环境等有限分类",
+        "创建更多高变化维度让图表平均",
+        "保留请求号在结构化日志，使用 Logs Insights 追查单请求"
+      ],
+      "correct": [
+        2,
+        4
+      ],
+      "explanation": "EMF 可以将度量和日志属性一起记录，不要求把所有日志字段转成度量维度；高基数会生成大量指标时间序列。"
+    },
+    {
+      "id": "dop-v1-014",
+      "domain": "observability",
+      "prompt": "监控低流量交易接口时，偶尔一分钟 1 个错误、只有 1 次请求。生产回滚需要捕捉持续异常，且不能误把无请求当作服务健康。怎么设计门禁？",
+      "choices": [
+        "仅检查每分钟错误率，任何一分钟超过阈值立刻回滚且忽略其他数据",
+        "把缺失数据永久算作成功",
+        "对请求总数和错误率设置样本与持续条件，并独立用合成探测检测无流量时可用性",
+        "只用报警窗口内的 ECS 平均内存"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "错误率要结合分母和有效样本；合成探针可提供独立请求和用户路径反馈，避免无流量无法判断。"
+    },
+    {
+      "id": "dop-v1-015",
+      "domain": "incident",
+      "prompt": "生产发现 3 个账户的规则违规，打算自动隔离测试资源，但同样配置的生产应用必须人工审批。如何设计？",
+      "choices": [
+        "EventBridge 仅把范围内事件送入 Automation，按标记和环境分支，高风险分支使用审批步骤",
+        "把规则都删除来避免人工处理",
+        "让所有账户事件无条件触发相同隔离",
+        "用一个流量阈值判断所有权限违规"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "事件匹配只是触发；运维手册应带范围、目标和人工闸门。Systems Manager Automation 支持 aws:approve。"
+    },
+    {
+      "id": "dop-v1-016",
+      "domain": "incident",
+      "prompt": "发现被入侵的 EC2 仍在运行，团队希望限制扩散并保留盘供调查，不能先清除现场。如何安排可执行动作？（选两项）",
+      "choices": [
+        "立刻终止实例并删除其所有卷",
+        "清空 CloudTrail 用来避免误报",
+        "把实例迁到公有子网供调查员直接连接",
+        "把目标实例置于经验证的隔离网络策略并确认活跃连接也被隔离",
+        "根据事件响应流程保全磁盘快照与关键日志并留时间线"
+      ],
+      "correct": [
+        3,
+        4
+      ],
+      "explanation": "先限制横向流动，保留证据、时间记录和权限控制；仅修改安全组不应假定所有已有跟踪连接立即失效。"
+    },
+    {
+      "id": "dop-v1-017",
+      "domain": "incident",
+      "prompt": "生产自动化已经处理一个重复 EBS 故障告警，但 EventBridge 有重试，另一次执行可能重复创建恢复实例。团队不允许两台写入同一业务状态。怎么改？",
+      "choices": [
+        "每次事件都取新的随机键并忽略历史",
+        "只有日志中出现成功时才由人工删除其中一个实例",
+        "缩短告警名字避免重复",
+        "以原资源和事件关联标识做原子去重并检查已处理状态后执行"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "事件驱动处理要能重放和恢复，从持久、原子的状态约束重复副作用。"
+    },
+    {
+      "id": "dop-v1-018",
+      "domain": "security",
+      "prompt": "构建在中央账户，将加密制品在生产账户部署。扮演部署角色已经成功，但从中央账户取加密制品时报拒绝。确认要跨账号解密，怎么做？（选两项）",
+      "choices": [
+        "给桶策略和角色权限配置所需制品对象 GetObject 权限",
+        "为生产账号添加任何允许权限的 SCP 取代部署角色权限",
+        "用可跨账户用的客户管理 KMS 密钥并同时授权密钥策略与部署角色的解密权限",
+        "把制品桶和对象改为所有人可读",
+        "直接依赖源账户的 AWS 托管 S3 KMS 密钥跨账户解密"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "跨账户访问对象须核对资源和身份策略；SSE-KMS 需要适用的客户管理密钥和跨账户解密授权。"
+    },
+    {
+      "id": "dop-v1-019",
+      "domain": "security",
+      "prompt": "平台希望阻止任意应用账户在未批区域部署工作负载，即使该账户的管理员拥有广泛 IAM 权限；全局服务需要例外。哪项防护适合？",
+      "choices": [
+        "用 AWS Config 发现违规，认为它在 API 调用前一定拦截",
+        "把区域名写在团队项目模板里当作授权策略",
+        "给应用账户 OU 应用 SCP，限制请求区域并适当豁免全局服务与批准操作",
+        "只给一个新开发角色加权限边界，让其他管理角色不受限制"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "SCP 限制成员账户可用权限的上限，不负责授予权限；区域拒绝条件需要验证全局服务例外。"
+    },
+    {
+      "id": "dop-v1-020",
+      "domain": "security",
+      "prompt": "审计要求回答具体谁读取了生产发票 S3 对象，而不只是谁配置了桶。现有 CloudTrail 组织跟踪只有管理事件。最适合怎么补齐？",
+      "choices": [
+        "用 CloudWatch 实例 CPU 指标推断对象读者",
+        "改审计 IAM 用户的控制台登录历史",
+        "对受保护桶对象配置 CloudTrail 数据事件选择器并限制日志桶读写",
+        "只继续记录 S3 管理事件"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "GetObject 属于数据事件，不是管理事件；选择特定资源控制审计范围和成本，也要保护跨账户审计记录。"
+    }
+  ]
+}

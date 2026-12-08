@@ -1,0 +1,599 @@
+{
+  "slug": "sap",
+  "exam": "SAP-C03",
+  "name": "AWS 认证解决方案架构师（专业级）",
+  "subtitle": "围绕复杂组织的真实约束练习架构取舍；按 2026 年 11 月 17 日起使用的 SAP-C03 大纲编排。",
+  "domains": [
+    {
+      "id": "cloud",
+      "title": "面向云的架构设计与实施",
+      "weight": 25
+    },
+    {
+      "id": "governance",
+      "title": "安全、合规与治理",
+      "weight": 25
+    },
+    {
+      "id": "cost",
+      "title": "成本优化架构设计",
+      "weight": 15
+    },
+    {
+      "id": "resilience",
+      "title": "韧性、迁移与业务连续性",
+      "weight": 15
+    },
+    {
+      "id": "operations",
+      "title": "运营卓越与自动化",
+      "weight": 20
+    }
+  ],
+  "chapters": [
+    {
+      "id": "hybrid",
+      "domain": "cloud",
+      "title": "多账户与混合网络：先决定哪里可以互通",
+      "summary": "从 30 个 AWS 账户与两处机房出发，先画流量矩阵、域名解析方向和故障边界，再选网络组件。",
+      "points": [
+        {
+          "title": "比较三种私有联通",
+          "text": "VPC（Virtual Private Cloud，虚拟私有云）端点用来访问特定服务；VPC Peering（对等连接）适合少量一对一直连，不具传递路由；TGW（Transit Gateway，中转网关）支持集中路由与分段，不等于默认全互通。"
+        },
+        {
+          "title": "混合网络的冗余",
+          "text": "DX（AWS Direct Connect，AWS 专线连接）与 VPN（Virtual Private Network，虚拟专用网络）可组成主备，但需要检查物理路径、BGP（Border Gateway Protocol，边界网关协议）偏好及回程。私网域名则明确使用 Resolver 入站或出站端点。"
+        },
+        {
+          "title": "地址先规划",
+          "text": "CIDR（Classless Inter-Domain Routing，无类别域间路由）重叠时，单纯添加路由无法消除同名目的网段；优先重编号，暂不可改的少量服务考虑 PrivateLink 等服务级连接。"
+        }
+      ],
+      "example": "零售集团让各业务 VPC 访问共用服务，却禁止生产和测试彼此连通。为附件关联不同 TGW 路由表，只把各自需要的目的前缀传播到对应表，再测试双向回程和 DNS。",
+      "links": [
+        {
+          "label": "中转网关路由表",
+          "url": "https://docs.aws.amazon.com/zh_cn/vpc/latest/tgw/tgw-route-tables.html"
+        },
+        {
+          "label": "Route 53 Resolver",
+          "url": "https://docs.aws.amazon.com/zh_cn/Route53/latest/DeveloperGuide/resolver.html"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "domain": "cloud",
+      "title": "云原生解耦：事件、消息和状态机",
+      "summary": "把同步响应、可靠投递、业务副作用与故障恢复分开解释。",
+      "points": [
+        {
+          "title": "区分分流、排队与顺序",
+          "text": "SNS（Simple Notification Service，简单通知服务）可扇出，SQS（Simple Queue Service，简单队列服务）吸收积压，EventBridge 根据事件模式路由。FIFO（First In, First Out，先进先出）是组内有序，不是端到端业务只发生一次。"
+        },
+        {
+          "title": "为失败设计路径",
+          "text": "失败重试有时限与退避；DLQ（Dead-Letter Queue，死信队列）保留不能处理的事件。重驱前核对幂等和顺序前置条件，避免恢复时再次大规模执行副作用。"
+        },
+        {
+          "title": "流程不等于事件路由",
+          "text": "Step Functions 持久保存流程状态、重试和补偿；事件总线不负责跟踪一个订单是否完成全部业务步骤。分析负载可用 Kinesis 流处理，再交给专门的存储和查询层。"
+        }
+      ],
+      "example": "订单创建时在同一数据库事务内写业务记录与待发布事件；发布器可重发，仓储和积分分别消费各自的队列，积分入账按订单事件号去重。",
+      "links": [
+        {
+          "label": "EventBridge 事件模式",
+          "url": "https://docs.aws.amazon.com/zh_cn/eventbridge/latest/userguide/eb-event-patterns.html"
+        },
+        {
+          "label": "SQS 死信队列",
+          "url": "https://docs.aws.amazon.com/zh_cn/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ]
+    },
+    {
+      "id": "landingzone",
+      "domain": "governance",
+      "title": "组织级治理：从落地区到审计证据",
+      "summary": "不要把组织限制、角色授权、资源策略和审计证据混成同一层。",
+      "points": [
+        {
+          "title": "先分权限层",
+          "text": "OU（Organizational Unit，组织单元）是账户分组；SCP（Service Control Policy，服务控制策略）限制可用权限边界，不授予权限。IAM（Identity and Access Management，身份与访问管理）角色与资源策略仍需按访问路径授权。"
+        },
+        {
+          "title": "落地区和权限分工",
+          "text": "Control Tower 落地区用于标准化账户管理和控制；IAM Identity Center 适合为员工分配不同账户访问。生产、审计、日志归档按最小权限与独立故障域分工。"
+        },
+        {
+          "title": "阻止与检测不是一回事",
+          "text": "用预防型控制阻止特定操作、检测型控制报告资源状态，再用组织 CloudTrail 记录调用证据。KMS（Key Management Service，密钥管理服务）密钥策略需要在跨账户使用时独立验证。"
+        }
+      ],
+      "example": "为新产品自动创建账户、按环境加入对应 OU；敏感生产变更由角色权限与组织控制共同约束，跨账户日志集中到独立归档账户。",
+      "links": [
+        {
+          "label": "SCP 权限边界",
+          "url": "https://docs.aws.amazon.com/zh_cn/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        },
+        {
+          "label": "Control Tower 中文用户指南",
+          "url": "https://docs.aws.amazon.com/zh_cn/controltower/latest/userguide/what-is-control-tower.html"
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "domain": "cost",
+      "title": "成本与容量：先量负载，再决定承诺",
+      "summary": "先计算总拥有成本与硬性服务目标，再比较临时、承诺和预置资源。",
+      "points": [
+        {
+          "title": "成本怎么被归集",
+          "text": "TCO（Total Cost of Ownership，总拥有成本）包括使用费、流量、存储、运维与恢复。以成本分配标签、账户和成本类别组别复盘，历史需按服务支持范围核对。"
+        },
+        {
+          "title": "承诺与容量不同",
+          "text": "Compute Savings Plans 支持符合条件的多种计算用量，但不保证某可用区有实例可开。要求灾时启动固定机型，要单独评估 EC2（Elastic Compute Cloud，弹性云服务器）容量预留。"
+        },
+        {
+          "title": "对优化设护栏",
+          "text": "Spot 适合可中断且能重进队列的任务。存储分层要同时计算检索延迟、最短存储期限和取回费用；不要把最便宜的单位容量费当总成本。"
+        }
+      ],
+      "example": "多账户门户有 24 小时基础负载和每日可重试批处理。先测稳定计算基线再买承诺；批处理使用不同容量池、保存检查点；另检查 NAT 网关和数据传输费用。",
+      "links": [
+        {
+          "label": "节省计划基础",
+          "url": "https://docs.aws.amazon.com/zh_cn/savingsplans/latest/userguide/what-is-savings-plans.html"
+        },
+        {
+          "label": "Cost Explorer 概览",
+          "url": "https://docs.aws.amazon.com/zh_cn/cost-management/latest/userguide/ce-what-is.html"
+        },
+        {
+          "label": "EC2 容量预留",
+          "url": "https://docs.aws.amazon.com/zh_cn/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+        }
+      ]
+    },
+    {
+      "id": "continuity",
+      "domain": "resilience",
+      "title": "迁移与灾备：从依赖图到回切演练",
+      "summary": "迁移批次、切流证据与恢复指标必须具体到业务读写，而不是只检查资源可启动。",
+      "points": [
+        {
+          "title": "按依赖划迁移批次",
+          "text": "7 Rs 是工作负载迁移选择，不是所有系统都原样上云。先识别延迟敏感依赖、许可与改造节奏，再决定 Rehost（重新托管）、Replatform（更换平台）、Refactor（重构）等路径。"
+        },
+        {
+          "title": "切换前核实缺口",
+          "text": "DMS（Database Migration Service，数据库迁移服务）可做全量加载和 CDC（Change Data Capture，变更数据捕获）；持续复制不替代数据校验、DDL（Data Definition Language，数据定义语言）兼容检查与写入切换。"
+        },
+        {
+          "title": "从恢复目标反推拓扑",
+          "text": "RTO（Recovery Time Objective，恢复时间目标）和 RPO（Recovery Point Objective，恢复点目标）分别回答多久恢复、最多丢多久数据。恢复策略要同时验证容量、密钥、身份、配置以及原区域再次恢复时的回切。"
+        }
+      ],
+      "example": "把依赖机房支付和库存的订单系统按阶段迁移。先全量复制数据再持续同步，预演写入停顿与对账；切换失败先验证新产生的数据如何处理，再决定回切。",
+      "links": [
+        {
+          "label": "大规模迁移策略",
+          "url": "https://docs.aws.amazon.com/zh_cn/prescriptive-guidance/latest/strategy-migration/overview.html"
+        },
+        {
+          "label": "AWS 云端容灾选型",
+          "url": "https://docs.aws.amazon.com/zh_cn/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "domain": "operations",
+      "title": "运营卓越：把变更做成可审计且可撤回的流程",
+      "summary": "关注故障半径、可以自动检测的坏发布、配置漂移和人工审批的恰当边界。",
+      "points": [
+        {
+          "title": "建立可复用的底座",
+          "text": "IaC（Infrastructure as Code，基础设施即代码）版本化基线；StackSets 可向多个账户和区域部署。小批次、故障容忍和分区选择控制错误配置扩散。"
+        },
+        {
+          "title": "监控要贴近用户体验",
+          "text": "SLI（Service Level Indicator，服务水平指标）用于衡量现状，SLO（Service Level Objective，服务水平目标）定义目标。按发布版本看支付成功率、尾延迟与合成检查，不能只用 CPU 平均值。"
+        },
+        {
+          "title": "让改进可复现",
+          "text": "针对告警写运行手册，把重试、回滚及必要审批做成明确的运行流程。IaC 漂移和人工应急变更要核对、回写并防止事后意外覆写。"
+        }
+      ],
+      "example": "向 20 个账户下发基础告警。先在试点 OU 使用 StackSets 部署并核对漂移，再分批推广；核心支付发布启用小流量试运行，用业务错误率决定暂停或回滚。",
+      "links": [
+        {
+          "label": "CloudFormation StackSets",
+          "url": "https://docs.aws.amazon.com/zh_cn/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+        },
+        {
+          "label": "运营卓越支柱",
+          "url": "https://docs.aws.amazon.com/zh_cn/wellarchitected/latest/operational-excellence-pillar/welcome.html"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "sap-v1-001",
+      "domain": "cloud",
+      "prompt": "跨 18 个账户的研发 VPC 要访问同一个制品服务，但研发 VPC 的地址段部分重叠且不能近期重编号。服务是固定的 TCP 入口，业务明确不需要全网互通。哪项最适合？",
+      "choices": [
+        "用内部 Network Load Balancer 建 PrivateLink 端点服务；消费者在各自 VPC 内建接口端点",
+        "建立全互联 VPC Peering 并向全部 VPC 宣告相同前缀",
+        "单用 Transit Gateway 传播全部重叠前缀",
+        "要求所有消费者经公共互联网连接共享制品服务"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "PrivateLink 提供服务级连接，不需要让消费者和提供者的地址空间总体可路由。全网互通或重叠前缀传播不解决选路歧义。"
+    },
+    {
+      "id": "sap-v1-002",
+      "domain": "cloud",
+      "prompt": "企业允许测试、生产分别向日志服务发请求，禁止两环境交叉访问。三类网络均接同一个 TGW，安全部门希望路由层也能体现隔离。选两项。",
+      "choices": [
+        "把生产和测试附件关联到各自的 TGW 路由表",
+        "所有附件关联默认表并把所有前缀传播进去",
+        "按最小必要范围配置日志服务的目的路由及其回程，禁止生产与测试之间传播",
+        "只修改生产日志保留期",
+        "给所有附件配置同样的环境间可达前缀"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Transit Gateway 附件的关联决定它进入哪张路由表，传播或静态路由决定该表知道哪些目的地。用独立表和受控回程形成网络分段。"
+    },
+    {
+      "id": "sap-v1-003",
+      "domain": "cloud",
+      "prompt": "机房用户需要解析 AWS 私有托管区内订单数据库名；云上订单服务也需要解析机房的内部目录域名。专线已连通，不能把私有记录发布到公网。选两项。",
+      "choices": [
+        "只创建一个公用托管区并同步私网记录",
+        "为机房到 AWS 配置 Route 53 Resolver 入站端点与对应条件转发",
+        "把全部云上解析请求无条件送到机房",
+        "为 AWS 到机房配置出站端点与指定域名的转发规则",
+        "只让 AWS 与机房交换 BGP 路由并假设会同步 DNS 记录"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "DNS（Domain Name System，域名系统）和 IP 路由是两层。入站端点接受从机房发起的查询，出站端点根据转发规则向机房 DNS 发送查询。"
+    },
+    {
+      "id": "sap-v1-004",
+      "domain": "cloud",
+      "prompt": "下单服务既要写关系库，又要向仓储和积分发事件。一次数据库事务已成功，但进程在发事件前退出；积分绝不能因消息重试重复发放。怎么设计？",
+      "choices": [
+        "让客户端收到成功后再次无条件创建订单即可补通知",
+        "在同一数据库事务内写订单和待发事件；异步投递并按业务事件键控制副作用",
+        "先向所有消费者发消息，再写数据库且不校验权限",
+        "用 FIFO 后直接删除消息而不检查积分业务操作"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Transactional outbox（事务发件箱）处理数据库写入与异步事件之间的空隙；队列可能重投，因此积分落账需要独立的幂等保护。"
+    },
+    {
+      "id": "sap-v1-005",
+      "domain": "cloud",
+      "prompt": "分析团队要把持续到达的传感事件供实时告警和后续重算使用。需要让两种处理独立演进，且原始数据长期以低成本保存，不能只依赖短期流保留。选什么？",
+      "choices": [
+        "所有处理均在同一个 Lambda 调用中串行完成，且不存历史事件",
+        "事件进 Kinesis Data Streams，独立消费告警，并将原始事件持续归档到 S3",
+        "只把最终告警放到临时文件中作为数据重算来源",
+        "只提高客户端同步调用每个下游的等待时间"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "流支持多个处理应用读取；归档与流的保留解耦，便于后续重算和审计。仅保留告警会损失原始输入。"
+    },
+    {
+      "id": "sap-v1-006",
+      "domain": "cloud",
+      "prompt": "照片导出 API 的结果几分钟后才生成。手机端需要快速确认已接受，承诺只在任务可持久恢复后才返回，多个导出任务之间互不依赖。哪项合适？",
+      "choices": [
+        "创建稳定任务 ID，将工作持久交给队列后返回 202，查询状态从耐久存储读取",
+        "用同一个 HTTP 连接等待所有导出结束",
+        "立即返回 202，任务先保留在处理实例内存",
+        "为每个任务部署独立公网站点保存状态"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "HTTP 202 只表示已接受不是已完成。耐久交接避免请求进程故障后丢失已经确认的任务。"
+    },
+    {
+      "id": "sap-v1-007",
+      "domain": "governance",
+      "prompt": "新成立的子公司账户需要接入集团身份与审计，仍允许产品人员维护本账户应用。集团要求不允许成员管理员主动停用统一 CloudTrail。如何分工？",
+      "choices": [
+        "在生产主账户共享 IAM 根用户密码",
+        "只用 SCP 给所有员工授予完整权限",
+        "把成员管理员的日志对象写权限当作审计完整性的唯一保障",
+        "为人员配置 Identity Center 权限集；对适用成员 OU 用 SCP 阻止停用，统一轨迹写入独立日志账户"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Identity Center 支持人类访问管理；SCP（服务控制策略）约束成员账户的操作边界，不授予权限；日志账户职责分离能降低来源账户干预证据的机会。"
+    },
+    {
+      "id": "sap-v1-008",
+      "domain": "governance",
+      "prompt": "数据湖桶位于甲账户，乙账户分析角色读取使用甲账户客户管理 KMS 密钥加密的对象。桶策略已限制来源角色，但从乙账户仍被拒。哪些权限需要共同核查？（选两项）",
+      "choices": [
+        "乙账户角色身份策略允许对应 S3 读操作，且甲桶策略允许该跨账户访问",
+        "仅配置乙账户角色的 S3 ListBucket 即可解密",
+        "关闭桶的 Block Public Access 才能完成授权",
+        "给全部账户授予密钥管理和删除能力",
+        "甲账户 KMS 密钥策略与乙角色身份策略各自授权所需的解密操作"
+      ],
+      "correct": [
+        0,
+        4
+      ],
+      "explanation": "跨账户读取涉及资源侧及身份侧授权；SSE-KMS 对象读取还需要相关密钥许可以解密。对象策略的允许不会自动传递到 KMS。"
+    },
+    {
+      "id": "sap-v1-009",
+      "domain": "governance",
+      "prompt": "合规团队在审计账号集中检查多个账号配置，想知道当时某个安全组的构成与谁修改的。应如何构建证据？",
+      "choices": [
+        "只看 AWS Budgets 月结账单中的资源费用",
+        "只把应用性能指标关联到组织账号",
+        "AWS Config 汇总资源合规和配置历史，另用组织 CloudTrail 追溯变更主体与 API 调用",
+        "只读取当前安全组配置并视作历史证据"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Config 和 CloudTrail 分别回答资源配置变化与 API 操作主体。汇总后仍需授权、地域范围和保留策略匹配审计要求。"
+    },
+    {
+      "id": "sap-v1-010",
+      "domain": "governance",
+      "prompt": "处理敏感资料的账户组需要只允许指定区域，但还依赖 IAM、Route 53 等全球服务。希望控制上线时不要误伤公共依赖。选什么？",
+      "choices": [
+        "不看全球服务，所有动作一律按区域拒绝并直接上生产",
+        "在测试 OU 演练基于区域的 SCP，对必须保留的全球服务动作设经过审查的例外，再渐进推广",
+        "用每台应用实例的操作系统策略替代账户控制",
+        "只在某个成本标签上写允许地区"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "aws:RequestedRegion 可用来限制请求区域，但部分全球服务不能按普通区域服务思路处理，且控制不是数据地理范围的全部证明。先核对官方例外和跨区边界。"
+    },
+    {
+      "id": "sap-v1-011",
+      "domain": "governance",
+      "prompt": "一个供应商服务要代不同客户读取同一平台的资源。不能共享长期访问密钥，另一个客户也不能诱导服务使用错误的客户角色。怎么设计？",
+      "choices": [
+        "各客户配置最小权限跨账户角色，限定供应商主体和供应商生成的客户唯一 ExternalId",
+        "让所有客户共用可访问全部资源的一把长期密钥",
+        "仅使用相同角色名区分租户，无需额外约束",
+        "把客户资源分享给所有 AWS 账号，事后再查日志"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "ExternalId（外部 ID）用来防止混淆代理。按客户建立信任和权限范围，并结合短期凭证。外部 ID 本身不是密码。"
+    },
+    {
+      "id": "sap-v1-012",
+      "domain": "cost",
+      "prompt": "多个团队每月更换任务运行方式，计算基础负载稳定，但变更期间会在 EC2、Fargate 和 Lambda 间迁移。财务既要减少确定性用量成本，也不想为峰值过度承诺。选什么？",
+      "choices": [
+        "对全部当前峰值购买限定现有机型和区域的方案",
+        "仅购买容量预留，把它当统一用量折扣",
+        "把首月最高请求量作为三年固定承诺而不监测",
+        "按保守且可验证的稳定基线购买 Compute Savings Plans，剩余波动用量灵活购买"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Compute Savings Plans 可覆盖符合条件的多种计算方式，基础承诺不应追着偶发峰值走。折扣和可用容量是独立约束。"
+    },
+    {
+      "id": "sap-v1-013",
+      "domain": "cost",
+      "prompt": "流水线已把原始大对象写入 S3。数据仅偶尔恢复，审计要求必须在 3 小时内完成恢复；财务只比较每 GB 存储价。设计时要加入什么？",
+      "choices": [
+        "不看取回时长，统一用标价最低的存储级别",
+        "把所有桶开启公开访问以减少成本",
+        "先删原数据，待审计要求时重新生成",
+        "将取回选项可用性、时间、最低存储期与取回费纳入模型，按恢复时限实测分类"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "存储价只是总成本的一项。有些归档取回模式无法覆盖 3 小时时限；容量、地域、恢复速率和成本都应验证。"
+    },
+    {
+      "id": "sap-v1-014",
+      "domain": "cost",
+      "prompt": "集团发现来自私有 VPC 的同区域 S3 和 DynamoDB 流量大量经过 NAT，业务不需经代理检查这些目标的内容。想减少相关数据处理费用而保持私有访问。选哪两项？",
+      "choices": [
+        "给每台实例分配公网地址替代私网访问",
+        "通过另一区应用实例中继所有 S3 流量",
+        "为同区域 S3 设置网关端点并关联工作负载路由表",
+        "不改变路由，只更换 NAT 的显示名称",
+        "为同区域 DynamoDB 设置网关端点，核验 IAM 和端点策略"
+      ],
+      "correct": [
+        2,
+        4
+      ],
+      "explanation": "支持的网关端点可让这些同区域请求避开 NAT 路径，且不收端点小时费；仍需核对身份、资源和端点策略是否允许真实业务流量。"
+    },
+    {
+      "id": "sap-v1-015",
+      "domain": "cost",
+      "prompt": "安全、成本与业务部门看同一张账单，但共享平台成本需要按统一分类分给三个事业部。组织内的账户已分层，多个团队同时使用同一服务。怎么配置？",
+      "choices": [
+        "仅看每个资源的名称，不考虑未打标签的账单项",
+        "组合已激活的成本分配标签、账号归属和成本类别，分别处理未打标签与共享支出的分配规则",
+        "把全部共享成本归给最近创建账户的部门",
+        "仅按云服务名字分组并视为部门归属"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "成本类别能规范归类；成本分配标签和账户信息可细化归属。共享或无标签支出需要单独、可维护的分摊口径。"
+    },
+    {
+      "id": "sap-v1-016",
+      "domain": "resilience",
+      "prompt": "一次迁移要把 2 TB PostgreSQL 切到兼容引擎，源写入无法停几小时。平台仍依赖序列、触发器和外部报表。哪项计划最合适？",
+      "choices": [
+        "先准备并核对目标架构和对象，再通过全量加 CDC 复制；演练短时冻结写入、延迟核验和切换",
+        "只做一次全量迁移，与源继续写入同步切换不验证",
+        "假定 DMS 会自动迁移所有对象和业务登录配置",
+        "用压缩磁盘文件替代关系数据库的迁移核对与切换流程"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "CDC（变更数据捕获）缩短停写窗口，但不自动保证所有架构对象、应用依赖和数据一致。需记录最终切换点并对账。"
+    },
+    {
+      "id": "sap-v1-017",
+      "domain": "resilience",
+      "prompt": "持续复制的备用区域已经存在，主区事故要求自动决策之前有人确认业务一致性。允许短时间数据滞后。恢复后原主区可能重新上线。选哪两项？",
+      "choices": [
+        "监控复制延迟，切换前记录业务可接受的数据恢复点",
+        "只换 DNS 就默认能解决已连旧端点的写连接",
+        "让两地区同一订单可自由覆盖",
+        "控制单写者，隔离旧主写流量后提升目标区，并演练回切同步",
+        "不保留灾备区密钥，只在事故时从源区下载"
+      ],
+      "correct": [
+        0,
+        3
+      ],
+      "explanation": "异步复制不承诺零丢失，且区域恢复后可能出现双写。分别管恢复点、写入归属和故障回切。"
+    },
+    {
+      "id": "sap-v1-018",
+      "domain": "resilience",
+      "prompt": "管理层要求在一个区域丢失后 20 分钟恢复，允许最多 5 分钟数据丢失；灾备预算不允许平日跑满负载，但容许已有小规模完整站点。选什么？",
+      "choices": [
+        "定期冷备份，不验证能否及时重建基础设施",
+        "只增加主区域的可用区数量，不设置其他区域",
+        "部署满容量双活，不核对预算和写入冲突",
+        "温备：持续复制数据，小容量运行完整依赖并演练灾时扩容和引流"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Warm standby（温备）缩短应用启动与部署时间，通常比满容量双活成本低。是否满足 20/5 分钟仍要用真实演练和复制延迟证据确认。"
+    },
+    {
+      "id": "sap-v1-019",
+      "domain": "resilience",
+      "prompt": "迁移研究中发现一个低时延报价系统依赖未迁移的规则引擎。两者跨机房与云的往返时延不符合上限，部门希望仍按主机数量平均分配迁移批次。应如何调整？",
+      "choices": [
+        "仅根据主机数量平均划波次，不用应用拓扑",
+        "用更多虚拟机重复跨区请求抵消延时",
+        "按已验证的调用依赖划迁移波次，将高耦合组件一起迁移或先重构消除该依赖",
+        "只关掉错误监控并沿用既定日程"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "迁移波次要基于依赖、窗口和安全边界。若跨边界运行违反业务约束，分批规则必须调整。"
+    },
+    {
+      "id": "sap-v1-020",
+      "domain": "operations",
+      "prompt": "二十多个新账号需统一部署日志采集角色，后续增加账号要尽量自动接入。又不能一次把错误配置扩散到所有区域。哪项最合适？",
+      "choices": [
+        "重新在每个账号手工拷贝角色文档",
+        "用服务托管权限的 CloudFormation StackSets 面向 OU 部署，先试点并设并发和故障容忍",
+        "集中让一个永不过期的个人密钥给所有账号部署",
+        "直接同时部署所有地区且跳过试点"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "StackSets 用一个模板管理多账户、区域部署。按 OU 自动部署针对新增账户，发布并发及失败阈值用于控制推广风险。"
+    },
+    {
+      "id": "sap-v1-021",
+      "domain": "operations",
+      "prompt": "支付服务新的应用版本已经发布。只看 CPU 正常，但少量用户出现有副作用的支付重复问题；运营要求可追溯且能自动止损。选哪两项？",
+      "choices": [
+        "只监控全部版本合在一起的平均 CPU",
+        "用小比例分流并按版本关联关键业务指标、失败率及合成检查",
+        "升级到更大的实例来替代支付正确性验证",
+        "每次上线立即销毁上一版镜像和审计记录",
+        "为超过阈值配置自动暂停或回滚，并保留版本化审计和人工应急入口"
+      ],
+      "correct": [
+        1,
+        4
+      ],
+      "explanation": "按版本观察业务 SLI（服务水平指标）避免少量流量的退化被全局指标稀释。回滚规则应伴随应用及数据兼容性测试。"
+    },
+    {
+      "id": "sap-v1-022",
+      "domain": "operations",
+      "prompt": "安全值班曾通过应急账号手改生产路由，障碍解除后下一次基础设施部署把修复也覆盖掉了。如何改进持久恢复与审计？",
+      "choices": [
+        "检查漂移、审查应急修改，批准的长期变更回写基础设施代码，再通过可审计流程部署",
+        "所有长期修复继续只在控制台改动",
+        "停用变更记录来避免重复",
+        "每次发现漂移都不经核对强制覆盖现场"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "应急变更先恢复服务，但持续配置必须有可信的可重现来源。回写并核对防止下轮部署回到旧状态，并保留判断证据。"
+    },
+    {
+      "id": "sap-v1-023",
+      "domain": "operations",
+      "prompt": "多个区域的应用使用运行时开关。新开关出现错误时不想整站重部署；要求能逐步传播，并按指标撤回。哪项托管机制合适？",
+      "choices": [
+        "直接更新所有实例本地配置文件且不保留旧版本",
+        "给每个用户发送单独邮件等待恢复",
+        "全量替换数据库实例作为配置发布策略",
+        "用 AWS AppConfig 部署策略分阶段发布开关，关联 CloudWatch 告警回滚"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "AppConfig 针对应用配置，支持受控部署及由告警触发的自动回滚；与应用包部署分开。"
+    },
+    {
+      "id": "sap-v1-024",
+      "domain": "operations",
+      "prompt": "事故中同时收到十几个基础资源告警，但没人知道首个用户影响发生在哪个请求环节。团队需要逐步改善既有系统的排障路径。选什么？",
+      "choices": [
+        "只存更多无关联的文本日志，不保留请求标识",
+        "仅增加告警接收人数但不说明判断规则",
+        "为关键请求贯通相关 ID、分布式追踪与结构化日志，再以业务成功率和尾延迟建立运行手册",
+        "让应用记录全部密钥和敏感载荷以便搜查"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "结构化日志和关联 ID 便于跨组件串联；业务指标与分布式追踪分别判断影响范围和具体路径。日志必须避免敏感信息。"
+    }
+  ]
+}

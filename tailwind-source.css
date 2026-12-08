@@ -1,0 +1,10 @@
+/* Build with Node.js:
+   npm install --no-save --no-package-lock tailwindcss@4.1.18 @tailwindcss/cli@4.1.18
+   npx @tailwindcss/cli@4.1.18 -i ./tailwind-source.css -o ./tailwind.compiled.css --minify
+   This project intentionally omits Preflight to avoid resetting Arco and site styles. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+@source "./tailwind.html";
+/* Public classes used by the existing AWS and Study Lab pages. */
+@source inline("tw:grid tw:gap-3 tw:grid-cols-1 tw:sm:grid-cols-2 tw:xl:grid-cols-4 tw:flex tw:items-center tw:flex-wrap tw:gap-2 tw:min-w-0");

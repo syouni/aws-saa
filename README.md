@@ -1,14 +1,14 @@
-# AWS SAA 中文学习与练习
+# 学习实验室（Study Lab）
 
-GitHub Pages 首页是教程和缩写表，`practice.html` 是独立题库。题目与选项从 Supabase 只读加载；连接失败时回退至原有 20 道基础题。游客进度只存本机，登录记录按账号同步。
+同一学习站下按主题、路线组织内容，AWS 认证是第一个专区。为兼容旧链接，GitHub 仓库路径和 Pages 网址保留 `aws-saa`。
 
-## 启用同步（项目管理员）
+- SAA-C03：`index.html#saa-course` 教程，`practice.html` 题库；旧链接和旧进度继续使用。
+- DVA-C03 / SAP-C03 / DOP-C02：`track.html?course=dva`（替换 `dva` 为 `sap` 或 `dop`），追加 `&view=practice` 可直接刷题。各路线由 `track-*.json` 定义模块、文章和原创备用题库。页面用 Vue 3 和 Arco Design Vue。
+- 新路线题库从 Supabase 公开只读表 `study_cert_questions` 读取，连接失败时回退同一版本的本地题。登录沿用本项目原来的 Supabase Auth；`study_cert_attempts` 只允许各账号读写自己的练习记录，SAA 继续单独使用 `saa_attempts`。
+- 自行部署可先应用原有 SAA SQL，再应用 `supabase-study-tracks.sql` 和 `supabase-study-tracks-seed.sql`。内容新增时只追加稳定题目 ID，勿重排已有选项。不在仓库或静态前端写入数据库密码、管理令牌和服务端密钥。
 
-1. 在自己的 Supabase Free 项目中，通过 SQL Editor 运行 `supabase-schema.sql`。该表允许登录账号读取和追加自己的答题记录；未登录请求被拒绝。
-2. 在 Authentication → Users 为个人使用建立账号，并确认该账号已启用。此页面不提供公开注册。使用单独的密码，不要复用原站密码。
-3. 在 `practice-config.js` 填进 Project URL 和 `sb_publishable_…` 公钥。不要把数据库密码、访问令牌、服务端密钥或 `service_role` 放入仓库。
-4. GitHub Pages 发布完成后，在两台个人设备用同一账号登录 `practice.html`，验证同步。游客和原刷题站的记录不会自动迁入。
+所有题目仅供学习练习，非正式考试原题。
 
-## 维护题库
+## Tailwind 样式学习
 
-`supabase-catalog.sql` 建立 `saa_catalog_questions`（题干、分类、解析）和 `saa_catalog_options`（选项、顺序、正误）。它们是公开教材，只开放读取；`saa_attempts` 是独立的私人答题记录，原有权限不变。增加题目时追加新的稳定 ID；不要重排或重用已有 ID 及选项位置。题库的答案随内容下发，仅用于练习，不是防作弊考试系统。
+`tailwind.html` 提供本站类名的对照练习。`tailwind-source.css` 通过 Tailwind CSS 4.1.18 编译为已提交的 `tailwind.compiled.css`；仅生成带 `tw:` 前缀的工具类，不引入 Preflight，不替换 Arco 的组件样式。

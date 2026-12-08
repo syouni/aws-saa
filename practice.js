@@ -1,6 +1,8 @@
 'use strict';
 (function () {
-  const fallbackBank = (window.BANK || []).map((entry, i) => ({
+  const study = window.STUDY_TRACK || null;
+  const table = study ? 'study_cert_attempts' : 'saa_attempts';
+  const fallbackBank = study ? study.questions.map(q=>({...q,topic:study.domainTitle(q.domain)})) : (window.BANK || []).map((entry, i) => ({
     // Stable IDs: append new questions; do not reorder existing entries.
     id: 'saa-v1-' + String(i + 1).padStart(3, '0'), topic: entry[1], category: 'warmup',
     prompt: entry[2], choices: entry[3], correct: entry[4], explanation: entry[5]
@@ -8,7 +10,7 @@
   let bank = fallbackBank;
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
-  const prefix = 'saa-practice-v1:';
+  const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
   const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, filteredDirty: false };
   let sdkLoad, rerun = false;
   const key = user => prefix + (user?.id || 'guest');
@@ -36,6 +38,7 @@
   }
   function matchesGroup(q, group) {
     if (group === 'all') return true;
+    if (study) return q.domain === group;
     if (group === 'new') return addedScenario(q);
     if (group === 'expansion') return expansionScenario(q);
     if (/^exp-[1-4]$/.test(group)) return expansionScenario(q) && q.domain === Number(group.slice(-1));
@@ -100,14 +103,16 @@
       const pending = state.data.filter(a => a.pending);
       for(let n=0;n<pending.length;n+=100) {
         if(!current()) return;
-        const batch = pending.slice(n,n+100).map(({attempt_id,question_id,selected,answered_at}) => ({user_id:uid,attempt_id,question_id,selected,answered_at}));
-        const {error} = await state.client.from('saa_attempts').upsert(batch,{onConflict:'user_id,attempt_id',ignoreDuplicates:true});
+        const batch = pending.slice(n,n+100).map(({attempt_id,question_id,selected,answered_at}) => ({user_id:uid,attempt_id,question_id,selected,answered_at,...(study?{track:study.slug}:{})}));
+        const {error} = await state.client.from(table).upsert(batch,{onConflict:'user_id,attempt_id',ignoreDuplicates:true});
         if(error) throw error;
       }
       const remote=[];
       for(let from=0;;from+=500){
         if(!current()) return;
-        const {data,error}=await state.client.from('saa_attempts').select('attempt_id,question_id,selected,answered_at').eq('user_id',uid).order('created_at',{ascending:true}).order('attempt_id',{ascending:true}).range(from,from+499);
+        let q = state.client.from(table).select('attempt_id,question_id,selected,answered_at').eq('user_id',uid);
+        if(study) q=q.eq('track',study.slug);
+        const {data,error}=await q.order('created_at',{ascending:true}).order('attempt_id',{ascending:true}).range(from,from+499);
         if(error) throw error;
         remote.push(...data);
         if(data.length<500) break;
@@ -185,7 +190,28 @@
     return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config?.url || '') &&
       /^sb_publishable_[A-Za-z0-9_-]+$/.test(config?.publishableKey || '');
   }
+  async function loadStudyCatalog(config) {
+    if(!configValid(config))return false;
+    const abort=new AbortController();
+    const timer=setTimeout(()=>abort.abort(),7000);
+    try {
+      const p=new URLSearchParams({track:'eq.'+study.slug,select:'id,domain,prompt,choices,correct,explanation',order:'id.asc',limit:'999'});
+      const resp=await fetch(config.url+'/rest/v1/study_cert_questions?'+p,{headers:{apikey:config.publishableKey},signal:abort.signal});
+      if(!resp.ok)return false;
+      const rows=await resp.json();
+      if(!Array.isArray(rows)||!rows.length||rows.some(q=>!new RegExp('^'+study.slug+'-v1-[0-9]{3}$').test(q?.id)||
+          !study.domainIds.includes(q.domain)||![q.prompt,q.explanation].every(t=>typeof t==='string'&&t.trim())||
+          !Array.isArray(q.choices)||!Array.isArray(q.correct)||![1,2].includes(q.correct.length)||
+          q.choices.length!==q.correct.length+3||!q.choices.every(t=>typeof t==='string'&&t.trim())||
+          !q.correct.every((n,k)=>Number.isInteger(n)&&n>=0&&n<q.choices.length&&(k===0||n>q.correct[k-1]))))return false;
+      const normalized=rows.map(q=>({...q,topic:study.domainTitle(q.domain)}));
+      const ids=new Map(normalized.map(q=>[q.id,q]));
+      if(ids.size!==rows.length||!fallbackBank.every(q=>ids.has(q.id)))return false;
+      bank=normalized;byId=ids;return true;
+    }catch{return false;}finally{clearTimeout(timer);}
+  }
   async function loadCatalog(config) {
+    if(study)return loadStudyCatalog(config);
     if (!configValid(config)) return false;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 14000);
@@ -248,10 +274,10 @@
     }
     const requestedGroup = new URLSearchParams(window.location.search).get('set');
     if (available.has(requestedGroup)) categorySelect.value = requestedGroup;
-    categorySelect.disabled = !onlineCatalog;
+    categorySelect.disabled = !onlineCatalog && !study;
     el('filter').disabled = false;
     el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
-      '完整题库暂时连不上，先练本地基础题。刷新页面可重试。';
+      (study?'数据库题库暂时连不上，正在使用这条路线的本站题库。':'完整题库暂时连不上，先练本地基础题。刷新页面可重试。');
     renderStats(); resetRange();
     if (!configValid(config)) return;
     try{

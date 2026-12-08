@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 认证</title><meta name="description" content="学习实验室的 AWS 中文备考路线，按章节学习并按考试领域刷题。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css"><link rel="stylesheet" href="./lab.css?v=1"><link rel="stylesheet" href="./tailwind.compiled.css?v=1"><script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.31/dist/vue.global.prod.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@arco-design/web-vue@2.56.1/dist/arco-vue.min.js"></script><script defer src="./practice-config.js?v=2"></script><script defer src="./lab.js?v=1"></script></head>
+<body class="lab-page"><header class="lab-top"><div class="lab-shell"><a href="./#tracks" class="lab-brand"><b aria-hidden="true">学</b>学习实验室</a><nav aria-label="全站"><a href="./#tracks">全部路线</a><a href="./#resources">中文资料</a></nav></div></header>
+<main class="lab-shell">
+<p id="lab-loading" class="lab-foot" role="status">正在打开学习路线…</p>
+<div id="lab-app" v-cloak>
+  <header class="lab-hero"><div class="lab-tags tw:flex tw:items-center tw:flex-wrap tw:gap-2"><a-tag color="arcoblue">AWS 认证</a-tag><a-tag :color="course.slug==='dva'?'cyan':'purple'">{{ course.exam }}</a-tag><a-tag>{{ course.slug==='dva'?'Associate 助理级':'Professional 专业级' }}</a-tag></div><h1>{{ course.name }}</h1><p>{{ course.subtitle }}</p></header>
+  <nav class="lab-tabs" aria-label="路线页面"><a :href="learnUrl" :aria-current="practicing?null:'page'">中文教程</a><a :href="practiceUrl" :aria-current="practicing?'page':null">刷题 · {{course.questions.length}} 道</a></nav>
+  <div class="lab-domains" aria-label="官方考试领域及权重"><div class="lab-metric" v-for="d in course.domains" :key="d.id"><strong>{{ d.weight }}%</strong><span>{{ d.title }}</span></div></div>
+  <div v-if="!practicing" class="lab-body">
+    <aside class="lab-side" aria-label="章节导航"><h2>章节目录</h2><div class="toc-links"><a v-for="(chapter,i) in course.chapters" :key="chapter.id" :href="'#section-'+chapter.id"><small>{{String(i+1).padStart(2,'0')}}</small>{{chapter.title}}</a></div></aside>
+    <div><section class="lab-chapter" v-for="chapter in course.chapters" :key="chapter.id" :id="'section-'+chapter.id"><a-tag>{{ domainTitle(chapter.domain) }}</a-tag><h2>{{chapter.title}}</h2><p>{{chapter.summary}}</p><ul><li v-for="p in chapter.points" :key="p.title"><strong>{{p.title}}</strong>：{{p.text}}</li></ul><p class="lab-example"><strong>代入场景：</strong>{{chapter.example}}</p><ul><li v-for="l in chapter.links" :key="l.url"><a :href="l.url" target="_blank" rel="noopener noreferrer">{{l.label}}</a></li></ul></section><a :href="practiceUrl">去练这个考试的场景题 →</a></div>
+  </div>
+  <p class="lab-foot"><a :href="official" target="_blank" rel="noopener noreferrer">官方考试指南</a> · 题目为本站原创，不是正式考试原题。</p>
+</div>
+<div id="study-practice" class="lab-practice practice" hidden><article class="card" aria-labelledby="title"><h1 id="title">当前路线练习</h1>
+<p>按考试领域刷原创情境题，提交后看解析。登录只用于同步当前路线进度。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
+<details id="account-panel"><summary id="account-summary">进度同步</summary>
+<p id="auth-message" role="status" aria-live="polite"></p>
+<form id="sign-in" class="auth-form" hidden>
+<label>邮箱<input id="email" type="email" required autocomplete="username"></label>
+<label>密码<input id="password" type="password" required autocomplete="current-password"></label>
+<button type="submit">登录</button></form>
+<button type="button" id="sign-out" hidden>退出登录</button>
+</details></article>
+<section class="card" aria-labelledby="progress-title"><h2 id="progress-title">我的进度</h2>
+<p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
+<div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部领域</option></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
+<button id="sync-now" type="button" hidden>重新同步</button></div></section>
+<section class="card" aria-labelledby="question-title">
+<p id="counter" class="muted"></p>
+<h2 id="question-title" tabindex="-1"></h2>
+<form id="quiz-form" hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
+<p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+<div class="practice-controls"><button id="previous" type="button" disabled>上一题</button><button id="next" type="button" disabled>下一题</button></div>
+</section>
+</div>
+<noscript><p>请启用 JavaScript 查看新路线，或者<a href="./#tracks">返回路线目录</a>。</p></noscript>
+</main></body></html>

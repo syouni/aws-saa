@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailwind CSS 入门 | Study Lab</title>
+<meta name="description" content="用响应式卡片学 Tailwind CSS，分清它与 Vue 和 Arco Design 的分工。">
+<link rel="stylesheet" href="./tailwind.compiled.css">
+<style>
+  :root{color-scheme:dark;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#10151c;color:#eaf2ff}
+  body{margin:0}
+  .frame{width:min(100% - 2rem,70rem);margin-inline:auto}
+  header .frame{padding-block:1rem;border-bottom:1px solid #2f4054}
+  a{color:#a3d4ff;text-underline-offset:.2em}
+  a:focus-visible,summary:focus-visible{outline:2px solid #ffd17e;outline-offset:4px}
+  main{padding-block:2rem 4rem}
+  h1,h2,h3{line-height:1.25;margin-top:0}
+  h1{font-size:clamp(2rem,6vw,3.2rem);margin-bottom:.7rem}
+  .lede{color:#c5d3e6;margin-top:0}
+  .section{margin-top:2rem}
+  code,pre{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+  code{color:#c2e8ff}
+  pre{overflow-x:auto;background:#0b1320;border:1px solid #36465d;border-radius:.75rem;padding:.85rem}
+  details{margin-block:1rem;padding:.75rem 1rem;border:1px solid #36465d;border-radius:.75rem}
+  summary{cursor:pointer;font-weight:650}
+  .notes{color:#b1c1d8}
+</style>
+</head>
+<body>
+<header><nav class="frame" aria-label="学习入口"><a href="./#tracks">← 返回 Study Lab 学习入口</a></nav></header>
+<main class="frame">
+  <h1>Tailwind CSS：把样式拆成小积木</h1>
+  <p class="lede">先学会看懂一个组件的布局。你不用为了 Tailwind 重写 Vue，也不用为了 Tailwind 放弃 Arco。</p>
+  <section class="section" aria-labelledby="roles">
+    <h2 id="roles">Vue、Arco、Tailwind 各做什么？</h2>
+    <ul>
+      <li><strong>Vue</strong> 管数据和交互，例如 <code>v-for</code> 循环渲染订单。</li>
+      <li><strong>Arco Design Vue</strong> 提供现成的表格、表单和弹窗等组件。</li>
+      <li><strong>Tailwind CSS</strong> 用工具类写布局、间距等样式，例如控制几个 Arco 卡片之间留多大空隙。</li>
+    </ul>
+  </section>
+  <section class="section" aria-labelledby="responsive">
+    <h2 id="responsive">1. 用真实示例看响应式布局</h2>
+    <p>把浏览器窗口拉窄再拉宽：默认一列，屏幕从 <code>sm</code> 开始两列，从 <code>xl</code> 开始四列。这里不是靠截图模拟的；卡片布局正由以下 Tailwind 类生成。</p>
+    <div class="tw:grid tw:gap-3 tw:grid-cols-1 tw:sm:grid-cols-2 tw:xl:grid-cols-4" aria-label="响应式卡片演示">
+      <article class="tw:min-w-0 tw:rounded-xl tw:bg-slate-800 tw:p-4"><h3>01 · 订单</h3><p>基础布局：<code>grid</code>。</p></article>
+      <article class="tw:min-w-0 tw:rounded-xl tw:bg-slate-800 tw:p-4"><h3>02 · 发票</h3><p>四周内边距：<code>p-4</code>。</p></article>
+      <article class="tw:min-w-0 tw:rounded-xl tw:bg-slate-800 tw:p-4"><h3>03 · 发货</h3><p>卡片之间留空：<code>gap-3</code>。</p></article>
+      <article class="tw:min-w-0 tw:rounded-xl tw:bg-slate-800 tw:p-4"><h3>04 · 统计</h3><p>圆角：<code>rounded-xl</code>。</p></article>
+    </div>
+    <pre><code>&lt;div class="tw:grid tw:gap-3 tw:grid-cols-1
+            tw:sm:grid-cols-2 tw:xl:grid-cols-4"&gt;
+  &lt;!-- 在这里放四张卡片 --&gt;
+&lt;/div&gt;</code></pre>
+    <p>先读基本类 <code>tw:grid-cols-1</code>，再读有断点的类。<code>sm:</code> 不是“只在小屏使用”，而是“从这个最小宽度起使用”。默认 <code>sm</code> 为 640px，<code>xl</code> 为 1280px（按默认字号换算）。</p>
+    <details><summary>练习：让中等屏幕上显示三列</summary><p>把 <code>tw:sm:grid-cols-2</code> 改成 <code>tw:sm:grid-cols-3</code>，重新编译。宽屏仍会显示四列，因为 <code>xl:</code> 的规则会在更宽屏幕上覆盖它。</p></details>
+  </section>
+  <section class="section" aria-labelledby="vue-example">
+    <h2 id="vue-example">2. 把它用在 Vue + Arco 里</h2>
+    <p>这一行标签用的是 <code>flex</code>、<code>items-center</code> 和 <code>flex-wrap</code>，宽度不够会自动换行。</p>
+    <div class="tw:flex tw:items-center tw:flex-wrap tw:gap-2" aria-label="可换行标签演示">
+      <span class="tw:rounded-xl tw:bg-slate-800 tw:px-3 tw:py-1">Vue：渲染列表</span>
+      <span class="tw:rounded-xl tw:bg-slate-800 tw:px-3 tw:py-1">Arco：卡片组件</span>
+      <span class="tw:rounded-xl tw:bg-slate-800 tw:px-3 tw:py-1">Tailwind：布局和间距</span>
+    </div>
+    <pre><code>&lt;div class="tw:grid tw:gap-3 tw:grid-cols-1 tw:sm:grid-cols-2"&gt;
+  &lt;a-card v-for="order in orders" :key="order.id"&gt;
+    {{ order.name }}
+  &lt;/a-card&gt;
+&lt;/div&gt;</code></pre>
+    <p>团队配好 Arco 后，<code>a-card</code> 已有自己的内部样式。工具类写在外层，把卡片排好就行。Vue 动态切换类时，写完整类名：<code>:class="compact ? 'tw:gap-2' : 'tw:gap-3'"</code>。不要用 <code>'tw:gap-' + size</code>，因为构建工具是从源码中查找完整类名。</p>
+  </section>
+  <section class="section" aria-labelledby="build">
+    <h2 id="build">3. 这个项目为什么写 <code>tw:</code>？</h2>
+    <p>这是本站设置的 Tailwind v4 前缀，用来减少跟既有样式的命名冲突。普通项目没配置前缀就写 <code>grid</code>；本站写 <code>tw:grid</code>，断点写 <code>tw:sm:grid-cols-2</code>。这里也没有引入 Tailwind 的全局重置（Preflight），以免影响 Arco 和现有 AWS 页面。</p>
+    <details><summary>查看本站编译命令</summary><pre><code>npm install --no-save --no-package-lock tailwindcss@4.1.18 @tailwindcss/cli@4.1.18
+npx @tailwindcss/cli@4.1.18 -i ./tailwind-source.css -o ./tailwind.compiled.css --minify</code></pre>
+    <p class="notes">修改工具类后重新生成 CSS。线上直接加载生成的 CSS，不运行浏览器编译脚本。</p></details>
+    <ul>
+      <li><a href="https://tailwind.org.cn/docs/responsive-design">响应式设计（非官方中文译本）</a></li>
+      <li><a href="https://tailwindcss.com/docs/styling-with-utility-classes">Tailwind 官方工具类文档（英文）</a></li>
+      <li><a href="https://arco.design/vue/docs/start">Arco Design Vue 官方快速上手</a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,504 @@
+{
+  "slug": "dva",
+  "exam": "DVA-C03",
+  "name": "AWS Certified Developer – Associate",
+  "subtitle": "开发者助理级 · 中文教程与原创案例练习 · 官方考试 65 题 / 130 分钟",
+  "domains": [
+    {
+      "id": "development",
+      "title": "使用 AWS 服务进行开发",
+      "weight": 30
+    },
+    {
+      "id": "security",
+      "title": "安全性",
+      "weight": 26
+    },
+    {
+      "id": "deployment",
+      "title": "测试和部署",
+      "weight": 22
+    },
+    {
+      "id": "operations",
+      "title": "故障排除和优化",
+      "weight": 22
+    }
+  ],
+  "chapters": [
+    {
+      "id": "dva-lesson-1",
+      "domain": "development",
+      "title": "异步事件与数据一致性",
+      "summary": "从 Vue 下单到 Spring Boot 回调，把重复、失败和数据竞争当作正常情况。",
+      "points": [
+        {
+          "title": "队列、扇出与路由",
+          "text": "SQS（Simple Queue Service，简单队列服务）为消费者缓冲；SNS（Simple Notification Service，简单通知服务）把同一消息推给多个订阅者；EventBridge 依据来源与内容规则路由业务事件。"
+        },
+        {
+          "title": "幂等与竞争",
+          "text": "DynamoDB 条件写可防两个并发请求覆盖对方；用业务幂等键记录处理结果。跨外部支付调用还需对方支持幂等或设计补偿。"
+        }
+      ],
+      "example": "Vue 生成订单提交请求标识；Lambda 接收事件后按同一标识校验，重复事件返回此前结果。",
+      "links": [
+        {
+          "label": "Lambda 与 SQS",
+          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/with-sqs.html"
+        },
+        {
+          "label": "DynamoDB 条件表达式",
+          "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
+        }
+      ]
+    },
+    {
+      "id": "dva-lesson-2",
+      "domain": "development",
+      "title": "Lambda 与托管 API",
+      "summary": "按访问模式设计计算、数据读写和云端调用。",
+      "points": [
+        {
+          "title": "SDK 和连接生命周期",
+          "text": "SDK（Software Development Kit，软件开发工具包）使用默认凭证链。不依赖可冻结的进程内状态；客户端和连接工厂可在 handler 外初始化并复用。"
+        },
+        {
+          "title": "不同调用的失败语义",
+          "text": "同步调用把错误交给调用方；Lambda 异步调用和 SQS 事件映射各有不同的重试与失败去向，不要假定配置可以互换。"
+        }
+      ],
+      "example": "Spring Boot 的 AWS SDK for Java 2.x 客户端复用；遇到限流设带随机抖动的指数退避，不在所有错误上重试。",
+      "links": [
+        {
+          "label": "Lambda 最佳实践",
+          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/best-practices.html"
+        },
+        {
+          "label": "API Gateway 开发者指南",
+          "url": "https://docs.aws.amazon.com/zh_cn/apigateway/latest/developerguide/welcome.html"
+        }
+      ]
+    },
+    {
+      "id": "dva-lesson-3",
+      "domain": "security",
+      "title": "身份、密钥与用户权限",
+      "summary": "区分云服务调用权限、客户身份与数据授权，避免长期密钥进构建产物。",
+      "points": [
+        {
+          "title": "工作负载身份",
+          "text": "IAM（Identity and Access Management，身份和访问管理）通过角色发临时凭证；分别给 Lambda、容器任务和流水线设置最小权限。"
+        },
+        {
+          "title": "用户认证与数据加密",
+          "text": "Cognito 用户池认证应用用户。JWT（JSON Web Token，JSON 网络令牌）含声明；API 验证令牌并校验数据归属。KMS（Key Management Service，密钥管理服务）管加密密钥，Secrets Manager 存并轮换应用密码。"
+        }
+      ],
+      "example": "Vue 登录后发送访问令牌，Spring Boot 验证发布者和权限范围，再检查订单归属，不接受客户端传来的任意用户 ID。",
+      "links": [
+        {
+          "label": "Cognito 用户池",
+          "url": "https://docs.aws.amazon.com/zh_cn/cognito/latest/developerguide/cognito-user-pools.html"
+        },
+        {
+          "label": "Secrets Manager",
+          "url": "https://docs.aws.amazon.com/zh_cn/secretsmanager/latest/userguide/intro.html"
+        }
+      ]
+    },
+    {
+      "id": "dva-lesson-4",
+      "domain": "deployment",
+      "title": "验证、基础设施与渐进发布",
+      "summary": "在提交、构建、云端集成测试和生产发布之间设可重复的验证点。",
+      "points": [
+        {
+          "title": "测试与模板",
+          "text": "CI/CD（Continuous Integration and Continuous Delivery，持续集成与持续交付）中先跑单元测试，再验证真实的云权限和集成。AWS SAM（Serverless Application Model，无服务器应用模型）和 CloudFormation 可把资源定义版本化。"
+        },
+        {
+          "title": "灰度与回滚",
+          "text": "用 Lambda 版本和别名固定目标，通过 CodeDeploy 分批切流；CloudWatch 告警可以触发回滚。灰度成功也不能证明数据库迁移兼容。"
+        }
+      ],
+      "example": "为 Java JAR（Java Archive，Java 归档文件）固定版本，CodeBuild 验证依赖并生成同一个制品，通过测试后再逐步切生产流量。",
+      "links": [
+        {
+          "label": "SAM 开发人员指南",
+          "url": "https://docs.aws.amazon.com/zh_cn/serverless-application-model/latest/developerguide/what-is-sam.html"
+        },
+        {
+          "label": "CodeDeploy 部署配置",
+          "url": "https://docs.aws.amazon.com/zh_cn/codedeploy/latest/userguide/deployment-configurations.html"
+        }
+      ]
+    },
+    {
+      "id": "dva-lesson-5",
+      "domain": "deployment",
+      "title": "AI 辅助开发与配置发布",
+      "summary": "用工具提高编写速度，用测试、审查和审批保证正确性。",
+      "points": [
+        {
+          "title": "代码生成边界",
+          "text": "给助手提供经过脱敏的接口和失败行为，检视生成代码的权限范围、错误处理与依赖，不输入真实凭证或客户数据。"
+        },
+        {
+          "title": "代码与配置分开",
+          "text": "配置变更也会造成故障。用 AWS AppConfig 验证和有限范围发布，监控代理与版本状态。"
+        }
+      ],
+      "example": "让 AI 草拟 Java 幂等处理的单元测试；人工补充并发、失联、重复提交和跨租户用例，通过后才合并。",
+      "links": [
+        {
+          "label": "AppConfig 用户指南",
+          "url": "https://docs.aws.amazon.com/zh_cn/appconfig/latest/userguide/what-is-appconfig.html"
+        },
+        {
+          "label": "DVA-C03 技术和概念",
+          "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/dva-03-technologies-concepts.html"
+        }
+      ]
+    },
+    {
+      "id": "dva-lesson-6",
+      "domain": "operations",
+      "title": "观测、诊断与优化",
+      "summary": "从错误率、时延和积压定位故障，再用可复现压测验证变更。",
+      "points": [
+        {
+          "title": "指标、日志和追踪",
+          "text": "用 CloudWatch 看时序与分位数，结构化日志按请求 ID 查详情，分布式追踪把网关、函数和下游耗时连起来。"
+        },
+        {
+          "title": "限流与吞吐",
+          "text": "区分并发不足、单键热写、连接池耗尽和下游故障。并发是上限，预置并发主要针对初始化延迟，不能自动增加数据库容量。"
+        }
+      ],
+      "example": "Vue 记录 HTTP 状态与请求 ID；后端按入口请求追到 DynamoDB 节流，再以更均匀的分区键验证改善。",
+      "links": [
+        {
+          "label": "CloudWatch Logs Insights",
+          "url": "https://docs.aws.amazon.com/zh_cn/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+        },
+        {
+          "label": "Lambda 与 X-Ray",
+          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/services-xray.html"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "dva-v1-001",
+      "domain": "development",
+      "prompt": "同一优惠券被两个 Lambda 同时领取。每张券只有一个 DynamoDB 项目，不能先读再无条件写。怎样只让第一个领取成功？",
+      "choices": [
+        "用 UpdateItem 并以未领取状态作 ConditionExpression",
+        "两个请求都先强一致读取，再无条件修改",
+        "只把读取改为最终一致",
+        "改用全表扫描查状态"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "条件判断与写入作为同一次操作；强一致读取也挡不住读取和写入之间的竞争。"
+    },
+    {
+      "id": "dva-v1-002",
+      "domain": "development",
+      "prompt": "仓库用标准 SQS 触发 Lambda。一批五条中只有一条解析失败，要求无需正常消息随批次重试，同时重复投递不能多扣库存。选两项。",
+      "choices": [
+        "增加批大小",
+        "开启 ReportBatchItemFailures 并返回失败消息标识",
+        "只设置 Lambda 异步目的地",
+        "对库存更新按业务事件 ID 做幂等处理",
+        "缩短可见性超时至 1 秒"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "SQS 事件源映射的部分批次响应只重试报告的失败消息；标准队列仍可能重复投递，业务写需幂等。"
+    },
+    {
+      "id": "dva-v1-003",
+      "domain": "development",
+      "prompt": "同一个订单有多条状态消息，须按进入队列的先后处理；其他订单应可并行。系统可由生产者提供订单 ID。怎么做？",
+      "choices": [
+        "把所有消息放一个 FIFO 消息组",
+        "用标准队列按客户端时间排序",
+        "选择 FIFO 队列并将订单 ID 设为 MessageGroupId",
+        "为每项订单设置相同的全局去重 ID"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "FIFO（First In, First Out，先进先出）按消息组保序；单一消息组会串行化所有订单。"
+    },
+    {
+      "id": "dva-v1-004",
+      "domain": "development",
+      "prompt": "上游 Java 代码每次向 DynamoDB BatchWriteItem 写一组独立记录。偶发返回成功响应但有 UnprocessedItems。该如何处理？",
+      "choices": [
+        "重新发送所有已确认的记录与失败记录",
+        "发现成功状态就丢弃剩余",
+        "把 BatchWriteItem 当事务整个撤回",
+        "仅重试 UnprocessedItems，并使用有抖动的指数退避"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "批写允许部分成功。应处理响应中的未完成项目，而不是假设整批原子或盲目重试。"
+    },
+    {
+      "id": "dva-v1-005",
+      "domain": "development",
+      "prompt": "售后系统希望用同一业务事件触发退款审计和客户通知，但收件者只接收对应区域和事件类型。生产者只想发送一次。哪个最合适？",
+      "choices": [
+        "向 EventBridge 发送一次事件，用规则匹配字段并指向各自目标",
+        "让各服务竞争读取同一 SQS 消息",
+        "让生产者直接连续调用所有消费者",
+        "为每个部门复制一遍业务数据库"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EventBridge 可用规则做内容匹配和多目标路由。多个消费者竞争同一队列不会保证各自收到事件。"
+    },
+    {
+      "id": "dva-v1-006",
+      "domain": "development",
+      "prompt": "Vue 读个人订单列表，只会按客户和下单时间取最近 20 个记录。DynamoDB 表目前订单 ID 为主键，不允许列表流量扫描主表，能接受索引更新延迟。怎么做？",
+      "choices": [
+        "每次扫描后按时间排序",
+        "建 GSI，以客户为分区键、时间为排序键，用 Query 反向读取并适当分页",
+        "向当前主键发送通配符 GetItem",
+        "以日期作单一分区键后全局过滤"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "GSI（Global Secondary Index，全局二级索引）建立适合查询的键结构，但读取为最终一致。过滤发生在读取之后，不避免扫描成本。"
+    },
+    {
+      "id": "dva-v1-007",
+      "domain": "security",
+      "prompt": "Fargate 下载镜像正常。应用首次从专用桶读取清单时 AccessDenied。已确认没有端点与桶策略拒绝，应用无长期密钥。应改哪里？",
+      "choices": [
+        "给 ECS 任务执行角色 S3 全权限",
+        "给容器镜像增加固定 IAM 密钥",
+        "给任务角色授予特定对象的 GetObject 权限",
+        "让源桶变成公开"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "ECS（Elastic Container Service，弹性容器服务）用 Task Role 让应用调用 AWS；执行角色主要由平台用于拉镜像和日志等。"
+    },
+    {
+      "id": "dva-v1-008",
+      "domain": "security",
+      "prompt": "SPA 调用 API Gateway HTTP API，访问令牌来自现有 OIDC 提供方。写入需要 orders:write，且用户只能写自己的订单。选两项。",
+      "choices": [
+        "在路由关联 JWT 授权器并设置写入 scope",
+        "仅用 CORS 放行门户域名",
+        "只在 Vue 隐藏写入按钮",
+        "在后端基于验证过的主体检查订单归属",
+        "用使用计划 API key 代替身份"
+      ],
+      "correct": [
+        0,
+        3
+      ],
+      "explanation": "SPA（Single-Page Application，单页应用）前端不能作为授权边界。OIDC（OpenID Connect，开放身份连接）令牌验证和路由 scope 保护接口，资源归属仍靠业务检查。"
+    },
+    {
+      "id": "dva-v1-009",
+      "domain": "security",
+      "prompt": "Spring Boot 的数据库密码每月轮换；希望滚动更新时无需重新打包，也不让生产凭证落入镜像。如何接入？",
+      "choices": [
+        "把密码在 CI 构建时写到 JAR 里",
+        "使用 Secrets Manager 轮转，应用通过角色受限读取并刷新连接凭证",
+        "只轮转数据库磁盘 KMS 密钥",
+        "把生产配置提交到私有仓库即可"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Secrets Manager 轮换实际登录密码。KMS 密钥材料轮转不会更改数据库用户密码。"
+    },
+    {
+      "id": "dva-v1-010",
+      "domain": "security",
+      "prompt": "网页用户需直传一个私有对象，签发时须限定特定对象键和文件大小范围。服务器不能分发 AWS 长期凭证。选哪项？",
+      "choices": [
+        "前端用 IAM 密钥签名并删除源映射",
+        "桶开放匿名上传并夜间清理",
+        "后端签发包含对象键和 content-length-range 条件的预签名 POST 表单",
+        "使用下载签名链接执行上传"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "S3 POST 策略可在处理文件前检查条件；签名表单不需要把角色密钥交给浏览器。"
+    },
+    {
+      "id": "dva-v1-011",
+      "domain": "security",
+      "prompt": "云端构建需要读取一个存有 SSE-KMS 工件的桶。构建角色和桶策略已允许读对象，但客户托管密钥未授权且调用报拒绝。改什么？",
+      "choices": [
+        "更换构建镜像",
+        "改成固定的对象公开链接",
+        "为构建角色添加 S3 写权限",
+        "让指定构建角色获得该 KMS 密钥所需的受限解密权限"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "SSE-KMS（Server-Side Encryption with AWS KMS keys，使用 KMS 密钥的服务器端加密）同时需要 S3 读取及相关密钥许可。"
+    },
+    {
+      "id": "dva-v1-012",
+      "domain": "deployment",
+      "prompt": "要让 Java Lambda 新版本先接少量流量，错误率报警时回到旧版本；生产入口始终用稳定名称。选两项。",
+      "choices": [
+        "发布不可变 Lambda 版本，并让生产入口调用别名",
+        "只更新 $LATEST，不改变路由",
+        "配置 CodeDeploy 渐进切流以及 CloudWatch 告警触发回滚",
+        "用一个新域替换所有老客户端",
+        "只增加版本号变量，观察不处理"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "版本固定代码与配置，别名稳定且可切流；CodeDeploy 按部署配置和告警推进或回滚。"
+    },
+    {
+      "id": "dva-v1-013",
+      "domain": "deployment",
+      "prompt": "新版本 Spring Boot 对事件队列、令牌和密钥都有权限变化。单元测试全过，但要求发布前验证真实服务集成，不影响生产用户。如何做？",
+      "choices": [
+        "在生产直接部署，全靠监控发现",
+        "用预发布环境部署同一不可变制品，运行真实服务的集成测试",
+        "再跑一遍本地模拟测试，跳过云集成",
+        "给测试代码生产超级管理员权限"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "集成测试应验证真实云配置和权限。用生产同制品、独立环境跑测试，可把环境差异和副作用控制住。"
+    },
+    {
+      "id": "dva-v1-014",
+      "domain": "deployment",
+      "prompt": "开发者用 AI 自动草拟 OAuth 回调与授权测试。必须在不泄露敏感数据的同时审查是否遗漏拒绝路径。选两项。",
+      "choices": [
+        "向工具发送生产令牌便于还原",
+        "给工具脱敏的接口契约和失败示例",
+        "生成后跳过评审，直接合并",
+        "补充错误受众、过期令牌和跨租户拒绝的测试并人工审查",
+        "用提高采样率代替验证"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "OAuth 是授权协议名称；AI 生成内容仍需人工和测试验证。脱敏输入避免泄露，负向测试覆盖真实越权风险。"
+    },
+    {
+      "id": "dva-v1-015",
+      "domain": "deployment",
+      "prompt": "环境间经常复制堆栈参数，导致测试部署连接生产资源。用什么降低重复错误，同时能审查模板改动？",
+      "choices": [
+        "由开发者控制台临时建资源",
+        "所有环境共用生产密钥减少差异",
+        "将模板版本化，环境分别传参并对生产变更集进行审批",
+        "改为在数据库保留不同密码即可"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "CloudFormation 变更集便于部署前检查资源变化；不同环境参数和隔离能避免指错依赖。"
+    },
+    {
+      "id": "dva-v1-016",
+      "domain": "deployment",
+      "prompt": "业务要按地区分批开启折扣开关，配置无效时不上线，若指标恶化便回滚，不希望重新发布代码。用什么？",
+      "choices": [
+        "手工改动全区域数据库连接变量",
+        "把开关封进新版镜像",
+        "仅用默认环境变量且只能重启",
+        "用 AWS AppConfig 验证器、部署策略和 CloudWatch 监控回滚"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "AppConfig 支持验证、渐进下发和告警回滚；启闭与二进制发布分离。"
+    },
+    {
+      "id": "dva-v1-017",
+      "domain": "operations",
+      "prompt": "SQS 队列积压快速增大，Lambda 错误率平稳、已达预留并发；下游数据库已接近安全连接上限。最快先做什么？",
+      "choices": [
+        "先确认队列年龄和下游吞吐，把消费者并发限制与下游承受力对齐，再针对瓶颈提吞吐",
+        "直接把 Lambda 并发无限提高",
+        "延长 Lambda 超时到最大即可",
+        "开启 Lambda 预置并发以增加安全数据库连接数"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "缩短积压不能靠把压力转到数据库。持续观察队列最老消息并保护下游，再优化批处理、连接或数据库容量。"
+    },
+    {
+      "id": "dva-v1-018",
+      "domain": "operations",
+      "prompt": "Vue 用户报订单提交偶发慢，调用经过 API Gateway、Lambda 和下游服务。要定位同一请求的耗时段，并获得可检索详情。选两项。",
+      "choices": [
+        "只记录每天平均值",
+        "开启并传播端到端追踪上下文",
+        "IAM 角色名包含当前环境",
+        "记录携带同一关联 ID 的结构化日志",
+        "增加数据过期时间"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "分布式追踪把调用耗时按服务串起；结构化日志提供相同请求的业务上下文，平均时延无法分析单次尾延迟。"
+    },
+    {
+      "id": "dva-v1-019",
+      "domain": "operations",
+      "prompt": "Lambda 平稳运行时执行很短，扩容后入口 p99 上升，日志显示主要等待 Java 初始化。该别名承载严格交互 SLA，流量可预测。优先测试什么？",
+      "choices": [
+        "增加 SQS 可见性超时",
+        "为别名或版本配置预置并发并验证 p99 与成本",
+        "增加预留并发来预热函数",
+        "延长 Secrets Manager 轮转周期"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "SLA（Service Level Agreement，服务级别协议）对尾延迟敏感时，预置并发可提前初始化；预留并发只保留并限制配额，不会预热。"
+    },
+    {
+      "id": "dva-v1-020",
+      "domain": "operations",
+      "prompt": "促销 DynamoDB 表大量写同一个 campaignId，其他分区空闲，吞吐反复节流。业务写可分散，读取允许并行汇总。哪个改动解决根因？",
+      "choices": [
+        "把所有写改成同一个全局排序键但保留分区键",
+        "只提高 SDK 重试次数",
+        "用业务可接受的写分片键分散流量，读时汇总",
+        "对表中不相关的列建索引即可"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "单一热门分区键是根因。写分片能分布负载，但读取须承担聚合开销。"
+    }
+  ]
+}
