@@ -1,0 +1,180 @@
+'use strict';
+(function () {
+  const bank = (window.BANK || []).map((entry, i) => ({
+    // Stable IDs: append new questions; do not reorder existing entries.
+    id: 'saa-v1-' + String(i + 1).padStart(3, '0'), topic: entry[1],
+    prompt: entry[2], choices: entry[3], correct: entry[4], explanation: entry[5]
+  }));
+  const byId = new Map(bank.map(q => [q.id, q]));
+  const el = id => document.getElementById(id);
+  const prefix = 'saa-practice-v1:';
+  const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, filteredDirty: false };
+  let sdkLoad, rerun = false;
+  const key = user => prefix + (user?.id || 'guest');
+  const read = user => {
+    try { const raw = JSON.parse(localStorage.getItem(key(user)) || '[]'); return Array.isArray(raw) ? raw : []; }
+    catch { return []; }
+  };
+  const persist = () => {
+    try { localStorage.setItem(key(state.user), JSON.stringify(state.data)); return true; }
+    catch { el('sync-status').textContent = '浏览器无法保存本地记录。'; return false; }
+  };
+  const ordered = rows => [...rows].sort((a,b) => a.answered_at.localeCompare(b.answered_at) || a.attempt_id.localeCompare(b.attempt_id));
+  const latest = () => new Map(ordered(state.data).filter(a => byId.has(a.question_id)).map(a => [a.question_id, a]));
+  const isCorrect = (q, a) => q.correct.length === a.length && q.correct.every(x => a.includes(x));
+  function renderStats() {
+    const current = latest();
+    const correct = [...current].filter(([id,a]) => isCorrect(byId.get(id), a.selected)).length;
+    el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`;
+  }
+  function resetRange() {
+    const f = el('filter').value, l = latest(), oldId = state.current?.id;
+    state.shown = bank.filter(q => f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected)));
+    state.filteredDirty = false;
+    renderQuestion(Math.max(0,state.shown.findIndex(q => q.id === oldId)),false);
+  }
+  function renderQuestion(index, focus) {
+    state.current = state.shown[index] || null;
+    const q = state.current;
+    el('choices').querySelectorAll('label').forEach(n => n.remove());
+    el('feedback').hidden = true;
+    el('quiz-form').hidden = !q;
+    el('previous').disabled = !q || index <= 0;
+    el('next').disabled = !q || index >= state.shown.length - 1;
+    el('counter').textContent = q ? `${index + 1} / ${state.shown.length} · ${q.topic}` : '';
+    el('question-title').textContent = q?.prompt || '这个范围暂时没有题目。';
+    el('choice-legend').textContent = q ? (q.correct.length > 1 ? '多选题（选 ' + q.correct.length + ' 项）' : '单选题') : '';
+    el('check').disabled = false;
+    q?.choices.forEach((answer,i) => {
+      const label = document.createElement('label'); label.className = 'answer';
+      const input = document.createElement('input');
+      input.type = q.correct.length > 1 ? 'checkbox' : 'radio';
+      input.name = 'choice'; input.value = i;
+      if(input.type === 'radio') input.required = true;
+      label.append(input, document.createTextNode(answer));
+      el('choices').append(label);
+    });
+    if (focus) el('question-title').focus();
+  }
+  function describeAccount() {
+    const user=state.user;
+    el('account-summary').textContent = user ? '已登录 · 进度同步' : '登录并同步进度';
+    el('sign-in').hidden = !!user || !state.client;
+    el('sign-out').hidden = !user;
+    el('sync-now').hidden = !user;
+    el('auth-message').textContent = user ? '登录后只加载该账号的刷题记录。' :
+      (state.client ? '使用已开通的邮箱和密码登录。游客练习保存在当前浏览器，不会自动并入账号。' : '同步尚未开通。现在可以直接练习，记录只存当前浏览器。');
+  }
+  function acceptUser(user) {
+    if((user?.id || null) === (state.user?.id || null)) return;
+    state.epoch++;
+    state.user=user; state.data=read(user);
+    describeAccount();
+    renderStats(); resetRange();
+    if(user) sync();
+    else el('sync-status').textContent='游客模式 · 仅本机保存';
+  }
+  async function sync() {
+    if (!state.user || !state.client) return;
+    if (state.busy) { rerun = true; return; }
+    state.busy = true;
+    const epoch = state.epoch, uid = state.user.id;
+    const current = () => epoch === state.epoch && state.user?.id === uid;
+    el('sync-status').textContent = '正在同步…';
+    try {
+      const pending = state.data.filter(a => a.pending);
+      for(let n=0;n<pending.length;n+=100) {
+        if(!current()) return;
+        const batch = pending.slice(n,n+100).map(({attempt_id,question_id,selected,answered_at}) => ({user_id:uid,attempt_id,question_id,selected,answered_at}));
+        const {error} = await state.client.from('saa_attempts').upsert(batch,{onConflict:'user_id,attempt_id',ignoreDuplicates:true});
+        if(error) throw error;
+      }
+      const remote=[];
+      for(let from=0;;from+=500){
+        if(!current()) return;
+        const {data,error}=await state.client.from('saa_attempts').select('attempt_id,question_id,selected,answered_at').eq('user_id',uid).order('created_at',{ascending:true}).order('attempt_id',{ascending:true}).range(from,from+499);
+        if(error) throw error;
+        remote.push(...data);
+        if(data.length<500) break;
+      }
+      if(!current()) return;
+      const merged=new Map(state.data.map(a => [a.attempt_id,a]));
+      for(const a of remote) merged.set(a.attempt_id,a);
+      state.data=[...merged.values()];
+      persist(); renderStats();
+      if (state.current === null && !state.filteredDirty) resetRange();
+      el('sync-status').textContent = state.data.some(a=>a.pending) ? '有新记录等待同步。' : '已同步，可在另一台设备登录查看。';
+    } catch {
+      if(current()) el('sync-status').textContent='暂时无法同步；本机记录保留。请检查连接后点「重新同步」。';
+    } finally {
+      state.busy=false;
+      if(rerun) {rerun=false; if(state.user) void sync();}
+    }
+  }
+  el('quiz-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const q=state.current;
+    if(!q || el('check').disabled) return;
+    const selected=[...new FormData(event.target).getAll('choice')].map(Number);
+    const result=el('feedback'); result.hidden=false;
+    if(selected.length !== q.correct.length){result.textContent='请按题目要求选择 ' + q.correct.length + ' 项。';return;}
+    const answers=q.correct.map(i=>q.choices[i]).join('；');
+    result.textContent=(isCorrect(q,selected)?'答对了。':'答错了。')+' 正确答案：'+answers+'。'+q.explanation;
+    el('check').disabled=true;
+    state.data.push({attempt_id:crypto.randomUUID(),question_id:q.id,selected,answered_at:new Date().toISOString(),pending:!!state.user});
+    const saved = persist();
+    state.filteredDirty=true;
+    renderStats();
+    if(state.user) sync();
+    else if(saved) el('sync-status').textContent='已保存在当前浏览器。';
+  });
+  el('filter').addEventListener('change',resetRange);
+  el('previous').addEventListener('click',()=>renderQuestion(state.shown.indexOf(state.current)-1,true));
+  el('next').addEventListener('click',()=>renderQuestion(state.shown.indexOf(state.current)+1,true));
+  el('sync-now').addEventListener('click',sync);
+  window.addEventListener('online',sync);
+  el('sign-in').addEventListener('submit',async e=>{
+    e.preventDefault(); if(!state.client)return;
+    const button=e.currentTarget.querySelector('button');
+    if(button.disabled)return;
+    button.disabled=true;
+    const password=el('password');
+    el('auth-message').textContent='正在登录…';
+    try {
+      const {error}=await state.client.auth.signInWithPassword({email:el('email').value.trim(),password:password.value});
+      if(error) throw error;
+      password.value='';
+    }catch {el('auth-message').textContent='登录失败。请确认邮箱、密码和网络。';}
+    finally {button.disabled=false;}
+  });
+  el('sign-out').addEventListener('click',async()=>{
+    if(!state.client)return;
+    try {
+      const {error}=await state.client.auth.signOut({scope:'local'});
+      if(error) throw error;
+    } catch {el('auth-message').textContent='暂时无法退出，请重试。';}
+  });
+  function loadSDK(){
+    return sdkLoad ??= new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+      s.integrity='sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
+      s.crossOrigin='anonymous';
+      s.onload=()=>window.supabase?.createClient ? resolve(window.supabase) : reject(Error('SDK missing'));
+      s.onerror=reject;
+      document.head.append(s);
+    });
+  }
+  async function init(){
+    state.data=read(null); renderStats(); resetRange(); describeAccount();
+    const config=window.SAA_SUPABASE;
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config?.url || '') || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(config?.publishableKey || '')) return;
+    try{
+      const sdk=await loadSDK();
+      state.client=sdk.createClient(config.url,config.publishableKey,{auth:{storageKey:'aws-saa-site-auth-v1'}});
+      describeAccount();
+      state.client.auth.onAuthStateChange((_,session)=>setTimeout(()=>acceptUser(session?.user || null),0));
+    }catch{el('auth-message').textContent='登录服务暂时无法加载。仍可在本机练习。';}
+  }
+  void init();
+})();
