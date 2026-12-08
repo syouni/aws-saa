@@ -1,0 +1,36 @@
+[data-exam-nav]{
+  --jump-bg:#fff;--jump-card:#f6f8fd;--jump-line:#dbe5f2;--jump-ink:#162840;
+  --jump-muted:#485f7e;--jump-blue:#254eb6;--jump-picked:#eaf0ff;--jump-edge:#7995e0;
+  color:var(--jump-ink);border:1px solid var(--jump-line);border-radius:14px;
+  background:var(--jump-bg);padding:12px 14px;margin:0 0 15px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body[data-study-dark] [data-exam-nav]{
+  --jump-bg:#172235;--jump-card:#1b2a42;--jump-line:#37506f;--jump-ink:#edf3ff;
+  --jump-muted:#b4c4dc;--jump-blue:#b3caff;--jump-picked:#253c61;--jump-edge:#7d9ddd;
+}
+[data-exam-nav][hidden]{display:none!important}
+[data-exam-nav] .exam-nav__exams,[data-exam-nav] .exam-nav__views{display:block}
+[data-exam-nav] .exam-nav__label{font-size:.8rem;font-weight:750;color:var(--jump-muted);margin:0 0 6px}
+.exam-nav__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+[data-exam-nav] .exam-nav__exam{
+  min-width:0;display:grid;align-content:start;gap:2px;min-height:43px;
+  border:1px solid var(--jump-line);border-radius:9px;padding:6px 8px;
+  color:var(--jump-ink);background:var(--jump-card);text-decoration:none;overflow-wrap:anywhere;
+}
+.exam-nav__exam strong{font:750 .88rem ui-monospace,monospace;white-space:nowrap}
+.exam-nav__exam span{font-size:.77rem;color:var(--jump-muted)}
+[data-exam-nav] .exam-nav__views{margin-top:9px}
+.exam-nav__tabs{display:flex;flex-wrap:wrap;gap:4px}
+[data-exam-nav] .exam-nav__tabs a{
+  display:inline-flex;align-items:center;min-height:38px;padding:4px 9px;font-size:.88rem;
+  border:1px solid transparent;border-radius:8px;color:var(--jump-muted);text-decoration:none;
+}
+[data-exam-nav] a:hover{color:var(--jump-blue);background:var(--jump-picked)}
+[data-exam-nav] a:focus-visible{outline:2px solid var(--jump-blue);outline-offset:2px}
+[data-exam-nav] .exam-nav__exam[aria-current],[data-exam-nav] .exam-nav__tabs a[aria-current]{background:var(--jump-picked);color:var(--jump-blue);border-color:var(--jump-edge);font-weight:750}
+@media(max-width:610px){
+  [data-exam-nav]{padding:9px;margin-bottom:12px}
+  .exam-nav__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-exam-nav] .exam-nav__exam{min-height:44px}
+  [data-exam-nav] .exam-nav__tabs a{min-height:42px;padding-inline:6px}
+}

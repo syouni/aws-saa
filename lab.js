@@ -98,9 +98,9 @@
       if(!practicing) {
         const initialAnchor=location.hash;
         const glossaryReady=loadGlossary(vm);
-        if(initialAnchor === '#glossary') {
+        if(initialAnchor === '#glossary' || initialAnchor === '#resources') {
           requestAnimationFrame(()=>{
-            const section=byId('glossary');
+            const section=byId(initialAnchor.slice(1));
             if(!section||location.hash!==initialAnchor)return;
             section.scrollIntoView();
             const loadingScrollY=window.scrollY;
