@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="学习实验室的 SAA-C03 全真节奏练习：65 道原创题，130 分钟，交卷后看分数与解析。">
+  <title>SAA-C03 限时模拟 · 学习实验室</title>
+  <link rel="stylesheet" href="./mock.css">
+  <script defer src="./practice-config.js"></script>
+  <script defer src="./mock.js"></script>
+</head>
+<body>
+  <header class="sitebar">
+    <div class="wrap top"><a class="brand" href="./">学习实验室</a><nav aria-label="站内导航"><a href="./saa.html">SAA 教程</a><a href="./practice.html">按题型练习</a></nav></div>
+  </header>
+  <main class="wrap">
+    <section class="card hero" id="intro">
+      <p class="eyebrow">SAA-C03 · 限时练习</p>
+      <h1>65 题模拟考试</h1>
+      <p>用 <strong>130 分钟</strong>完成一套原创题。交卷前不显示答案，可以跳题、标记和返回修改。</p>
+      <ul class="dimensions"><li>安全 20 题</li><li>韧性 17 题</li><li>性能 15 题</li><li>成本 13 题</li></ul>
+      <p class="muted">优先抽取本浏览器尚未抽到过的模拟题。题目和普通练习来自同一题库，不能保证你以前没见过。模拟进度只保存在这个浏览器，不改你的原有刷题记录；关闭浏览器不暂停计时。</p>
+      <div class="action-row"><button id="start" type="button" class="primary">开始 65 题模拟</button><button id="resume-result" type="button" hidden>查看上次解析</button><span id="load-status" role="status"></span></div>
+      <p class="notice">各领域题数是按 AWS 公布比例近似分配。本站按答对题数计分，不换算 AWS 官方 720 分，也不当作通过预测。</p>
+      <p><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html">AWS 官方中文考试指南</a></p>
+      <section id="history-panel" hidden aria-labelledby="history-title"><h2 id="history-title">本浏览器的模拟记录</h2><ol id="history"></ol></section>
+    </section>
+    <section id="exam" hidden aria-labelledby="exam-title">
+      <div class="sticky">
+        <h2 id="exam-title">SAA-C03 模拟</h2>
+        <p id="clock" role="timer" aria-label="剩余时间" aria-live="off">130:00</p>
+        <button type="button" id="open-submit">交卷</button>
+      </div>
+      <p class="muted" id="draw-note"></p>
+      <div class="exam-grid">
+        <article class="card paper" aria-labelledby="question">
+          <p class="eyebrow" id="position"></p>
+          <h3 id="question" tabindex="-1"></h3>
+          <fieldset id="choices"><legend id="rule"></legend><div id="option-list" class="option-list"></div></fieldset>
+          <p id="selection-note" class="muted"></p>
+          <div class="action-row pager"><button type="button" id="previous">上一题</button><button type="button" id="flag" aria-pressed="false">标记稍后查看</button><button type="button" id="next" class="primary">下一题</button></div>
+        </article>
+        <aside class="card question-nav" aria-labelledby="nav-title">
+          <h3 id="nav-title">答题卡</h3><p id="answer-count"></p><div id="navigator" class="numbers"></div><p class="muted legend">● 已答　◐ 未选满　⚑ 已标记</p>
+        </aside>
+      </div>
+    </section>
+    <section class="card score" id="result" hidden aria-labelledby="result-title">
+      <p class="eyebrow">模拟结果</p>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-meta"></p>
+      <p class="notice">每题必须选中全部正确项且不多选才算正确。这是原始正确率，不等于 AWS 标准分或官方通过结论。</p>
+      <ul id="domain-results" class="dimensions"></ul>
+      <div class="action-row"><button id="toggle-review" type="button" aria-controls="review">查看全部解析</button><button id="return-intro" type="button" class="primary">返回模拟首页</button></div>
+      <ol id="review" class="review"></ol>
+    </section>
+    <p class="sr-only" role="status" id="a11y-message"></p>
+    <dialog id="submit-dialog">
+      <h2>确认交卷？</h2>
+      <p id="submit-text"></p>
+      <form method="dialog" class="action-row"><button value="cancel" autofocus>继续答题</button><button value="confirm" class="primary">确认交卷</button></form>
+    </dialog>
+    <noscript><p class="notice">开启 JavaScript 后可开始限时模拟。</p></noscript>
+  </main>
+</body>
+</html>
