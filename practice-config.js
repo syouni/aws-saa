@@ -1,3 +1,2 @@
-// Public client-side settings only. Do not paste a database password, API secret,
-// management access token, or service_role key here.
-window.SAA_SUPABASE = Object.freeze({ url: '', publishableKey: '' });
+// These are public client-side settings, not database or admin credentials.
+window.SAA_SUPABASE = Object.freeze({ url: 'https://jmkdjtnacdpjgjaanmds.supabase.co', publishableKey: 'sb_publishable_xwVNUWI2tDxx12VCbjY3Lw_sD4sjx68' });
