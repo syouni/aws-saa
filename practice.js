@@ -31,9 +31,19 @@
   function addedScenario(q) {
     return q.category === 'scenario' && q.id >= 'saa-v1-052' && q.id <= 'saa-v1-083';
   }
+  function expansionScenario(q) {
+    return q.category === 'scenario' && q.id >= 'saa-v1-084' && q.id <= 'saa-v1-503';
+  }
+  function matchesGroup(q, group) {
+    if (group === 'all') return true;
+    if (group === 'new') return addedScenario(q);
+    if (group === 'expansion') return expansionScenario(q);
+    if (/^exp-[1-4]$/.test(group)) return expansionScenario(q) && q.domain === Number(group.slice(-1));
+    return q.category === group;
+  }
   function resetRange() {
     const f = el('filter').value, category = el('catalog-type').value, l = latest(), oldId = state.current?.id;
-    state.shown = bank.filter(q => (category === 'all' || (category === 'new' ? addedScenario(q) : q.category === category)) &&
+    state.shown = bank.filter(q => matchesGroup(q, category) &&
       (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected))));
     state.filteredDirty = false;
     renderQuestion(Math.max(0,state.shown.findIndex(q => q.id === oldId)),false);
@@ -178,28 +188,42 @@
   async function loadCatalog(config) {
     if (!configValid(config)) return false;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
+    const timer = setTimeout(() => controller.abort(), 14000);
     try {
-      const query = new URLSearchParams({
-        select: 'id,topic,prompt,category,explanation,saa_catalog_options(position,label,is_correct)',
-        order: 'id.asc'
-      });
-      const response = await fetch(config.url + '/rest/v1/saa_catalog_questions?' + query, {
-        headers: {apikey: config.publishableKey}, signal: controller.signal
-      });
-      if (!response.ok) return false;
-      const rows = await response.json();
-      if (!Array.isArray(rows) || rows.length <= fallbackBank.length) return false;
+      const rows = [];
+      const perPage = 600;
+      let cursor;
+      while (true) {
+        const query = new URLSearchParams({
+          select: 'id,domain,topic,prompt,category,explanation,saa_catalog_options(position,label,is_correct)',
+          order: 'id.asc',
+          limit: String(perPage)
+        });
+        if (cursor) query.set('id', 'gt.' + cursor);
+        const response = await fetch(config.url + '/rest/v1/saa_catalog_questions?' + query, {
+          headers: {apikey: config.publishableKey}, signal: controller.signal
+        });
+        if (!response.ok) return false;
+        const page = await response.json();
+        if (!Array.isArray(page) || page.length > perPage || rows.length + page.length > 999) return false;
+        for (const row of page) {
+          if (!/^saa-v1-[0-9]{3}$/.test(row?.id) || (cursor && row.id <= cursor)) return false;
+          cursor = row.id;
+          rows.push(row);
+        }
+        if (page.length < perPage) break;
+      }
+      if (rows.length <= fallbackBank.length) return false;
       const remote = rows.map(row => {
-        const {id, topic, prompt, category, explanation} = row;
+        const {id, domain, topic, prompt, category, explanation} = row;
         const options = [...row.saa_catalog_options].sort((a, b) => a.position - b.position);
         const correct = options.filter(option => option.is_correct === true).map(option => option.position);
-        if (!/^saa-v1-[0-9]{3}$/.test(id) || !['warmup','review','scenario'].includes(category) ||
+        if (!Number.isInteger(domain) || domain < 1 || domain > 4 || !['warmup','review','scenario'].includes(category) ||
             ![topic,prompt,explanation].every(value => typeof value === 'string' && value.trim()) ||
             options.length < 2 || options.length > 5 ||
             !options.every((option, i) => option.position === i && typeof option.label === 'string' && option.label.trim()) ||
             !correct.length || correct.length === options.length) throw Error('Invalid catalog');
-        return {id,topic,prompt,category,explanation,choices:options.map(option => option.label),correct};
+        return {id,domain,topic,prompt,category,explanation,choices:options.map(option => option.label),correct};
       });
       const nextById = new Map(remote.map(q => [q.id, q]));
       if (nextById.size !== remote.length || !fallbackBank.every(q => nextById.has(q.id))) return false;
@@ -216,15 +240,14 @@
     state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
     const onlineCatalog = await loadCatalog(config);
-    const available = new Set(bank.map(q => q.category));
-    if (bank.some(addedScenario)) available.add('new');
     const categorySelect = el('catalog-type');
-    [...categorySelect.options].forEach(option => {
-      option.disabled = option.value !== 'all' && !available.has(option.value);
-    });
-    if (available.has('new') && new URLSearchParams(window.location.search).get('set') === 'new') {
-      categorySelect.value = 'new';
+    const available = new Set();
+    for (const option of categorySelect.options) {
+      if (bank.some(q => matchesGroup(q, option.value))) available.add(option.value);
+      option.disabled = !available.has(option.value);
     }
+    const requestedGroup = new URLSearchParams(window.location.search).get('set');
+    if (available.has(requestedGroup)) categorySelect.value = requestedGroup;
     categorySelect.disabled = !onlineCatalog;
     el('filter').disabled = false;
     el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
