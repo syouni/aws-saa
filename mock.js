@@ -234,24 +234,33 @@ function renderReview(){
     const mine=a.answers[q.id]||[],ok=exact(mine,q.correct);
     if(ok&&!reviewAll)return;
     const li=element('li'),detail=element('details'),summary=element('summary');
-    const text=element('div');
-    summary.textContent=(i+1)+'. '+(ok?'答对':mine.length?'答错或未选满':'未答')+' · '+q.prompt;
-    const formatted=indices=>indices.map(n=>'ABCDEFG'[n]+'. '+q.choices[n]).join('；')||'未选择';
-    text.append(element('p','你的答案：'+formatted(mine)));
-    const explanation=element('div');
-    window.StudyQaExplanation.render(explanation,q,mine);
-    text.append(explanation);
-    detail.append(summary,text);li.append(detail);out.push(li);
+    summary.textContent=(i+1)+'. '+(ok?'答对':mine.length?(mine.length===q.correct.length?'答错':'未选满'):'未答')+' · '+q.prompt;
+    detail.append(summary);
+    detail.addEventListener('toggle',()=>{
+      if(!detail.open||detail.querySelector('.mock-review-explanation'))return;
+      const text=element('div',undefined,'mock-review-explanation');
+      const chosen=mine.map(n=>'ABCDEFG'[n]+'. '+q.choices[n]).join('；')||'未选择';
+      text.append(element('p','你的答案：'+chosen));
+      const explanation=element('div');
+      text.append(explanation);
+      detail.append(text);
+      window.StudyQaExplanation.render(explanation,q,mine);
+    });
+    li.append(detail);out.push(li);
   });
   by('review').replaceChildren(...out);
-  by('toggle-review').textContent=reviewAll?'只看错题和未答题':'查看全部解析';
+  by('toggle-review').textContent=reviewAll?'只看错题和未答题':'查看全部 65 题解析';
+  by('toggle-review').setAttribute('aria-pressed',String(reviewAll));
+  by('review-status').textContent=out.length ?
+    (reviewAll?'全部 '+out.length+' 题，点题目展开解析。':'错题和未答题共 '+out.length+' 道，点题目展开解析。') :
+    '本卷全部答对。切换到全部解析仍可回顾。';
 }
 function showResult(a,focus){
   if(!a||a.state==='active')return;
   result=a;
   if(a.paper)starterPaper=a.paper;
   const s=stats(a),min=Math.round((a.ended-a.start)/60000);
-  show('result');reviewAll=true;
+  show('result');reviewAll=s.right===a.questions.length;
   by('result-title').textContent=paperName(a.paper)+' · 答对 '+s.right+' / 65 · '+(100*s.right/65).toFixed(1)+'%';
   by('result-meta').textContent=(a.state==='expired'?'时间到，已自动交卷':'已交卷')+' · 用时约 '+min+' 分钟 · 已答 '+s.answered+' / 65'+(s.partial?' · 未选满 '+s.partial:'')+'。'+drawMessage(a);
   by('domain-results').replaceChildren(...s.domains.map((d,i)=>element('li',NAMES[i]+' '+d.right+' / '+d.total)));

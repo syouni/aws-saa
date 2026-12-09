@@ -17,6 +17,7 @@
     Array.isArray(q.correct)&&validCopy(row)&&row.revision===fingerprint(q);
   const isFor=(q,row)=>matches(q,row,'saa');
   const pending=new Map(), targets=new WeakMap();
+  let detailsId=0;
   function bank(course){
     if(!pending.has(course)){
       const p=fetch('./'+course+'-plain-explanations.json'+(course==='saa'?'':'?v=2'),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
@@ -33,15 +34,16 @@
     return pending.get(course);
   }
   function add(target,q){
-    const token={};
+    const token={}, overview=target.firstElementChild;
     targets.set(target,token);
     const course=courseOf(q);
     if(!course)return;
     void bank(course).then(entries=>{
       const row=entries&&Object.hasOwn(entries,q.id)?entries[q.id]:null;
-      if(targets.get(target)!==token||!matches(q,row,course))return;
+      if(targets.get(target)!==token||!target.isConnected||target.firstElementChild!==overview||!matches(q,row,course))return;
       const content=document.createElement('details');
       content.className='qa-plain';
+      content.id='answer-plain-'+(++detailsId);
       const summary=document.createElement('summary');
       summary.textContent='用大白话解释';
       content.append(summary);
@@ -52,6 +54,19 @@
         content.append(p);
       });
       target.append(content);
+      const shortcut=document.createElement('button');
+      shortcut.type='button';
+      shortcut.className='qa-plain-jump';
+      shortcut.textContent='直接看大白话 ↓';
+      shortcut.setAttribute('aria-controls',content.id);
+      shortcut.setAttribute('aria-expanded','false');
+      content.addEventListener('toggle',()=>shortcut.setAttribute('aria-expanded',String(content.open)));
+      shortcut.addEventListener('click',()=>{
+        content.open=true;
+        summary.focus({preventScroll:true});
+        summary.scrollIntoView({block:'start'});
+      });
+      if(overview)overview.after(shortcut);
     });
   }
   const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,courseOf,matches});

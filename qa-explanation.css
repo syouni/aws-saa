@@ -22,3 +22,11 @@
 .qa-plain>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .qa-plain>p{margin:.5rem .2rem;color:var(--text,inherit);line-height:1.65}
 .qa-plain>p>strong{display:block;font-size:.92em;margin-bottom:.1rem;color:inherit}
+
+button.qa-plain-jump{
+  display:inline-flex;align-items:center;min-height:44px;padding:.35rem .65rem;
+  border:1px solid var(--line,#8d9bb1);border-radius:7px;color:var(--text,inherit);
+  background:var(--chip,transparent);font:inherit;font-weight:650;cursor:pointer
+}
+.qa-plain-jump:focus-visible{outline:2px solid var(--accent,currentColor);outline-offset:2px}
+.qa-plain>summary{scroll-margin-block-start:.8rem}

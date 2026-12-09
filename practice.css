@@ -27,3 +27,15 @@
 
 /* The longer professional-exam task labels must not widen the mobile page. */
 .practice .practice-controls>label{min-width:0;max-width:100%}
+
+/* A single, clearly labelled action before/after grading, reachable during long explanations. */
+.practice .daily-pager{border-top:1px solid var(--line);padding-block:.55rem .25rem;background:var(--panel);z-index:2}
+.practice .daily-pager #next{font-weight:730;color:var(--text);background:var(--chip);border-color:var(--accent)}
+.practice #answer-selection{margin:.5rem 0}
+.practice .round-history-back{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
+.practice :is(#question-title,#qa-answer-status,#progress-title,#round-history-title,#round-result-title){scroll-margin-block-start:.9rem}
+@media(max-width:610px){
+  .practice .daily-pager{position:sticky;bottom:0;padding-bottom:max(.45rem,env(safe-area-inset-bottom))}
+  .practice .daily-pager #previous{flex:0 0 auto}
+  .practice .daily-pager #next{flex:1 1 auto;min-width:0}
+}

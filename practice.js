@@ -84,6 +84,7 @@
   let activeRound = null, completed = null, records = [], historyLimit = 10;
   let roundsSyncing = -1, roundsQueued = false, catalogReady = false, authReady = false;
   let roundSyncError = false, roundLocalError = false;
+  const historySignatures=new WeakMap();
   const hold = name => key(state.user) + ':round-v1:' + name;
   const storeLocal = (name, value) => {
     const id = hold(name);
@@ -127,10 +128,9 @@
     const n=Math.min(roundSize,filteredRange().length);
     const start=el('round-start');
     const unavailable=activeRound && activeRound.ids.some(id=>!questionById(id));
-    start.hidden=!!activeRound;
-    start.disabled=!n || !window.StudyPracticeSampler;
-    start.textContent=n ? `开始 ${n} 题` : '开始练习';
-    el('round-again').disabled=start.disabled;
+    start.disabled=activeRound ? !!unavailable : !n || !window.StudyPracticeSampler;
+    start.textContent=activeRound ? `继续第 ${activeRound.index+1} 题` : n ? `开始 ${n} 题` : '开始练习';
+    el('round-again').disabled=!n || !window.StudyPracticeSampler;
     el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
       : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
       : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
@@ -143,11 +143,14 @@
     if (restorePreferences) {
       const prefs=loadLocal('range',{});
       const category=el('catalog-type');
-      const requestedGroup=new URLSearchParams(location.search).get('set');
+      const params=new URLSearchParams(location.search);
+      const requestedGroup=params.get('set'), requestedRange=params.get('range');
       const available = value => [...category.options].some(o=>o.value===value && !o.disabled);
-      category.value=available(requestedGroup) ? requestedGroup : available(prefs?.category) ? prefs.category : 'all';
-      el('filter').value=prefs?.category===category.value && Object.hasOwn(rangeNames,prefs?.filter)
-        ? prefs.filter : 'all';
+      category.value=params.has('set') ? (available(requestedGroup) ? requestedGroup : 'all')
+        : available(prefs?.category) ? prefs.category : 'all';
+      el('filter').value=params.has('set') || params.has('range') ?
+        (Object.hasOwn(rangeNames,requestedRange) ? requestedRange : 'all') :
+        prefs?.category===category.value && Object.hasOwn(rangeNames,prefs?.filter) ? prefs.filter : 'all';
     }
     const old=loadLocal(roundKey(),null);
     activeRound=validRound(old)?old:null;
@@ -157,11 +160,29 @@
     renderRoundQuestion(false);
   }
   function selectRange() {
-    storeLocal('range',{category:el('catalog-type').value,filter:el('filter').value});
+    const category=el('catalog-type').value, filter=el('filter').value;
+    storeLocal('range',{category,filter});
+    const url=new URL(location.href);
+    // An explicit lesson/blueprint link chooses the initial range, not every reload.
+    if(url.searchParams.has('set')||url.searchParams.has('range')){
+      url.searchParams.set('set',category);
+      url.searchParams.set('range',filter);
+      history.replaceState(history.state,'',url);
+    }
     restoreRange();
   }
+  function focusSection(id) {
+    const n=el(id);
+    n.focus({preventScroll:true});
+    n.scrollIntoView({block:'start'});
+  }
   function startRound() {
-    if (activeRound || !authReady || !window.StudyPracticeSampler) return;
+    if (!authReady) return;
+    if (activeRound) {
+      if(state.current)focusSection('question-title');
+      return;
+    }
+    if(!window.StudyPracticeSampler)return;
     const picked=window.StudyPracticeSampler.draw(filteredRange(),state.data,roundSize);
     if (!picked.length) {updateAvailability();return;}
     activeRound={round_id:crypto.randomUUID(),category:el('catalog-type').value,
@@ -175,12 +196,27 @@
     if(!saved) el('round-warning').textContent='浏览器无法保存这轮进度；刷新前请先做完。';
   }
   function renderAnswer(q,record) {
+    el('answer-selection').hidden=true;
     el('feedback').hidden=false;
     el('qa-answer-status').textContent=record.correct?'答对了。':'答错了。';
     window.StudyQaExplanation.render(el('qa-answer-content'),q,record.selected);
   }
+  const selectedNow=()=>[...new FormData(el('quiz-form')).getAll('choice')].map(Number);
+  function reflectSelection(q, selected, answered=false){
+    const note=el('answer-selection');
+    note.hidden=answered||q.correct.length===1;
+    note.textContent=note.hidden?'':`已选 ${selected.length} / ${q.correct.length} 项`;
+  }
+  function readDraft(round,q){
+    const d=round.draft;
+    // Do not restore draft positions against another question or treat a draft as a graded answer.
+    if(d?.id!==q.id||!Array.isArray(d.selected)||d.selected.length>q.correct.length||
+       new Set(d.selected).size!==d.selected.length||
+       !d.selected.every(i=>Number.isInteger(i)&&i>=0&&i<q.choices.length))return [];
+    return d.selected;
+  }
   function nextLabel(round) {
-    if(!round.answers[round.index])return '下一题';
+    if(!round.answers[round.index])return '提交并看解析';
     return round.index===round.ids.length-1?'查看本轮结果':'下一题';
   }
   function renderRoundQuestion(focus) {
@@ -191,35 +227,37 @@
     el('choices').querySelectorAll('label').forEach(n=>n.remove());
     el('round-warning').textContent='';
     el('feedback').hidden=true;
+    el('qa-answer-content').replaceChildren();
     el('quiz-form').hidden=!q;
     if(!q) return;
     const index=round.index;
     const record=round.answers[index];
+    const selected=record?.selected||readDraft(round,q);
     el('previous').disabled=index===0;
     el('next').disabled=false;
     el('next').textContent=nextLabel(round);
     el('counter').textContent=`第 ${index+1} / ${round.ids.length} 题 · ${q.topic}`;
     el('question-title').textContent=q.prompt;
     el('choice-legend').textContent=q.correct.length>1 ? `多选题（选 ${q.correct.length} 项）` : '单选题';
-    el('check').disabled=!!record;
     q.choices.forEach((answer,i)=>{
       const label=document.createElement('label'); label.className='answer';
       const input=document.createElement('input');
       input.type=q.correct.length>1?'checkbox':'radio';
       input.name='choice'; input.value=i;
-      input.checked=!!record?.selected.includes(i);
+      input.checked=selected.includes(i);
       input.disabled=!!record;
       label.append(input,document.createTextNode(answer));
       el('choices').append(label);
     });
+    reflectSelection(q,selected,!!record);
     if(record) renderAnswer(q,record);
-    if(focus) el('question-title').focus();
+    if(focus)focusSection('question-title');
   }
   function recordAnswer() {
     const q=state.current, round=activeRound;
     if (!q || !round) return false;
     if (round.answers[round.index]) return true;
-    const selected=[...new FormData(el('quiz-form')).getAll('choice')].map(Number);
+    const selected=selectedNow();
     if (selected.length!==q.correct.length) {
       el('round-warning').textContent='';
       // Replace the text node so the alert is announced even for a repeated press.
@@ -229,13 +267,13 @@
     }
     const record={question_id:q.id,selected,correct:isCorrect(q,selected)};
     round.answers.push(record);
+    delete round.draft;
     state.data.push({attempt_id:crypto.randomUUID(),question_id:q.id,selected,answered_at:new Date().toISOString(),pending:!!state.user});
     const saved=persist();
     const activeSaved=storeLocal(roundKey(),round);
     el('round-warning').textContent=activeSaved?'':'浏览器无法保存这轮进度；刷新前请先做完。';
     renderAnswer(q,record);
     el('next').textContent=nextLabel(round);
-    el('check').disabled=true;
     el('choices').querySelectorAll('input').forEach(input=>{input.disabled=true;});
     renderStats();
     if(state.user) void sync();
@@ -245,14 +283,16 @@
   function moveRound(delta) {
     if(!activeRound || !state.current) return;
     if(delta===1 && !activeRound.answers[activeRound.index]) {
-      // A first press submits and leaves the explanation visible, even on the final question.
-      if(recordAnswer()) el('qa-answer-status').scrollIntoView({block:'nearest'});
+      // Submitting must never skip the explanation, including after the final question.
+      if(recordAnswer())el('qa-answer-status').scrollIntoView({block:'start'});
+      else el('round-warning').scrollIntoView({block:'nearest'});
       return;
     }
     if(delta===1 && activeRound.index===activeRound.ids.length-1) {finishRound();return;}
     activeRound.index=Math.max(0,activeRound.index+delta);
     const saved=storeLocal(roundKey(),activeRound);
     renderRoundQuestion(true);
+    updateAvailability();
     if(!saved) el('round-warning').textContent='浏览器无法保存这轮进度；刷新前请先做完。';
   }
   function finishRound() {
@@ -271,7 +311,7 @@
     el('round-result-score').textContent=`正确率 ${correctPercent(completed)} · ${roundTotals(completed)}`;
     el('round-result-history').textContent='回看本轮全部解析';
     renderHistory();
-    el('round-result-title').focus();
+    focusSection('round-result-title');
     if(state.user) void syncRoundHistory();
   }
   function reviewContents(details,record) {
@@ -309,21 +349,34 @@
     }
     if(!rebuild) return;
     const list=el('round-history-list');
-    const opened=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.roundId));
-    list.replaceChildren();
+    const existing=new Map([...list.children].map(li=>[li.firstElementChild.dataset.roundId,li]));
     el('round-history-empty').hidden=records.length>0;
     el('round-history-more').hidden=records.length<=historyLimit;
     const sorted=[...records].sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at)||b.round_id.localeCompare(a.round_id));
-    for(const record of sorted.slice(0,historyLimit)) {
-      const li=document.createElement('li'), details=document.createElement('details'), summary=document.createElement('summary');
-      const score=document.createElement('strong');score.textContent=correctPercent(record);
-      details.dataset.roundId=record.round_id;
-      summary.append(score,document.createTextNode(`${roundTotals(record)} · ${dateLabel.format(new Date(record.completed_at))} · ${categoryLabel(record.category)} / ${rangeNames[record.filter_mode]}`));
-      details.append(summary);
-      details.addEventListener('toggle',()=>{if(details.open)reviewContents(details,record);});
-      if(opened.has(record.round_id)){details.open=true;reviewContents(details,record);}
-      li.append(details);list.append(li);
+    const selected=new Set();
+    for(const [i,record] of sorted.slice(0,historyLimit).entries()) {
+      const label=`${roundTotals(record)} · ${dateLabel.format(new Date(record.completed_at))} · ${categoryLabel(record.category)} / ${rangeNames[record.filter_mode]}`;
+      const signature=JSON.stringify([label,record.answers.map(a=>[a.question_id,a.correct,a.selected])]);
+      let li=existing.get(record.round_id);
+      if(!li||historySignatures.get(li)!==signature){
+        const wasOpen=li?.firstElementChild.open;
+        li=document.createElement('li');
+        const details=document.createElement('details'),summary=document.createElement('summary');
+        const score=document.createElement('strong');score.textContent=correctPercent(record);
+        details.dataset.roundId=record.round_id;
+        summary.append(score,document.createTextNode(label));
+        details.append(summary);
+        details.addEventListener('toggle',()=>{if(details.open)reviewContents(details,record);});
+        if(wasOpen){details.open=true;reviewContents(details,record);}
+        li.append(details);
+        historySignatures.set(li,signature);
+      }
+      // A cloud acknowledgement often changes only sync status; keep expanded answers,
+      // their nested plain-language details and focus in the existing DOM in that case.
+      if(list.children[i]!==li)list.insertBefore(li,list.children[i]||null);
+      selected.add(li);
     }
+    for(const li of [...list.children])if(!selected.has(li))li.remove();
   }
   function setupHistory() {
     completed=null;
@@ -478,9 +531,23 @@
   }
   el('quiz-form').addEventListener('submit',event=>{
     event.preventDefault();
-    if(!el('check').disabled)recordAnswer();
+    moveRound(1);
   });
-  el('quiz-form').addEventListener('change',()=>{el('round-warning').textContent='';});
+  el('quiz-form').addEventListener('change',event=>{
+    const round=activeRound,q=state.current;
+    if(!round||!q||round.answers[round.index]||event.target.name!=='choice')return;
+    const warning=el('round-warning');
+    const selected=selectedNow();
+    if(selected.length>q.correct.length){
+      event.target.checked=false;
+      warning.textContent=`最多选 ${q.correct.length} 项，想换选项请先取消一项。`;
+      return;
+    }
+    warning.textContent='';
+    round.draft={id:q.id,selected};
+    reflectSelection(q,selected);
+    if(!storeLocal(roundKey(),round))warning.textContent='浏览器未保存本次选择；刷新前请先提交。';
+  });
   el('catalog-type').addEventListener('change',selectRange);
   el('filter').addEventListener('change',selectRange);
   el('round-start').addEventListener('click',startRound);
@@ -493,7 +560,6 @@
     else startRound();
   });
   el('previous').addEventListener('click',()=>moveRound(-1));
-  el('next').addEventListener('click',()=>moveRound(1));
   const syncAll=()=>{void sync();void syncRoundHistory();};
   el('sync-now').addEventListener('click',syncAll);
   window.addEventListener('online',syncAll);
@@ -501,11 +567,22 @@
     historyLimit+=10;
     renderHistory();
   });
-  el('round-history-link').addEventListener('click',()=>el('round-history-title').focus());
-  el('round-result-history').addEventListener('click',()=>{
+  const plainClick=e=>!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
+  el('round-history-link').addEventListener('click',e=>{
+    if(plainClick(e)){e.preventDefault();focusSection('round-history-title');}
+  });
+  el('round-history-back').addEventListener('click',e=>{
+    if(plainClick(e)){e.preventDefault();focusSection('progress-title');}
+  });
+  el('round-result-history').addEventListener('click',e=>{
+    if(!plainClick(e))return;
+    e.preventDefault();
     const item=[...el('round-history-list').querySelectorAll('details')].find(d=>d.dataset.roundId===completed?.round_id);
-    if(item){item.open=true;reviewContents(item,completed);item.querySelector('summary').focus();}
-    else el('round-history-title').focus();
+    if(item){
+      item.open=true;reviewContents(item,completed);
+      const link=item.querySelector('summary');
+      link.focus({preventScroll:true});link.scrollIntoView({block:'start'});
+    } else focusSection('round-history-title');
   });
   el('auth-mode').addEventListener('click',()=>{
     if (authPending) return;
