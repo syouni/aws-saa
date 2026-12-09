@@ -84,6 +84,12 @@ def run_track(browser, track, width):
         start.click()
         for index in range(1, 21):
             expect(page.locator("#counter")).to_contain_text(f"第 {index} / 20 题")
+            if track == "saa" and index <= 2:
+                expect(page.locator("#question-title")).to_be_focused()
+                assert page.evaluate("""() => ['counter','round-progress'].every(id => {
+                    const rect = document.getElementById(id).getBoundingClientRect()
+                    return rect.top >= 0 && rect.bottom <= innerHeight
+                })"""), "Question number and progress should stay visible when opening a question"
             prompt = page.locator("#question-title").text_content()
             for choice in answers[prompt]:
                 page.locator('input[name="choice"]').nth(choice).check()

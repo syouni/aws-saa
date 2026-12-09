@@ -193,10 +193,9 @@
     }
     restoreRange();
   }
-  function focusSection(id) {
-    const n=el(id);
-    n.focus({preventScroll:true});
-    n.scrollIntoView({block:'start'});
+  function focusSection(id, scrollId=id) {
+    el(id).focus({preventScroll:true});
+    el(scrollId).scrollIntoView({block:'start'});
   }
   function startRound() {
     if (!authReady) return;
@@ -300,7 +299,7 @@
     });
     reflectSelection(q,selected,!!record);
     if(record) renderAnswer(q,record);
-    if(focus)focusSection('question-title');
+    if(focus)focusSection('question-title',modernPractice?'round-question':'question-title');
   }
   function recordAnswer() {
     const q=state.current, round=activeRound;
