@@ -219,12 +219,12 @@ async function prepare(){
       throw new Error('题库暂时未配置，未开始计时。');
     let index=[];
     for(let offset=0;offset<1000;offset+=200){
-      const p=new URLSearchParams({select:'id,domain',category:'eq.scenario',order:'id.asc',offset:String(offset),limit:'200'});
+      const p=new URLSearchParams({select:'id,domain',category:'eq.scenario',is_published:'eq.true',order:'id.asc',offset:String(offset),limit:'200'});
       const page=await catalogRequest(config,p,controller.signal);index=index.concat(page);if(page.length<200)break;
     }
     if(!unique(index.map(r=>r.id))||index.some(r=>!domain(r.domain)||typeof r.id!=='string'||!ID.test(r.id)))throw new Error('题库数据格式不符，模拟未开始。');
     const prev=new Set(data.drawn),chosen=choose(index,prev),ids=chosen.map(q=>q.id),p=new URLSearchParams({
-      id:'in.('+ids.join(',')+')',select:'id,domain,prompt,explanation,saa_catalog_options(position,label,is_correct)',limit:'65'});
+      id:'in.('+ids.join(',')+')',is_published:'eq.true',select:'id,domain,prompt,explanation,saa_catalog_options(position,label,is_correct)',limit:'65'});
     const selected=await catalogRequest(config,p,controller.signal);
     const mapped=new Map(selected.map(r=>{
       const opts=Array.isArray(r.saa_catalog_options)?r.saa_catalog_options.slice().sort((a,b)=>a.position-b.position):[];

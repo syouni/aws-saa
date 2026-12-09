@@ -8,6 +8,8 @@
     prompt: entry[2], choices: entry[3], correct: entry[4], explanation: entry[5]
   }));
   let bank = fallbackBank;
+  let saaCatalogOnline = false;
+  const archivedSaaIds = new Set(['saa-v1-053','saa-v1-054','saa-v1-055']);
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
@@ -16,7 +18,7 @@
   let authMode = new URLSearchParams(location.search).get('account') === 'register' ? 'signup' : 'login';
   let authPending = false, signupEnabled;
   const accountPanel = el('account-panel');
-  if (authMode === 'signup') accountPanel.open = true;
+  if (authMode === 'signup' || location.hash === '#account-panel') accountPanel.open = true;
   const key = user => prefix + (user?.id || 'guest');
   const read = user => {
     try { const raw = JSON.parse(localStorage.getItem(key(user)) || '[]'); return Array.isArray(raw) ? raw : []; }
@@ -32,7 +34,11 @@
   function renderStats() {
     const current = latest();
     const correct = [...current].filter(([id,a]) => isCorrect(byId.get(id), a.selected)).length;
-    el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`;
+    const archived = !study && saaCatalogOnline
+      ? new Set(state.data.map(a => a.question_id).filter(id => archivedSaaIds.has(id) && !byId.has(id))).size
+      : 0;
+    el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`
+      + (archived ? ` · 已下架题目的作答已保留（${archived} 道）` : '');
   }
   function addedScenario(q) {
     return q.category === 'scenario' && q.id >= 'saa-v1-052' && q.id <= 'saa-v1-083';
@@ -349,6 +355,7 @@
       while (true) {
         const query = new URLSearchParams({
           select: 'id,domain,topic,prompt,category,explanation,saa_catalog_options(position,label,is_correct)',
+          is_published: 'eq.true',
           order: 'id.asc',
           limit: String(perPage)
         });
@@ -393,6 +400,7 @@
     state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
     const onlineCatalog = await loadCatalog(config);
+    saaCatalogOnline = !study && onlineCatalog;
     const categorySelect = el('catalog-type');
     const available = new Set();
     for (const option of categorySelect.options) {

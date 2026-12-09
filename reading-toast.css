@@ -40,3 +40,8 @@
 .reading-toast strong,.reading-toast small{display:block;}
 .reading-toast strong{font-size:.875rem;}
 .reading-toast small{margin-block-start:.13rem;color:#d1e9de;font-size:.75rem;}
+
+.reading-sync{display:grid;gap:.35rem;margin:.5rem 0 .75rem;font-size:.8rem;line-height:1.4}
+.reading-sync[hidden],.reading-sync [hidden]{display:none!important}
+.reading-sync button{justify-self:start;min-height:2.25rem;padding:.25rem .6rem;border:1px solid currentColor;border-radius:.5rem;color:inherit;background:transparent;cursor:pointer}
+.reading-sync a{justify-self:start;text-decoration:underline;text-underline-offset:.18em}

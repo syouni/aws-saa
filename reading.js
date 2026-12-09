@@ -24,43 +24,53 @@
   reflect();
   const toast=document.getElementById('reading-toast');
   let toastTimer;
-  function readingFeedback(marked,saved){
+  function readingFeedback(marked,state){
     if(!toast)return;
+    const messages={
+      guest:['✓','阅读记录已更新','仅当前浏览器'],
+      cloud:['✓','阅读进度已同步','其他设备登录后可接着读'],
+      queued:['…','阅读记录待同步','已暂存于此浏览器，可联网后同步'],
+      volatile:['!','阅读记录尚未保存','同步前请勿关闭此页面'],
+      unsaved:['!','阅读记录未保存','浏览器无法保存，刷新后不会保留']
+    };
+    const [symbol,heading,note]=messages[state]||messages.unsaved;
     clearTimeout(toastTimer);
     const icon=document.createElement('span'), message=document.createElement('span');
     const title=document.createElement('strong'), detail=document.createElement('small');
     icon.className='reading-toast-icon';
     icon.setAttribute('aria-hidden','true');
-    icon.textContent=saved?'✓':'!';
-    title.textContent=saved?'阅读记录已更新':'阅读记录未保存';
-    detail.textContent=saved
-      ? (marked?'已标记为已读':'已取消已读')+' · 仅当前浏览器'
-      : '浏览器无法保存，刷新后不会保留。';
+    icon.textContent=symbol;
+    title.textContent=heading;
+    detail.textContent=(marked?'已标记为已读':'已取消已读')+' · '+note;
     message.append(title,detail);
     toast.replaceChildren(icon,message);
     toastTimer=setTimeout(()=>toast.replaceChildren(),2700);
   }
   if(toast)window.studyLabReadingFeedback=readingFeedback;
   if(document.body.dataset.readingCourse!=='saa')return;
-  const key='study-lab:read:v1:saa';
-  let read=[];
-  try{const d=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(d))read=d.filter(id=>readingKeys.includes(id));}catch{}
-  const done=new Set(read), progress=document.getElementById('saa-read-progress');
-  function progressText(){if(progress){progress.hidden=false;progress.textContent='已读 '+done.size+'／'+readingKeys.length+' 章 · 本机记录';}}
+  const progress=document.getElementById('saa-read-progress');
+  const marks=new Map();
+  let reading;
   for(const id of readingKeys){
     const section=document.getElementById(id);if(!section)continue;
     const b=document.createElement('button');b.type='button';b.className='saa-mark';
-    function reflectMark(){b.textContent=done.has(id)?'已读 · 点此取消':'标记这章已读';b.setAttribute('aria-pressed',String(done.has(id)));}
-    b.addEventListener('click',()=>{
-      const marked=!done.has(id);
-      if(marked)done.add(id);else done.delete(id);
-      let saved=false;
-      try{localStorage.setItem(key,JSON.stringify([...done]));saved=true;}catch{}
-      reflectMark();
-      progressText();
-      readingFeedback(marked,saved);
-    });
-    reflectMark();section.append(b);
+    b.disabled=true;
+    b.textContent='标记这章已读';
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>reading?.toggle(id));
+    marks.set(id,b);section.append(b);
   }
-  progressText();
+  reading=window.studyReadingProgress?.start({
+    track:'saa',chapterIds:[...marks.keys()],mount:document.getElementById('reading-sync'),
+    loginHref:'./practice.html#account-panel',
+    onChange(ids,ready){
+      const done=new Set(ids);
+      if(progress){progress.hidden=false;progress.textContent='已读 '+done.size+'／'+marks.size+' 章';}
+      for(const [id,b] of marks){
+        b.disabled=!ready;
+        b.textContent=done.has(id)?'已读 · 点此取消':'标记这章已读';
+        b.setAttribute('aria-pressed',String(done.has(id)));
+      }
+    }
+  });
 })();

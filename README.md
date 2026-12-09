@@ -17,7 +17,9 @@
 
 首页是一份课程目录。SAA-C03、DVA-C03、SAP-C03、DOP-C02 各自使用独立课程入口。读章标记只保存在当前设备，登录后的答题记录仍按考试分别同步。`supabase-study-tracks-plus.sql` 只追加新题，必须在首次题库 seed 后运行。实验默认可在本机或纸上完成；不需要在生产 AWS 账户执行。
 
-`mock.html` 是 SAA 专用 65 题、130 分钟限时练习，使用现有公开题库。模拟记录单独存在本机，不改变日常刷题进度；分数只表示这套题的原始正确率。
+`mock.html` 是 SAA 专用 65 题、130 分钟限时练习，从已发布的场景题抽题。模拟记录单独存在本机，不改变日常刷题进度；已开始的模拟仍按本机保存的原卷续答。分数只表示这套题的原始正确率。
+
+SAA 公开题库为 500 题。精简时只把重复题 `saa-v1-053`、`saa-v1-054`、`saa-v1-055` 标记为未发布，不删除题目、选项或用户作答。下架题不计入现有范围的完成率，但已同步或在本机保存的记录继续保留。
 
 ### Shared accounts and email registration
 
@@ -40,3 +42,14 @@ To enable self-serve email registration on the hosted project:
    the new account does not see the previous user's attempts.
 
 Existing accounts use the same session storage key and database policies as before.
+
+### Tutorial reading progress
+
+Apply `supabase-study-reading-progress.sql` to add account-private reading
+state for the 34 individually markable tutorial chapters. Guests still use
+local storage. After signing in, learners can choose to import this browser's
+existing marks without overriding cloud records. Keep the database chapter
+allowlist in sync when adding future chapters.
+
+Apply `supabase-saa-archive-duplicates.sql` after the SAA catalog seed files to
+publish exactly 500 questions without deleting or renumbering any old item.

@@ -60,12 +60,10 @@
       const domainTitle=id=>course.domains.find(d=>d.id===id)?.title||id;
       const practiceUrl='./track-practice.html?course='+slug;
 
-      const readingKey='study-lab:read:v1:'+slug, chapterIds=new Set(course.chapters.map(c=>c.id));
-      let saved=[];
-      try{const x=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(x))saved=[...new Set(x.filter(id=>chapterIds.has(id)))];}catch{}
+      let reading;
       const examSpec=slug==='dva'?'65 道 · 130 分钟':'75 道 · 180 分钟';
       const app=window.Vue.createApp({
-        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:saved,terms:[],termQuery:'',glossaryState:'loading'}),
+        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:[],readingReady:false,terms:[],termQuery:'',glossaryState:'loading'}),
         computed:{
           nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));},
           matchingTerms(){
@@ -84,19 +82,18 @@
             this.termQuery='';
             byId('glossary-search')?.focus();
           },
-          toggleRead(id){
-            const marked=!this.read.includes(id);
-            this.read=marked?[...this.read,id]:this.read.filter(x=>x!==id);
-            let saved=false;
-            try{localStorage.setItem(readingKey,JSON.stringify(this.read));saved=true;}catch{}
-            window.studyLabReadingFeedback?.(marked,saved);
-          }
+          toggleRead(id){ reading?.toggle(id); }
         }
       });
       const components=window.ArcoVue?.default||window.ArcoVue;
       if(components?.install)app.use(components);
       else app.component('a-tag',{template:'<span class="lab-inline-tag"><slot></slot></span>'});
       const vm = app.mount('#lab-app');
+      reading = window.studyReadingProgress?.start({
+        track:slug, chapterIds:course.chapters.map(c=>c.id), mount:byId('reading-sync'),
+        loginHref:practiceUrl+'#account-panel',
+        onChange(read,ready){vm.read=read;vm.readingReady=ready;}
+      });
       document.title='学习实验室 · '+course.exam+' · 中文教程';
       loading.hidden=true;
       const initialAnchor=location.hash;
