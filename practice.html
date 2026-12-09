@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=12">
+  <link rel="stylesheet" href="./saa-practice.css?v=13">
   <script defer src="./qa-glossary.js?v=9"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -88,8 +88,6 @@
             <div class="saa-question-top"><p id="counter" class="muted"></p><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>
             <h2 id="question-title" tabindex="-1"></h2>
             <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
-            <p id="answer-selection" class="muted" aria-live="polite" hidden></p>
-            <p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
             <div id="feedback" class="feedback" hidden>
               <div class="saa-feedback-summary">
                 <span class="saa-feedback-caption">答题结果</span>
@@ -100,7 +98,11 @@
                 <div id="qa-answer-content"></div>
               </div>
             </div>
-            <div class="practice-controls daily-pager"><button id="previous" type="button" disabled>上一题</button><button id="next" type="submit" form="quiz-form" disabled>提交并看解析</button></div>
+            <div class="practice-controls daily-pager">
+              <p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
+              <p id="answer-selection" class="muted" aria-live="polite" hidden></p>
+              <div class="saa-daily-actions"><button id="previous" type="button" disabled>上一题</button><button id="next" type="submit" form="quiz-form" disabled>提交并看解析</button></div>
+            </div>
           </section>
         </div>
         <aside class="saa-summary" aria-labelledby="summary-title">
