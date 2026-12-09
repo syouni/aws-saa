@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 刷题</title><meta name="description" content="学习实验室的 AWS 中文原创场景题、答题解析与进度同步。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=2"><link rel="stylesheet" href="./lab.css?v=4"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./track-practice.js?v=2"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 刷题</title><meta name="description" content="学习实验室的 AWS 中文原创场景题、答题解析与进度同步。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=3"><link rel="stylesheet" href="./lab.css?v=4"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./practice-sampler.js?v=1"></script><script defer src="./track-practice.js?v=3"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
 <body class="lab-page"><header class="lab-top"><div class="lab-shell"><a href="./#tracks" class="lab-brand"><b aria-hidden="true">学</b>学习实验室</a><nav aria-label="全站"><a href="./#tracks">四门考试一览</a><button class="lab-theme" type="button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div></header>
 <main class="lab-shell">
 <div data-exam-nav="track-practice" hidden></div>
 <p id="lab-loading" class="lab-foot" role="status">正在打开题库…</p>
 <div id="study-practice" class="lab-practice practice" hidden><article class="card" aria-labelledby="title"><h1 id="title">当前路线练习</h1>
 <p><a id="chapter-back" hidden></a></p>
-<p>按考试领域刷原创情境题，提交后看解析。登录只用于同步当前路线进度。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
+<p>按考试领域刷原创情境题，提交后看解析。每轮随机抽 20 题。登录可同步答题进度与每轮成绩。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
 <details id="account-panel"><summary id="account-summary">进度同步</summary>
 <p id="auth-message" role="status" aria-live="polite"></p>
 <form id="sign-in" class="auth-form" method="post" hidden>
@@ -24,13 +24,28 @@
 <section class="card" aria-labelledby="progress-title"><h2 id="progress-title">我的进度</h2>
 <p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
 <div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部领域</option></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
-<button id="sync-now" type="button" hidden>重新同步</button></div></section>
-<section class="card" aria-labelledby="question-title">
+<button id="sync-now" type="button" hidden>重新同步</button></div>
+<p id="round-range" class="muted" role="status"></p>
+<div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div></section>
+<section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
+<h2 id="round-result-title" tabindex="-1">本轮结果</h2><p id="round-result-score"></p>
+<p id="round-result-status" role="status"></p>
+<div class="practice-controls"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮错题</a></div>
+</section>
+<section class="card" id="round-question" aria-labelledby="question-title" hidden>
 <p id="counter" class="muted"></p>
 <h2 id="question-title" tabindex="-1"></h2>
-<form id="quiz-form" hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
+<form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
 <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+<p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
 <div class="practice-controls"><button id="previous" type="button" disabled>上一题</button><button id="next" type="button" disabled>下一题</button></div>
+</section>
+<section class="card round-history" id="round-history" aria-labelledby="round-history-title">
+<h2 id="round-history-title" tabindex="-1">每轮成绩</h2>
+<p id="round-history-status" class="muted" role="status"></p>
+<p id="round-history-empty" class="muted">新完成的一轮会显示在这里。旧答题记录仍保留在上方总进度。</p>
+<ol id="round-history-list"></ol>
+<button id="round-history-more" type="button" hidden>显示更多记录</button>
 </section>
 </div>
 <noscript><p>请启用 JavaScript 打开题库，或者<a href="./#tracks">返回考试目录</a>。</p></noscript>

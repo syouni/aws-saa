@@ -13,7 +13,7 @@
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
-  const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, reviewingOutsideRange: false };
+  const state = { client: null, user: null, data: [], current: null, busy: false, epoch: 0 };
   let sdkLoad, rerun = false;
   let authMode = new URLSearchParams(location.search).get('account') === 'register' ? 'signup' : 'login';
   let authPending = false, signupEnabled;
@@ -54,71 +54,302 @@
     if (/^exp-[1-4]$/.test(group)) return expansionScenario(q) && q.domain === Number(group.slice(-1));
     return q.category === group;
   }
+  const roundSize = 20;
+  const roundTable = 'study_practice_rounds';
+  const track = study?.slug || 'saa';
+  const rangeNames = {all:'全部题目',unanswered:'未做',wrong:'错题'};
+  const dateLabel = new Intl.DateTimeFormat('zh-CN', {dateStyle:'medium',timeStyle:'short'});
+  const inMemory = new Map();
+  let activeRound = null, completed = null, records = [], historyLimit = 10;
+  let roundsSyncing = -1, roundsQueued = false, catalogReady = false, authReady = false;
+  let roundSyncError = false, roundLocalError = false;
+  const hold = name => key(state.user) + ':round-v1:' + name;
+  const storeLocal = (name, value) => {
+    const id = hold(name);
+    inMemory.set(id,value);
+    try {
+      if (value === null) localStorage.removeItem(id);
+      else localStorage.setItem(id, JSON.stringify(value));
+      return true;
+    } catch {return false;}
+  };
+  const loadLocal = (name, fallback) => {
+    const id = hold(name);
+    if (inMemory.has(id)) return inMemory.get(id);
+    try {return JSON.parse(localStorage.getItem(id)) ?? fallback;} catch {return fallback;}
+  };
+  const roundKey = () => 'active:'+el('catalog-type').value+':'+el('filter').value;
+  const categoryLabel = id => [...el('catalog-type').options].find(o => o.value===id)?.textContent || id;
+  const correctPercent = record => new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:1})
+    .format(record.correct_count / record.total_count);
+  const roundTotals = record => `答对 ${record.correct_count} / ${record.total_count} · 答错 ${record.total_count-record.correct_count}`;
+  const validAnswer = a => a && typeof a.question_id==='string' && typeof a.correct==='boolean' &&
+    Array.isArray(a.selected) && a.selected.length>=1 && a.selected.length<=5 &&
+    a.selected.every(index=>Number.isInteger(index) && index>=0 && index<=4);
+  const validRecord = r => r && typeof r.round_id==='string' && Number.isFinite(Date.parse(r.completed_at)) &&
+    Number.isInteger(r.total_count) && r.total_count>=1 && r.total_count<=roundSize && Number.isInteger(r.correct_count) &&
+    r.correct_count>=0 && r.correct_count<=r.total_count && Object.hasOwn(rangeNames,r.filter_mode) &&
+    typeof r.category==='string' && Array.isArray(r.answers) && r.answers.length===r.total_count &&
+    r.answers.every(validAnswer) && r.answers.filter(a=>a.correct).length===r.correct_count;
+  const validRound = r => r && typeof r.round_id==='string' && Array.isArray(r.ids) && r.ids.length>0 &&
+    r.ids.length<=roundSize && r.ids.every(id=>typeof id==='string') && new Set(r.ids).size===r.ids.length &&
+    Number.isInteger(r.index) && r.index>=0 && r.index<r.ids.length &&
+    Array.isArray(r.answers) && r.answers.length<=r.ids.length && r.index<=r.answers.length &&
+    r.answers.every((a,i)=>validAnswer(a) && a.question_id===r.ids[i]);
   function filteredRange() {
     const f = el('filter').value, category = el('catalog-type').value, l = latest();
     return bank.filter(q => matchesGroup(q, category) &&
-      (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q, l.get(q.id).selected))));
+      (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q,l.get(q.id).selected))));
   }
-  function resetRange() {
-    const current=state.current;
-    state.shown=filteredRange();
-    state.reviewingOutsideRange=false;
-    renderQuestion(Math.max(0,state.shown.indexOf(current)),false);
+  function updateAvailability() {
+    if (!catalogReady || !authReady) return;
+    const n=Math.min(roundSize,filteredRange().length);
+    const start=el('round-start');
+    const unavailable=activeRound && activeRound.ids.some(id=>!byId.has(id));
+    start.hidden=!!activeRound;
+    start.disabled=!n || !window.StudyPracticeSampler;
+    start.textContent=n ? `开始 ${n} 题` : '开始练习';
+    el('round-again').disabled=start.disabled;
+    el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
+      : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
+      : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
+      : n===0 ? '这个范围暂无题目，试试切换练习范围。'
+      : n<roundSize ? `这个范围只有 ${n} 道符合条件的题，本轮按 ${n} 题计分。`
+      : '每轮随机抽 20 题，不重复。做得少和常做错的题更容易抽到。';
   }
-  function updateRangeControls(index) {
-    const q=state.current;
-    el('previous').disabled=!q || index<=0;
-    el('next').disabled=!q || index>=state.shown.length-1;
-    el('counter').textContent=!q ? '' : state.reviewingOutsideRange
-      ? `当前题已移出筛选 · 符合条件的题还剩 ${state.shown.length-1} 道`
-      : `${index+1} / ${state.shown.length} · ${q.topic}`;
-  }
-  function refreshRangeForReview() {
-    const current=state.current;
-    if(!current) {resetRange();return;}
-    const range=filteredRange();
-    let i=range.indexOf(current);
-    state.reviewingOutsideRange=i<0;
-    if(state.reviewingOutsideRange) {
-      // Keep the explanation and selections visible until the learner moves on.
-      const remaining=new Set(range);
-      const next=bank.slice(bank.indexOf(current)+1).find(q=>remaining.has(q));
-      i=next ? range.indexOf(next) : range.length;
-      range.splice(i,0,current);
+  function restoreRange(restorePreferences=false) {
+    if (!catalogReady || !authReady) return;
+    if (restorePreferences) {
+      const prefs=loadLocal('range',{});
+      const category=el('catalog-type');
+      const requestedGroup=new URLSearchParams(location.search).get('set');
+      const available = value => [...category.options].some(o=>o.value===value && !o.disabled);
+      category.value=available(requestedGroup) ? requestedGroup : available(prefs?.category) ? prefs.category : 'all';
+      el('filter').value=prefs?.category===category.value && Object.hasOwn(rangeNames,prefs?.filter)
+        ? prefs.filter : 'all';
     }
-    state.shown=range;
-    updateRangeControls(i);
+    const old=loadLocal(roundKey(),null);
+    activeRound=validRound(old)?old:null;
+    completed=null;
+    el('round-result').hidden=true;
+    updateAvailability();
+    renderRoundQuestion(false);
   }
-  function moveQuestion(delta) {
-    const current=state.current;
-    const target=state.shown[state.shown.indexOf(current)+delta];
-    if(!current || !target) return;
-    if(state.reviewingOutsideRange) {
-      state.shown=state.shown.filter(q=>q!==current);
-      state.reviewingOutsideRange=false;
-    }
-    renderQuestion(state.shown.indexOf(target),true);
+  function selectRange() {
+    storeLocal('range',{category:el('catalog-type').value,filter:el('filter').value});
+    restoreRange();
   }
-  function renderQuestion(index, focus) {
-    state.current = state.shown[index] || null;
-    const q = state.current;
-    el('choices').querySelectorAll('label').forEach(n => n.remove());
-    el('feedback').hidden = true;
-    el('quiz-form').hidden = !q;
-    updateRangeControls(index);
-    el('question-title').textContent = q?.prompt || '这个范围暂时没有题目。';
-    el('choice-legend').textContent = q ? (q.correct.length > 1 ? '多选题（选 ' + q.correct.length + ' 项）' : '单选题') : '';
-    el('check').disabled = false;
-    q?.choices.forEach((answer,i) => {
-      const label = document.createElement('label'); label.className = 'answer';
-      const input = document.createElement('input');
-      input.type = q.correct.length > 1 ? 'checkbox' : 'radio';
-      input.name = 'choice'; input.value = i;
-      if(input.type === 'radio') input.required = true;
-      label.append(input, document.createTextNode(answer));
+  function startRound() {
+    if (activeRound || !authReady || !window.StudyPracticeSampler) return;
+    const picked=window.StudyPracticeSampler.draw(filteredRange(),state.data,roundSize);
+    if (!picked.length) {updateAvailability();return;}
+    activeRound={round_id:crypto.randomUUID(),category:el('catalog-type').value,
+      filter_mode:el('filter').value,ids:picked.map(q=>q.id),index:0,answers:[]};
+    storeLocal('range',{category:activeRound.category,filter:activeRound.filter_mode});
+    const saved=storeLocal(roundKey(),activeRound);
+    completed=null;
+    el('round-result').hidden=true;
+    updateAvailability();
+    renderRoundQuestion(true);
+    if(!saved) el('round-warning').textContent='浏览器无法保存这轮进度；刷新前请先做完。';
+  }
+  function explain(q, record) {
+    return (record.correct?'答对了。':'答错了。')+' 正确答案：'+q.correct.map(i=>q.choices[i]).join('；')+'。'+q.explanation;
+  }
+  function renderRoundQuestion(focus) {
+    const round=activeRound;
+    const q=round && round.ids.every(id=>byId.has(id)) ? byId.get(round.ids[round.index]) : null;
+    state.current=q || null;
+    el('round-question').hidden=!q;
+    el('choices').querySelectorAll('label').forEach(n=>n.remove());
+    el('round-warning').textContent='';
+    el('feedback').hidden=true;
+    el('quiz-form').hidden=!q;
+    if(!q) return;
+    const index=round.index;
+    const record=round.answers[index];
+    el('previous').disabled=index===0;
+    el('next').disabled=false;
+    el('next').textContent=index===round.ids.length-1?'查看本轮结果':'下一题';
+    el('counter').textContent=`第 ${index+1} / ${round.ids.length} 题 · ${q.topic}`;
+    el('question-title').textContent=q.prompt;
+    el('choice-legend').textContent=q.correct.length>1 ? `多选题（选 ${q.correct.length} 项）` : '单选题';
+    el('check').disabled=!!record;
+    q.choices.forEach((answer,i)=>{
+      const label=document.createElement('label'); label.className='answer';
+      const input=document.createElement('input');
+      input.type=q.correct.length>1?'checkbox':'radio';
+      input.name='choice'; input.value=i;
+      input.checked=!!record?.selected.includes(i);
+      input.disabled=!!record;
+      label.append(input,document.createTextNode(answer));
       el('choices').append(label);
     });
-    if (focus) el('question-title').focus();
+    if(record) {
+      el('feedback').textContent=explain(q,record);
+      el('feedback').hidden=false;
+    }
+    if(focus) el('question-title').focus();
+  }
+  function recordAnswer() {
+    const q=state.current, round=activeRound;
+    if (!q || !round) return false;
+    if (round.answers[round.index]) return true;
+    const selected=[...new FormData(el('quiz-form')).getAll('choice')].map(Number);
+    if (selected.length!==q.correct.length) {
+      el('round-warning').textContent='';
+      // Replace the text node so the alert is announced even for a repeated press.
+      el('round-warning').append(document.createTextNode(!selected.length
+        ? '还没有选择答案，请先选再继续。' : `这道题需要选 ${q.correct.length} 项，选齐再继续。`));
+      return false;
+    }
+    const record={question_id:q.id,selected,correct:isCorrect(q,selected)};
+    round.answers.push(record);
+    state.data.push({attempt_id:crypto.randomUUID(),question_id:q.id,selected,answered_at:new Date().toISOString(),pending:!!state.user});
+    const saved=persist();
+    const activeSaved=storeLocal(roundKey(),round);
+    el('round-warning').textContent=activeSaved?'':'浏览器无法保存这轮进度；刷新前请先做完。';
+    el('feedback').textContent=explain(q,record);
+    el('feedback').hidden=false;
+    el('check').disabled=true;
+    el('choices').querySelectorAll('input').forEach(input=>{input.disabled=true;});
+    renderStats();
+    if(state.user) void sync();
+    else if(saved) el('sync-status').textContent='已保存在当前浏览器。';
+    return true;
+  }
+  function moveRound(delta) {
+    if(!activeRound || !state.current) return;
+    if(delta===1 && !recordAnswer()) return;
+    if(delta===1 && activeRound.index===activeRound.ids.length-1) {finishRound();return;}
+    activeRound.index=Math.max(0,activeRound.index+delta);
+    const saved=storeLocal(roundKey(),activeRound);
+    renderRoundQuestion(true);
+    if(!saved) el('round-warning').textContent='浏览器无法保存这轮进度；刷新前请先做完。';
+  }
+  function finishRound() {
+    const r=activeRound;
+    if(!r || r.answers.length!==r.ids.length) return;
+    completed={round_id:r.round_id,category:r.category,filter_mode:r.filter_mode,
+      completed_at:new Date().toISOString(),answers:r.answers,total_count:r.ids.length,
+      correct_count:r.answers.filter(a=>a.correct).length,pending:!!state.user};
+    records=[completed,...records.filter(x=>x.round_id!==completed.round_id)];
+    roundLocalError=!storeLocal('history',records);
+    storeLocal(roundKey(),null);
+    activeRound=null;
+    renderRoundQuestion(false);
+    updateAvailability();
+    el('round-result').hidden=false;
+    el('round-result-score').textContent=`正确率 ${correctPercent(completed)} · ${roundTotals(completed)}`;
+    el('round-result-history').textContent=completed.correct_count===completed.total_count?'查看本轮记录':'回看本轮错题';
+    renderHistory();
+    el('round-result-title').focus();
+    if(state.user) void syncRoundHistory();
+  }
+  function reviewContents(details,record) {
+    if(details.querySelector('.round-review')) return;
+    const list=document.createElement('ol'); list.className='round-review';
+    const wrong=record.answers.flatMap((a,i)=>a.correct?[]:[[a,i]]);
+    if(!wrong.length) {
+      const line=document.createElement('li');line.textContent='本轮全部答对。';list.append(line);
+    }
+    for(const [answer,i] of wrong) {
+      const q=byId.get(answer.question_id);
+      const li=document.createElement('li');li.value=i+1;
+      if(!q){li.textContent=`题目 ${answer.question_id} 当前不可查看。`;list.append(li);continue;}
+      const heading=document.createElement('strong'); heading.textContent=q.prompt;
+      const chosen=document.createElement('p');
+      chosen.textContent='你的选择：'+answer.selected.map(n=>q.choices[n] || '选项 '+(n+1)).join('；');
+      const feedback=document.createElement('p'); feedback.textContent=explain(q,answer);
+      li.append(heading,chosen,feedback); list.append(li);
+    }
+    details.append(list);
+  }
+  function renderHistory(rebuild=true) {
+    const pending=records.some(r=>r.pending);
+    el('round-history-status').textContent=!authReady?'正在读取本机成绩…'
+      : !state.user ? (roundLocalError?'浏览器无法保存成绩；只能在当前页面查看。':'游客成绩只保存在这个浏览器。')
+      : roundSyncError ? '成绩暂时未能同步。可点「重新同步」重试。'
+      : pending?'有成绩等待同步…' : roundsSyncing===state.epoch?'正在同步成绩…':'成绩随账号同步。';
+    if(completed) {
+      const saved=records.find(r=>r.round_id===completed.round_id);
+      el('round-result-status').textContent=state.user ?
+        (saved?.pending ? (roundSyncError?'暂未同步，请稍后重试。':'正在同步成绩…') : '成绩已同步到账号。')
+        : roundLocalError?'成绩暂时只在当前页面。':'成绩已保存到当前浏览器。';
+    }
+    if(!rebuild) return;
+    const list=el('round-history-list');
+    const opened=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.roundId));
+    list.replaceChildren();
+    el('round-history-empty').hidden=records.length>0;
+    el('round-history-more').hidden=records.length<=historyLimit;
+    const sorted=[...records].sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at)||b.round_id.localeCompare(a.round_id));
+    for(const record of sorted.slice(0,historyLimit)) {
+      const li=document.createElement('li'), details=document.createElement('details'), summary=document.createElement('summary');
+      const score=document.createElement('strong');score.textContent=correctPercent(record);
+      details.dataset.roundId=record.round_id;
+      summary.append(score,document.createTextNode(`${roundTotals(record)} · ${dateLabel.format(new Date(record.completed_at))} · ${categoryLabel(record.category)} / ${rangeNames[record.filter_mode]}`));
+      details.append(summary);
+      details.addEventListener('toggle',()=>{if(details.open)reviewContents(details,record);});
+      if(opened.has(record.round_id)){details.open=true;reviewContents(details,record);}
+      li.append(details);list.append(li);
+    }
+  }
+  function setupHistory() {
+    completed=null;
+    const local=loadLocal('history',[]);
+    records=Array.isArray(local)?local.filter(validRecord):[];
+    historyLimit=10;
+    roundSyncError=false;
+    roundLocalError=false;
+    roundsQueued=false;
+    el('round-history-list').replaceChildren();
+    renderHistory();
+  }
+  async function syncRoundHistory() {
+    if(!state.user || !state.client) return;
+    const epoch=state.epoch, uid=state.user.id;
+    const current=()=>epoch===state.epoch && state.user?.id===uid;
+    if(roundsSyncing===epoch){roundsQueued=true;return;}
+    roundsSyncing=epoch;
+    roundSyncError=false;
+    renderHistory(false);
+    try{
+      const pending=records.filter(r=>r.pending);
+      for(let n=0;n<pending.length;n+=50){
+        if(!current())return;
+        const batch=pending.slice(n,n+50).map(({round_id,completed_at,filter_mode,category,total_count,correct_count,answers})=>
+          ({user_id:uid,track,round_id,completed_at,filter_mode,category,total_count,correct_count,answers}));
+        const {error}=await state.client.from(roundTable).upsert(batch,{onConflict:'user_id,track,round_id',ignoreDuplicates:true});
+        if(error)throw error;
+      }
+      const remote=[];
+      for(let from=0;;from+=100){
+        if(!current())return;
+        const {data,error}=await state.client.from(roundTable)
+          .select('round_id,completed_at,filter_mode,category,total_count,correct_count,answers')
+          .eq('user_id',uid).eq('track',track).order('completed_at',{ascending:false})
+          .order('round_id',{ascending:false}).range(from,from+99);
+        if(error || !Array.isArray(data) || !data.every(validRecord))throw error||Error('Invalid round history');
+        remote.push(...data);
+        if(data.length<100)break;
+      }
+      if(!current())return;
+      const merged=new Map(records.map(r=>[r.round_id,r]));
+      for(const r of remote)merged.set(r.round_id,r);
+      records=[...merged.values()];
+      roundLocalError=!storeLocal('history',records);
+    } catch {
+      if(current()) roundSyncError=true;
+    } finally {
+      if(roundsSyncing===epoch) roundsSyncing=-1;
+      if(current()) {
+        const retry=roundsQueued;
+        roundsQueued=false;
+        renderHistory();
+        if(retry)void syncRoundHistory();
+      }
+    }
   }
   function describeAccount() {
     const user=state.user;
@@ -167,12 +398,13 @@
     if (mode === 'signup') void checkSignupEnabled();
   }
   function acceptUser(user) {
-    if((user?.id || null) === (state.user?.id || null)) return;
+    if((user?.id || null) === (state.user?.id || null) && authReady) return;
     state.epoch++;
     state.user=user; state.data=read(user);
-    describeAccount();
-    renderStats(); resetRange();
-    if(user) sync();
+    authReady=true;
+    describeAccount(); setupHistory();
+    renderStats(); restoreRange(true);
+    if(user) {void sync(); void syncRoundHistory();}
     else el('sync-status').textContent='游客模式 · 仅本机保存';
   }
   async function sync() {
@@ -205,7 +437,7 @@
       for(const a of remote) merged.set(a.attempt_id,a);
       state.data=[...merged.values()];
       persist(); renderStats();
-      refreshRangeForReview();
+      updateAvailability();
       el('sync-status').textContent = state.data.some(a=>a.pending) ? '有新记录等待同步。' : '已同步，可在另一台设备登录查看。';
     } catch {
       if(current()) el('sync-status').textContent='暂时无法同步；本机记录保留。请检查连接后点「重新同步」。';
@@ -216,27 +448,28 @@
   }
   el('quiz-form').addEventListener('submit',event=>{
     event.preventDefault();
-    const q=state.current;
-    if(!q || el('check').disabled) return;
-    const selected=[...new FormData(event.target).getAll('choice')].map(Number);
-    const result=el('feedback'); result.hidden=false;
-    if(selected.length !== q.correct.length){result.textContent='请按题目要求选择 ' + q.correct.length + ' 项。';return;}
-    const answers=q.correct.map(i=>q.choices[i]).join('；');
-    result.textContent=(isCorrect(q,selected)?'答对了。':'答错了。')+' 正确答案：'+answers+'。'+q.explanation;
-    el('check').disabled=true;
-    state.data.push({attempt_id:crypto.randomUUID(),question_id:q.id,selected,answered_at:new Date().toISOString(),pending:!!state.user});
-    const saved = persist();
-    renderStats();
-    refreshRangeForReview();
-    if(state.user) sync();
-    else if(saved) el('sync-status').textContent='已保存在当前浏览器。';
+    if(!el('check').disabled)recordAnswer();
   });
-  el('catalog-type').addEventListener('change', resetRange);
-  el('filter').addEventListener('change',resetRange);
-  el('previous').addEventListener('click',()=>moveQuestion(-1));
-  el('next').addEventListener('click',()=>moveQuestion(1));
-  el('sync-now').addEventListener('click',sync);
-  window.addEventListener('online',sync);
+  el('quiz-form').addEventListener('change',()=>{el('round-warning').textContent='';});
+  el('catalog-type').addEventListener('change',selectRange);
+  el('filter').addEventListener('change',selectRange);
+  el('round-start').addEventListener('click',startRound);
+  el('round-again').addEventListener('click',startRound);
+  el('previous').addEventListener('click',()=>moveRound(-1));
+  el('next').addEventListener('click',()=>moveRound(1));
+  const syncAll=()=>{void sync();void syncRoundHistory();};
+  el('sync-now').addEventListener('click',syncAll);
+  window.addEventListener('online',syncAll);
+  el('round-history-more').addEventListener('click',()=>{
+    historyLimit+=10;
+    renderHistory();
+  });
+  el('round-history-link').addEventListener('click',()=>el('round-history-title').focus());
+  el('round-result-history').addEventListener('click',()=>{
+    const item=[...el('round-history-list').querySelectorAll('details')].find(d=>d.dataset.roundId===completed?.round_id);
+    if(item){item.open=true;reviewContents(item,completed);item.querySelector('summary').focus();}
+    else el('round-history-title').focus();
+  });
   el('auth-mode').addEventListener('click',()=>{
     if (authPending) return;
     el('signup-password').value = '';
@@ -402,19 +635,17 @@
     const onlineCatalog = await loadCatalog(config);
     saaCatalogOnline = !study && onlineCatalog;
     const categorySelect = el('catalog-type');
-    const available = new Set();
     for (const option of categorySelect.options) {
-      if (bank.some(q => matchesGroup(q, option.value))) available.add(option.value);
-      option.disabled = !available.has(option.value);
+      option.disabled = !bank.some(q => matchesGroup(q,option.value));
     }
-    const requestedGroup = new URLSearchParams(window.location.search).get('set');
-    if (available.has(requestedGroup)) categorySelect.value = requestedGroup;
     categorySelect.disabled = !onlineCatalog && !study;
-    el('filter').disabled = false;
     el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
       (study?'数据库题库暂时连不上，正在使用这条路线的本站题库。':'完整题库暂时连不上，先练本地基础题。刷新页面可重试。');
-    renderStats(); resetRange();
+    catalogReady=true;
+    renderStats();
     if (!configValid(config)) {
+      acceptUser(null);
+      el('filter').disabled=false;
       el('auth-message').textContent='账号服务暂未配置。仍可在本机练习。';
       return;
     }
@@ -431,12 +662,17 @@
       }
       state.client.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
         acceptUser(session?.user || null);
+        el('filter').disabled=false;
         if (session?.user && authLink.get('type')==='signup' && ['SIGNED_IN','INITIAL_SESSION'].includes(event)) {
           accountPanel.open=true;
           el('auth-message').textContent='邮箱已验证。可以开始刷题了。';
         }
       },0));
-    }catch{el('auth-message').textContent='账号服务暂时无法加载。仍可在本机练习。';}
+    }catch{
+      acceptUser(null);
+      el('filter').disabled=false;
+      el('auth-message').textContent='账号服务暂时无法加载。仍可在本机练习。';
+    }
   }
   void init();
 })();

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AWS SAA 中文刷题</title><meta name="description" content="AWS SAA 中文题库，含基础题、章节自测及原创场景题。">
-<link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=2"><link rel="stylesheet" href="./saa-practice.css?v=1">
-<script defer src="./reading.js?v=2"></script><script defer src="./practice-bank.js"></script><script defer src="./practice-config.js?v=2"></script><script defer src="./practice.js?v=10"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
+<link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=3"><link rel="stylesheet" href="./saa-practice.css?v=1">
+<script defer src="./reading.js?v=2"></script><script defer src="./practice-sampler.js?v=1"></script><script defer src="./practice-bank.js"></script><script defer src="./practice-config.js?v=2"></script><script defer src="./practice.js?v=11"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
 <body class="saa-practice-page"><header class="saa-practice-bar"><div class="wrap mast">
 <a class="brand" href="./#tracks"><span class="logo" aria-hidden="true">学</span><span>学习实验室</span></a>
 <nav class="saa-practice-nav" aria-label="站内导航"><a href="./#tracks">四门考试一览</a><button class="saa-theme" type="button" data-theme-switch aria-label="切换深浅主题"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"/></svg></button></nav>
@@ -10,7 +10,7 @@
 <main class="wrap practice">
 <div data-exam-nav="practice" hidden></div>
 <article class="card saa-practice-hero" aria-labelledby="title"><p class="saa-practice-kicker">SAA-C03 · 题型练习</p><h1 id="title">AWS SAA 中文题库</h1>
-<p>基础题、章节自测与进阶场景题分开练，提交后看解析。登录只用于同步答题进度。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
+<p>基础题、章节自测与进阶场景题分开练，提交后看解析。每轮随机抽 20 题。登录可同步答题进度与每轮成绩。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
 <details id="account-panel"><summary id="account-summary">进度同步</summary>
 <p id="auth-message" role="status" aria-live="polite"></p>
 <form id="sign-in" class="auth-form" method="post" hidden>
@@ -28,12 +28,27 @@
 <section class="card saa-progress" aria-labelledby="progress-title"><h2 id="progress-title">我的进度</h2>
 <p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
 <div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部题目</option><option value="warmup">基础题</option><option value="review">章节自测</option><option value="scenario">进阶场景题</option><option value="new">上一批场景题</option><optgroup label="大题库加练"><option value="expansion">全部新增场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
-<button id="sync-now" type="button" hidden>重新同步</button></div></section>
-<section class="card saa-question" aria-labelledby="question-title">
+<button id="sync-now" type="button" hidden>重新同步</button></div>
+<p id="round-range" class="muted" role="status"></p>
+<div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div></section>
+<section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
+<h2 id="round-result-title" tabindex="-1">本轮结果</h2><p id="round-result-score"></p>
+<p id="round-result-status" role="status"></p>
+<div class="practice-controls"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮错题</a></div>
+</section>
+<section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
 <p id="counter" class="muted"></p>
 <h2 id="question-title" tabindex="-1"></h2>
-<form id="quiz-form" hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
+<form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
 <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+<p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
 <div class="practice-controls"><button id="previous" type="button" disabled>上一题</button><button id="next" type="button" disabled>下一题</button></div>
+</section>
+<section class="card round-history" id="round-history" aria-labelledby="round-history-title">
+<h2 id="round-history-title" tabindex="-1">每轮成绩</h2>
+<p id="round-history-status" class="muted" role="status"></p>
+<p id="round-history-empty" class="muted">新完成的一轮会显示在这里。旧答题记录仍保留在上方总进度。</p>
+<ol id="round-history-list"></ol>
+<button id="round-history-more" type="button" hidden>显示更多记录</button>
 </section>
 <aside class="card saa-resources" aria-labelledby="official-title"><h2 id="official-title">想找更多中文练习？</h2><p>先刷 <a href="https://d1.awsstatic.com/zh_CN/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Sample-Questions.pdf" target="_blank" rel="noopener noreferrer">AWS 官方简体中文样题（PDF）</a>，再去 <a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03" target="_blank" rel="noopener noreferrer">AWS Skill Builder</a> 找简体中文官方练习。本站题库是原创模拟，不是正式考试原题。可用「题型组」按四个官方考试领域练习新增题。</p><p><a href="./saa.html#resources">SAA 中文社区和逐章阅读资料</a> · <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html" target="_blank" rel="noopener noreferrer">中文考试大纲</a></p></aside></main></body></html>

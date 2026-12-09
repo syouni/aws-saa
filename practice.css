@@ -4,3 +4,23 @@
 #signup-help{flex-basis:100%;margin:0}
 #auth-mode{margin-top:.55rem}
 #account-panel{scroll-margin-top:5rem}
+
+/* Daily practice rounds: use the existing card and theme colors. */
+.practice .round-actions a,.practice .round-result a{color:var(--accent);text-underline-offset:.2em}
+.practice #round-range{margin:.65rem 0 0}
+.practice #round-start,.practice #round-again{background:var(--chip,#17283a);border-color:var(--accent);color:var(--text);font-weight:730;min-height:44px}
+.practice .round-result{border-inline-start:4px solid var(--accent)}
+.practice #round-result-score{font-size:1.18rem;font-weight:750;color:var(--text);margin:.5rem 0}
+.practice .round-warning{background:var(--chip,#17283a);border:1px solid var(--accent);border-inline-start-width:4px;border-radius:8px;color:var(--text);padding:.7rem .85rem}
+.practice .round-warning:empty,.practice #round-result-status:empty,.practice #round-history-status:empty{display:none}
+.practice .round-history{scroll-margin-top:1rem}
+.practice #round-history-list{padding:0;list-style:none;margin:.6rem 0 0}
+.practice #round-history-list>li{border-top:1px solid var(--line)}
+.practice .round-history details>summary{min-height:40px;line-height:1.55;padding:.45rem 0;color:var(--text);overflow-wrap:anywhere}
+.practice .round-history details>summary strong{color:var(--accent);margin-inline-end:.5rem}
+.practice .round-review{padding-inline-start:1.2rem}
+.practice .round-review li{padding:.35rem 0;overflow-wrap:anywhere}
+.practice .round-review p{margin:.28rem 0}
+.practice #round-history-more{margin-top:.65rem}
+.practice #round-question,#round-result{scroll-margin-top:1rem}
+.practice :is(#previous,#next){min-height:44px}
