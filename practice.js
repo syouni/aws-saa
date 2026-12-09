@@ -635,8 +635,17 @@
   el('sync-now').addEventListener('click',syncAll);
   window.addEventListener('online',syncAll);
   el('round-history-more').addEventListener('click',()=>{
+    const list=el('round-history-list');
+    const previousCount=list.children.length;
     historyLimit+=10;
     renderHistory();
+    if(modernPractice){
+      const firstNewSummary=list.children[previousCount]?.querySelector('summary');
+      if(firstNewSummary){
+        firstNewSummary.focus({preventScroll:true});
+        firstNewSummary.scrollIntoView({block:'nearest'});
+      }
+    }
   });
   const plainClick=e=>!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
   el('round-history-link').addEventListener('click',e=>{
