@@ -293,6 +293,7 @@
 .saa-history .round-history-back { font-size: .86rem; }
 .saa-history #round-history-empty { margin: 5px 0; padding: 11px 0; }
 .saa-history #round-history-status { margin: 4px 0 0; font-size: .85rem; }
+.saa-history #round-history-retry { margin-top: .65rem; }
 .saa-practice-page .saa-history #round-history-list > li > details { padding: 0; }
 .saa-practice-page .saa-history .round-review { margin: 0; padding: 4px 8px 8px; list-style: none; }
 .saa-practice-page .saa-history .saa-round-history-summary {

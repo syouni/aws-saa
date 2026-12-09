@@ -101,12 +101,82 @@ def run_track(browser, track, width):
     print(f"{track.upper()}: 20 answers, result and history passed ({width}px, offline)")
 
 
+SIGNED_IN_SDK = GUEST_SDK.replace(
+    'callback("INITIAL_SESSION", null)',
+    'callback("INITIAL_SESSION", {user: {id: "fixture-a"}})',
+).replace(
+    '({auth: {',
+    '''({
+      from(table) {
+        const query = {
+          select: () => query, eq: () => query, order: () => query,
+          range() {
+            if (table !== 'study_practice_rounds') return Promise.resolve({data: []});
+            return new Promise(resolve => window.fixtureHistoryReads.push(resolve));
+          },
+          upsert() { window.fixtureWrites += 1; return Promise.reject(Error('Unexpected fixture write')); },
+        };
+        return query;
+      },
+      auth: {''',
+).replace(
+    '  const append =',
+    '  window.fixtureHistoryReads = []; window.fixtureWrites = 0;\n  const append =',
+)
+
+
+def run_signed_in_history(browser, width=390):
+    blocked, errors = [], []
+    with browser.new_context(viewport={"width": width, "height": 840}) as context:
+        context.route("**/*", lambda route: intercept(route, blocked))
+        context.add_init_script(SIGNED_IN_SDK)
+        page = context.new_page()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(ORIGIN + "/practice.html", wait_until="domcontentloaded")
+        status = page.locator("#round-history-status")
+        empty = page.locator("#round-history-empty")
+        retry = page.locator("#round-history-retry")
+        history = page.locator("#round-history-list > li")
+        expect(status).to_have_text("正在同步成绩…")
+        expect(empty).to_be_hidden(timeout=1000)
+        page.evaluate("fixtureHistoryReads.shift()({error: new Error('offline')})")
+        expect(status).to_contain_text("暂时未能同步")
+        expect(empty).to_be_hidden()
+
+        retry.press("Enter")
+        expect(page.locator("#round-history-title")).to_be_focused()
+        expect(status).to_have_text("正在同步成绩…")
+        expect(empty).to_be_hidden()
+        page.evaluate("fixtureHistoryReads.shift()({data: []})")
+        expect(status).to_have_text("成绩随账号同步。")
+        expect(empty).to_be_visible()
+        expect(history).to_have_count(0)
+
+        page.locator("#sync-now").click()
+        expect(status).to_have_text("正在同步成绩…")
+        expect(empty).to_be_hidden()
+        page.evaluate('''fixtureHistoryReads.shift()({data: [{
+          round_id: 'fixture-round-1', completed_at: '2026-12-09T02:15:00Z',
+          filter_mode: 'all', category: 'all', total_count: 1, correct_count: 1,
+          answers: [{question_id: 'saa-v1-001', correct: true, selected: [0]}]
+        }]})''')
+        expect(history).to_have_count(1)
+        expect(empty).to_be_hidden()
+        expect(history.locator("strong")).to_have_text("100%")
+        assert page.evaluate("fixtureWrites") == 0, "Unexpected write on read-only history checks"
+    assert not errors, f"SAA signed-in: page errors {errors}"
+    assert not blocked, f"SAA signed-in: unexpected requests blocked {blocked}"
+    print(f"SAA signed-in: loading, failure, confirmed empty, recovery passed ({width}px, offline)")
+
+
 def main():
     executable = os.environ.get("BROWSER_EXECUTABLE")
     with sync_playwright() as playwright:
         with playwright.chromium.launch(executable_path=executable) as browser:
             for track, width in (("saa", 320), ("dva", 390), ("sap", 912), ("dop", 1280)):
                 run_track(browser, track, width)
+            for width in (390, 1280):
+                run_signed_in_history(browser, width)
 
 
 if __name__ == "__main__":

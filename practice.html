@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=15">
+  <link rel="stylesheet" href="./saa-practice.css?v=16">
   <script defer src="./qa-glossary.js?v=9"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-bank.js?v=2"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
-  <script defer src="./practice.js?v=30"></script>
+  <script defer src="./practice.js?v=31"></script>
   <script defer src="./exam-nav.js?v=4"></script>
 </head>
 <body class="saa-practice-page">
@@ -149,8 +149,9 @@
       </div>
       <section class="round-history saa-history" id="round-history" aria-labelledby="round-history-title">
         <header><h2 id="round-history-title" tabindex="-1">每轮成绩</h2><a href="#progress-title" id="round-history-back" class="round-history-back">返回练习</a></header>
-        <p id="round-history-status" class="muted" role="status"></p>
-        <p id="round-history-empty" class="muted">完成一轮后，成绩和解析会保存在这里。</p>
+        <p id="round-history-status" class="muted" role="status">正在读取成绩…</p>
+        <button id="round-history-retry" type="button" hidden>重新同步</button>
+        <p id="round-history-empty" class="muted" hidden>完成一轮后，成绩和解析会保存在这里。</p>
         <ol id="round-history-list"></ol>
         <button id="round-history-more" type="button" hidden>显示更多记录</button>
       </section>

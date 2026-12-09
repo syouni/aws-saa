@@ -92,7 +92,8 @@
   const inMemory = new Map();
   let activeRound = null, completed = null, records = [], historyLimit = 10;
   let roundsSyncing = -1, roundsQueued = false, catalogReady = false, authReady = false;
-  let roundSyncError = false, roundLocalError = false;
+  let roundSyncError = false, roundLocalError = false, roundHistoryLoaded = false;
+  const historyRetry = el('round-history-retry');
   const historySignatures=new WeakMap();
   const hold = name => key(state.user) + ':round-v1:' + name;
   const storeLocal = (name, value) => {
@@ -392,7 +393,7 @@
   }
   function renderHistory(rebuild=true) {
     const pending=records.some(r=>r.pending);
-    el('round-history-status').textContent=!authReady?'正在读取本机成绩…'
+    el('round-history-status').textContent=!authReady?'正在读取成绩…'
       : !state.user ? (roundLocalError?'浏览器无法保存成绩；只能在当前页面查看。':'游客成绩只保存在这个浏览器。')
       : roundSyncError ? '成绩暂时未能同步。可点「重新同步」重试。'
       : pending?'有成绩等待同步…' : roundsSyncing===state.epoch?'正在同步成绩…':'成绩随账号同步。';
@@ -402,10 +403,12 @@
         (saved?.pending ? (roundSyncError?'暂未同步，请稍后重试。':'正在同步成绩…') : '成绩已同步到账号。')
         : roundLocalError?'成绩暂时只在当前页面。':'成绩已保存到当前浏览器。';
     }
+    // An empty cache does not mean the signed-in account has no history.
+    el('round-history-empty').hidden=!authReady || records.length>0 || (!!state.user && !roundHistoryLoaded);
+    if(historyRetry) historyRetry.hidden=!state.user || !roundSyncError;
     if(!rebuild) return;
     const list=el('round-history-list');
     const existing=new Map([...list.children].map(li=>[li.firstElementChild.dataset.roundId,li]));
-    el('round-history-empty').hidden=records.length>0;
     el('round-history-more').hidden=records.length<=historyLimit;
     const sorted=[...records].sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at)||b.round_id.localeCompare(a.round_id));
     const selected=new Set();
@@ -454,6 +457,7 @@
     const local=loadLocal('history',[]);
     records=Array.isArray(local)?local.filter(validRecord):[];
     historyLimit=10;
+    roundHistoryLoaded=false;
     roundSyncError=false;
     roundLocalError=false;
     roundsQueued=false;
@@ -466,6 +470,7 @@
     const current=()=>epoch===state.epoch && state.user?.id===uid;
     if(roundsSyncing===epoch){roundsQueued=true;return;}
     roundsSyncing=epoch;
+    roundHistoryLoaded=false;
     roundSyncError=false;
     renderHistory(false);
     try{
@@ -492,6 +497,7 @@
       const merged=new Map(records.map(r=>[r.round_id,r]));
       for(const r of remote)merged.set(r.round_id,r);
       records=[...merged.values()];
+      roundHistoryLoaded=true;
       roundLocalError=!storeLocal('history',records);
     } catch {
       if(current()) roundSyncError=true;
@@ -633,6 +639,10 @@
   el('previous').addEventListener('click',()=>moveRound(-1));
   const syncAll=()=>{void sync();void syncRoundHistory();};
   el('sync-now').addEventListener('click',syncAll);
+  historyRetry?.addEventListener('click',()=>{
+    el('round-history-title').focus({preventScroll:true});
+    syncAll();
+  });
   window.addEventListener('online',syncAll);
   el('round-history-more').addEventListener('click',()=>{
     const list=el('round-history-list');
