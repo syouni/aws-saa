@@ -348,3 +348,15 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   .saa-practice-nav { gap: 4px; }
   .saa-section-note { font-size: .75rem; }
 }
+
+/* Preserve distinct states when the system discards our background colors and shadows. */
+@media (forced-colors: active) {
+  .saa-practice-page .saa-rail [data-exam-nav] :is(.exam-nav__exam, .exam-nav__tabs a)[aria-current] {
+    border: 1px solid Highlight;
+  }
+  .saa-practice-page .practice .answer:has(input:checked):not([data-grade]) {
+    border-color: Highlight;
+  }
+  .saa-practice-page .practice .answer:has(input:focus-visible) { outline-color: Highlight; }
+  .saa-practice-page .saa-option-grade { border: 1px solid CanvasText; }
+}
