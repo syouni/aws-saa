@@ -239,6 +239,13 @@
     window.StudyQaExplanation.render(el('qa-answer-content'),q,record.selected);
   }
   const selectedNow=()=>[...new FormData(el('quiz-form')).getAll('choice')].map(Number);
+  const roundWarning=el('round-warning');
+  const warningHome=roundWarning.parentElement;
+  function resetRoundWarning(){
+    roundWarning.textContent='';
+    if(roundWarning.parentElement!==warningHome)warningHome.prepend(roundWarning);
+    return roundWarning;
+  }
   function reflectSelection(q, selected, answered=false){
     const note=el('answer-selection');
     note.hidden=answered||q.correct.length===1;
@@ -261,8 +268,8 @@
     const q=round && round.ids.every(id=>questionById(id)) ? questionById(round.ids[round.index]) : null;
     state.current=q || null;
     el('round-question').hidden=!q;
+    resetRoundWarning();
     el('choices').querySelectorAll('label').forEach(n=>n.remove());
-    el('round-warning').textContent='';
     el('feedback').hidden=true;
     delete el('feedback').dataset.outcome;
     el('qa-answer-content').replaceChildren();
@@ -308,11 +315,11 @@
     const q=state.current, round=activeRound;
     if (!q || !round) return false;
     if (round.answers[round.index]) return true;
+    const warning=resetRoundWarning();
     const selected=selectedNow();
     if (selected.length!==q.correct.length) {
-      el('round-warning').textContent='';
       // Replace the text node so the alert is announced even for a repeated press.
-      el('round-warning').append(document.createTextNode(!selected.length
+      warning.append(document.createTextNode(!selected.length
         ? '还没有选择答案，请先选再继续。' : `这道题需要选 ${q.correct.length} 项，选齐再继续。`));
       return false;
     }
@@ -649,14 +656,18 @@
   el('quiz-form').addEventListener('change',event=>{
     const round=activeRound,q=state.current;
     if(!round||!q||round.answers[round.index]||event.target.name!=='choice')return;
-    const warning=el('round-warning');
+    const warning=resetRoundWarning();
     const selected=selectedNow();
     if(selected.length>q.correct.length){
       event.target.checked=false;
+      const option=modernPractice && getComputedStyle(warningHome).position==='static'
+        ? event.target.closest('label.answer') : null;
+      // One live alert. Put it next to the attempted choice when the pager is not pinned.
+      if(option)option.before(warning);
       warning.textContent=`最多选 ${q.correct.length} 项，想换选项请先取消一项。`;
+      if(option)warning.scrollIntoView({block:'nearest'});
       return;
     }
-    warning.textContent='';
     round.draft={id:q.id,selected};
     reflectSelection(q,selected);
     if(!storeLocal(roundKey(),round))warning.textContent='浏览器未保存本次选择；刷新前请先提交。';

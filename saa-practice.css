@@ -265,6 +265,7 @@
   .saa-practice-page .saa-question .daily-pager { position: static; }
 }
 .saa-practice-page .daily-pager .round-warning { margin: 0; padding: .5rem .65rem; }
+.saa-practice-page #choices > .round-warning { margin: 8px 0; padding: .5rem .65rem; }
 .saa-practice-page .saa-question #answer-selection {
   margin: 0; color: var(--dim); font-size: .86rem; font-weight: 620; font-variant-numeric: tabular-nums;
 }
