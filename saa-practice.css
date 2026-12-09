@@ -52,6 +52,10 @@
   column-gap: 29px; padding-top: 32px; padding-bottom: 38px;
 }
 .saa-rail { position: sticky; top: 22px; min-width: 0; padding-inline-end: 16px; border-inline-end: 1px solid var(--line); }
+/* A pinned menu taller than the window leaves its last links below the fold. */
+@media (max-height: 36rem) {
+  .saa-rail { position: static; }
+}
 .saa-rail [data-exam-nav] {
   --jump-ink: var(--text); --jump-muted: var(--dim); --jump-blue: var(--accent); --jump-picked: var(--chip);
   margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
