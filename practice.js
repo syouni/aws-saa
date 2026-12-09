@@ -205,8 +205,18 @@
   }
   function renderAnswer(q,record) {
     el('answer-selection').hidden=true;
-    el('feedback').hidden=false;
+    const feedback=el('feedback');
+    feedback.dataset.outcome=record.correct?'right':'wrong';
+    feedback.hidden=false;
     el('qa-answer-status').textContent=record.correct?'答对了。':'答错了。';
+    el('choices').querySelectorAll('label.answer').forEach((label,i)=>{
+      const selected=record.selected.includes(i);
+      const correct=q.correct.includes(i);
+      const badge=label.querySelector('.saa-option-grade');
+      label.dataset.grade=correct?(selected?'right':'missed'):(selected?'wrong':'unpicked');
+      badge.textContent=correct?(selected?'选对了':'正确选项 · 未选'):(selected?'选错了':'');
+      badge.hidden=!badge.textContent;
+    });
     const progress=el('round-progress');
     if(progress && activeRound)progress.value=activeRound.answers.length;
     window.StudyQaExplanation.render(el('qa-answer-content'),q,record.selected);
@@ -237,6 +247,7 @@
     el('choices').querySelectorAll('label').forEach(n=>n.remove());
     el('round-warning').textContent='';
     el('feedback').hidden=true;
+    delete el('feedback').dataset.outcome;
     el('qa-answer-content').replaceChildren();
     el('quiz-form').hidden=!q;
     if(!q) return;
@@ -260,8 +271,12 @@
       input.disabled=!!record;
       const key=document.createElement('span');
       key.className='saa-option-key';key.setAttribute('aria-hidden','true');key.textContent=String.fromCharCode(65+i);
-      const text=document.createElement('span');text.textContent=answer;
-      label.append(input,key,text);
+      const content=document.createElement('span');
+      content.textContent=answer;
+      const badge=document.createElement('span');
+      badge.className='saa-option-grade';badge.hidden=true;
+      content.append(' ',badge);
+      label.append(input,key,content);
       el('choices').append(label);
     });
     reflectSelection(q,selected,!!record);
@@ -299,7 +314,7 @@
     if(!activeRound || !state.current) return;
     if(delta===1 && !activeRound.answers[activeRound.index]) {
       // Submitting must never skip the explanation, including after the final question.
-      if(recordAnswer())el('qa-answer-status').scrollIntoView({block:'start'});
+      if(recordAnswer())el('feedback').scrollIntoView({block:'start'});
       else el('round-warning').scrollIntoView({block:'nearest'});
       return;
     }
