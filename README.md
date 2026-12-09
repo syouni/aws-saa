@@ -1,73 +1,70 @@
 # 学习实验室（Study Lab）
 
-同一学习站下按主题、路线组织内容，AWS 认证是第一个专区。为兼容旧链接，GitHub 仓库路径和 Pages 网址保留 `aws-saa`。
+面向中文学习者的 AWS 认证练习站，使用原创题目，不收录真实考试原题。[打开学习实验室](https://syouni.github.io/aws-saa/)；为兼容旧链接，仓库和站点路径继续使用 `aws-saa`。
 
-- SAA-C03：`saa.html` 独立教程（旧首页章节锚点自动跳转），`practice.html` 题库；旧链接和旧进度继续使用。
-- DVA-C03 / SAP-C03 / DOP-C02：`track.html?course=dva`（替换 `dva` 为 `sap` 或 `dop`），刷题使用独立地址 `track-practice.html?course=dva`（支持 `set` 指定考试领域、`from` 返回来源章节）。旧版 `track.html?course=dva&view=practice` 会保留参数并跳转至题库。各路线由 `track-*.json` 定义模块、文章和原创备用题库。教程用 Vue 3 和 Arco Design Vue。
-- 新路线题库从 Supabase 公开只读表 `study_cert_questions` 读取，连接失败时回退同一版本的本地题。登录沿用本项目原来的 Supabase Auth；`study_cert_attempts` 只允许各账号读写自己的练习记录，SAA 继续单独使用 `saa_attempts`。
-- 自行部署可先应用原有 SAA SQL，再应用 `supabase-study-tracks.sql` 和 `supabase-study-tracks-seed.sql`。内容新增时只追加稳定题目 ID，勿重排已有选项。不在仓库或静态前端写入数据库密码、管理令牌和服务端密钥。
+| 入口 | 用途 |
+| --- | --- |
+| [SAA 教程](saa.html) / [日常刷题](practice.html) | 分章学习、选范围练习、复习错题和看逐项解析 |
+| [SAA 考纲覆盖](saa-coverage.html) / [SAA 固定模考](mock.html) | 按官方任务查代表题；按卷限时练习 |
+| [DVA 教程](track.html?course=dva) / [DVA 刷题](track-practice.html?course=dva) | 同一路由的 `course` 可换成 `sap` 或 `dop`；旧版 `view=practice` 链接继续可用 |
+| [Tailwind 样式](tailwind.html) | 查看站点使用的工具类与示例 |
 
-所有题目仅供学习练习，非正式考试原题。
+GitHub Pages 发布静态前端，不需要应用服务器。教程用 Vue 3 / Arco Design Vue；刷题主要由 `practice.js`、`practice-sampler.js` 和 `qa-explanation.js` 处理，`qa-glossary.js` 展开术语。Supabase 提供公开已发布题库、登录和仅账号本人可读写的进度。SAA 数据保存在 `saa_catalog_questions` / `saa_catalog_options`；其余考试在 `study_cert_questions`。各路线有少量本地备用题，不用它来代表完整线上题库。
 
-## 题目校订与逐项解析
+## 四门考试通用出题标准
 
-- 在刷题页点「只练校订场景题」，或在「题型组」选择「校订场景题」。原创改写参考官方样题的取舍方式，并非真实考试题，本站正确率不能换算为实考成绩。
-- 提交后，不论对错先展示解析，再继续下一题。已校订题每项有独立理由；尚未校订的旧题保留总体讲解及选项对错。题干、选项和解析中的已收录缩写在同处展开中英文。
-- `supabase-study-question-quality.sql` 是建立在四门均已完整入库（各 500 题）的题库上的批量校订。新题有新 ID，被替换的原题只下架、不改文本或答案，`qa-archive-*.json` 供旧轮次续答和复盘。另补了 SAA 基础题的逐项解析，基础题不算作校订场景题。
-- 本批仅更新 SAA：等量改写 100 道场景题、保留另 60 道旧题的选项和答案并补逐项理由；现在有 140 道校订场景题、220 道完整逐项解析。依序应用 `supabase-saa-editorial-wave3.sql`；仍为 500 道活动题。
-- SAA 全库校订：`supabase-saa-editorial-complete.sql` 等量改写最后 280 道旧扩展题，遵循既有序号和历史归档规则。现在 SAA 500 道题均有逐项理由，其中 420 道为校订场景题。其他三门题库不变。
-- SAA 基础及章节练习的 27 道也改成短场景，500 道现在都是场景练习，仍可用难度分组。应用 `supabase-saa-short-scenarios.sql` 更新短场景和已复核的判分/措辞，原作答与限时卷资格不变。
-- `supabase-saa-blueprint-extra.sql` 为公开考纲较薄的细目新增 13 道进阶练习，SAA 现有 513 道，均有逐项解析。10 套固定卷沿用原 473 道建卷池，新增练习不会改变已经固定的试卷。
-- `saa-coverage.html` 按官方考纲的 14 项任务列出代表题，可跳到对应的小范围练习。它不承诺覆盖真实考试的所有出题变体。
-- `mock.html` 提供 10 套可重做的固定卷，每套 65 题、130 分钟，保留旧随机模考记录。基于 473 道进阶场景；前六套互不重复，任意两套最多重复 8 道。交卷后才显示解析，成绩在当前浏览器。
+1. **先定义要考的决策。** 从当前版本的 AWS 官方考纲选一项任务，再写用户、现状、限制和优先级。用权限边界、恢复时间目标、可接受数据丢失量、吞吐量或成本等约束解释为什么方案胜出。短题也要有具体选择，不靠背服务名字。涉及故障时，说清故障域、是否还能写、如何切换及怎样验证恢复；不要把健康检查、备份成功或切 DNS 当成业务已恢复。
+2. **让错误项也像真实方案。** 单选四项、多选五项选两项；题干明确选几项。干扰项应是同类、可实施但违反某个已说明限制的做法。具体哪个条件排除了它？如果两个方案都可行，就补约束或改题。检查正确项是否反复最长、总在同一位置，避免无关服务、绝对化措辞和靠格式泄露答案。
+3. **逐项解释并核实技术细节。** 不论答对答错，解释每项为何满足或不满足题设，并附相关 AWS 官方资料。逐项理由顺序必须与选项一致。核对易混淆的适用范围、区域、权限两端、服务限制与新旧名称。新缩写补英文全称和中文释义，例如 `RPO — Recovery Point Objective（恢复点目标）`；同名术语按上下文匹配，不凭词形猜释义。
+4. **覆盖要有证据。** 对照[考纲修订记录](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-revisions.html)，核对四个领域（30% / 26% / 24% / 20%）下的 14 项任务及各自子技能。`saa-coverage.js` 的任务条目要指向仍已发布、确实在检验该技能的题；只在干扰项里出现服务名不算覆盖。优先补薄弱点，不通过重复类似问法堆题。公开考纲覆盖不等于覆盖实考的所有出题变体；本站正确率不能直接换算为实考成绩。
 
-## Tailwind 样式学习
+### 以各门考试自己的考纲为准
 
-`tailwind.html` 提供本站类名的对照练习。`tailwind-source.css` 通过 Tailwind CSS 4.1.18 编译为已提交的 `tailwind.compiled.css`；仅生成带 `tw:` 前缀的工具类，不引入 Preflight，不替换 Arco 的组件样式。
+| 考试 | 官方考试指南 | 出题时优先区分 |
+| --- | --- | --- |
+| SAA-C03 | [架构师助理级](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03.html) | 在安全、韧性、性能和成本之间做清楚的服务选型 |
+| DVA-C03 | [开发人员助理级](https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03.html) | 开发、权限、集成测试、发布和排错；验证 AI 辅助开发产物，不考产品名背诵 |
+| SAP-C03 | [架构师专业级](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03.html) | 多账户、多区域、混合环境、组织治理，以及迁移、成本、韧性之间的取舍 |
+| DOP-C02 | [DevOps 工程师专业级](https://docs.aws.amazon.com/aws-certification/latest/devops-engineer-professional-02.html) | 在持续交付、基础设施即代码、监控、故障和安全处理中设计可验证的自动化 |
 
-## 独立教程与离线练习
+更新版本时先记录生效日期和领域比例，再逐项核对任务、标记不再适用的旧题。把真实验证过的代表题和待审旧题分开汇报；使用独立场景，不通过同一题干改问法或拼接无关选项凑数。每批检查题干重复、选项集合重复、答案位置分布和多选唯一组合。
 
-首页是一份课程目录。SAA-C03、DVA-C03、SAP-C03、DOP-C02 各自使用独立课程入口。游客的已读标记保存在当前设备；登录后按账号保存，可以手动导入本机已读记录。`supabase-study-tracks-plus.sql` 只追加新题，必须在首次题库 seed 后运行。实验默认可在本机或纸上完成；不需要在生产 AWS 账户执行。
+## 日常练习与固定模考
 
-### 日常练习
+- 四门日常练习每轮通常 20 题、不重复；范围不足按实际题数。按历史作答、错误比例及连错情况加权，但不排除已经掌握的题。未完成的一轮留在浏览器，完成的练习轮次登录后随账号同步；游客只本地保存，不自动把游客答题归到新账号。教材已读可以自行导入，不覆盖已有云端状态。
+- SAA 的短场景用于入门；进阶场景与按任务练习可用于复盘。公开题库可以加题，不能因此改变固定模考：`mock-paper-plan.json` v1 记录 10 套卷的题目和顺序，每套 65 题、130 分钟，四域题数为 20 / 17 / 15 / 13。建卷时用原 473 道进阶题，前六套无重复，任意两套最多重复 8 题。计时中不显示解析；交卷后显示，成绩留在当前浏览器，仍可复盘旧随机模考。
+- 不为了题数重建或重排现有卷。新练习不自动加入 v1。确需发布新版时，用新的卷版本及题池，保留旧卷、旧成绩和已开始的卷快照。
 
-四门考试均默认每轮抽 20 道不重复的题，题型或错题范围不足 20 道时按实际题数计分。抽题参考各题的作答次数、历史错题比例和最近连错，同时保留抽到其他题的机会。答完即可回看每轮的正确率与错题；未完成的轮次留在当前浏览器，已完成成绩登录后随账号同步。老版逐题作答没有轮次，不会被拼成虚假的历史轮次；原记录继续用于总进度和抽题。
+## 本地运行与验证
 
-自行部署时，先执行 `supabase-study-practice-rounds.sql`。数据库仅保存各账号自己的已完成轮次；游客只在本机保存。
+用 Node.js 20+ 和 Python 3，在仓库根目录运行：
 
-`mock.html` 是 SAA 专用 65 题、130 分钟限时练习，从已发布的场景题抽题。模拟记录单独存在本机，不改变日常刷题进度；已开始的模拟仍按本机保存的原卷续答。分数只表示这套题的原始正确率。
+```sh
+node --test tests/*.test.cjs
+python3 -m http.server 8080 --bind 127.0.0.1
+```
 
-SAA 公开题库为 500 题。精简时只把重复题 `saa-v1-053`、`saa-v1-054`、`saa-v1-055` 标记为未发布，不删除题目、选项或用户作答。下架题不计入现有范围的完成率，但已同步或在本机保存的记录继续保留。
+打开 `http://127.0.0.1:8080/`。不要用 `file://` 打开动态刷题页。默认配置读取线上公开题库；本地开发不要用生产账号测试写操作，需测试登录、同步或迁移时换隔离 Supabase 项目和测试账号。
 
-### Shared accounts and email registration
+修改 Tailwind 源样式时才需要构建；保留 `tw:` 前缀和无 Preflight 的配置，不全局重置 Arco：
 
-The four practice pages share Supabase Auth and keep each user's attempts separate.
-The homepage links to `practice.html?account=register#account-panel`; signing up
-does not merge anonymous local practice into the new account.
+```sh
+npm install --no-save --no-package-lock tailwindcss@4.1.18 @tailwindcss/cli@4.1.18
+npx @tailwindcss/cli@4.1.18 -i ./tailwind-source.css -o ./tailwind.compiled.css --minify
+```
 
-To enable self-serve email registration on the hosted project:
+固定卷验证可用目标环境导出的公开题库 JSON（每行包含 `id`、`domain`、`category`、`is_published`）：
 
-1. In **Authentication → URL Configuration**, set **Site URL** to
-   `https://syouni.github.io/aws-saa/` and add the exact allowed redirect
-   `https://syouni.github.io/aws-saa/practice.html`. Don't remove other legitimate redirects.
-2. Set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a
-   dedicated sender. The default mail service only sends to project team members.
-   Keep SMTP credentials in Supabase, never in this repository.
-3. In **Authentication → Sign In / Providers**, enable new signups and the Email
-   provider; **keep Confirm email enabled**.
-4. Test with a non-team mailbox you control: register, receive and open the link,
-   see the signed-in practice page, then sign out and sign in again. Check that
-   the new account does not see the previous user's attempts.
+```sh
+node -e 'const p=require("./mock-paper-plan.json"); const c=require(process.argv[1]); console.log(require("./scripts/generate-mock-paper-plan.cjs").verify(p,c))' /tmp/saa-catalog.json
+```
 
-Existing accounts use the same session storage key and database policies as before.
+`scripts/generate-mock-paper-plan.cjs` 校验 473 道原始建卷池及重叠约束；它不是每次改题都要运行的发布生成任务。若后来再新增练习，应先确认脚本的输入仍只认 v1 建卷池。
 
-### Tutorial reading progress
+## 数据迁移、上线及回滚
 
-Apply `supabase-study-reading-progress.sql` to add account-private reading
-state for the 34 individually markable tutorial chapters. Guests still use
-local storage. After signing in, learners can choose to import this browser's
-existing marks without overriding cloud records. Keep the database chapter
-allowlist in sync when adding future chapters.
-
-Apply `supabase-saa-archive-duplicates.sql` after the SAA catalog seed files to
-publish exactly 500 questions without deleting or renumbering any old item.
+- **先校对再改库。** 已使用的题目 ID、选项顺序与已有作答记录属于历史契约。改题干、选项或题意时分配新 ID，旧题只下架不删除，按考试保留 `qa-archive-*.json`，供历史回看、续答及复核。纯补解析可保持 ID，但理由与答案顺序不得错位。若发现旧键错误，单独记录受影响题与修正方式，不迁移或重算用户旧成绩。变更前先检查题目是否进入固定卷，本地备用题是否仍能在活动题库找到。
+- **按依赖增量执行 SQL。** 空库先建 `supabase-schema.sql` / `supabase-study-tracks.sql`，再依次应用 SAA 的 `supabase-catalog.sql`、`supabase-catalog-extra.sql`、`supabase-catalog-expansion.sql` 和 `supabase-saa-archive-duplicates.sql`；其余考试先应用 `supabase-study-tracks-seed.sql`、`supabase-study-tracks-plus.sql`。以生产发布记录和获批准的完整题库导出补齐基线：这两份种子不是其余三门完整 500 题的离线快照。确认四门初始各 500 题，才依历史顺序应用 `supabase-study-question-quality.sql`、`supabase-saa-editorial-wave3.sql`、`supabase-saa-editorial-complete.sql`、`supabase-saa-short-scenarios.sql`、`supabase-saa-blueprint-extra.sql`。同步功能还依赖 `supabase-study-practice-rounds.sql` 和 `supabase-study-reading-progress.sql`；章号变更同时检查已读表允许名单。生产只跑尚未应用且基线匹配的迁移，不整套重跑。每批在事务中断言活动题数、唯一 ID、选项序号、正确键、逐项理由和覆盖映射；异常即停止。
+- **安全边界。** `practice-config.js` 只能有 Supabase URL 和公开客户端 key，不可放数据库密码、`service_role`、管理令牌或 SMTP 密钥。不用浏览器过滤代替数据库 RLS。未登录只能读发布题；练习历史和已读仅本人有对应权限，交叉验证两个测试用户和游客。开启邮件注册时在 Supabase 配验证邮件、自有 SMTP 与精确回跳 URL，并保留邮件确认；线上回跳至 `https://syouni.github.io/aws-saa/practice.html`。公开题库数据包含答案，本站不是防作弊的考试平台。
+- **发布时检查缓存和真机路径。** Pages 从 `main` 部署静态仓库；本地验证后，确保 SQL 与前端可兼容过渡。改共享 JS/CSS/JSON 时同步更新所有引用它的版本参数，包括 `track-practice.js` 动态加载和模考、覆盖页入口。等 Pages 显示成功后检查普通 URL 的 HTML 和实际资产版本，确认手机/桌面能登录、切题、选完看解析、查看术语和复盘；核对线上题数、全卷 65 题成功加载且只在提交后呈现答案。
+- **回滚不要清用户数据。** 静态问题用反向提交恢复已验证资产并复查线上缓存。数据库问题用审查后的补偿迁移恢复发布状态或修正文案，不删除题目、作答、已读或账号。回滚前核对固定卷、覆盖映射和归档快照都与将要发布的目录兼容；发布后重跑关键路径验证。
