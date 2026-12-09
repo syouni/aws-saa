@@ -85,7 +85,7 @@ node -e 'const p=require("./mock-paper-plan.json"); const c=require(process.argv
    node scripts/validate-track-coverage.cjs dva /tmp/dva-wave-active.json
    ```
 
-   脚本会拒绝复用已出现的 ID、选项集合和题干，保留原题与历史引用。用预期活动目录逐行和发布结果比对，校验覆盖映射只指向已复核活动题。版本变更时同步更新 `track-coverage.js`（考纲）和 `practice.js`（归档）的资源版本，以及各 HTML/加载器的引用。三门联合批次按 `supabase-study-track-editorial-wave1.sql`、`supabase-study-track-editorial-wave2.sql`、`supabase-study-track-editorial-wave3.sql`、`supabase-study-track-editorial-wave4.sql` 的顺序执行。
+   脚本会拒绝复用已出现的 ID、选项集合和题干，保留原题与历史引用。用预期活动目录逐行和发布结果比对，校验覆盖映射只指向已复核活动题。版本变更时同步更新 `track-coverage.js`（考纲）和 `practice.js`（归档）的资源版本，以及各 HTML/加载器的引用。三门联合批次按 `supabase-study-track-editorial-wave1.sql`、`supabase-study-track-editorial-wave2.sql`、`supabase-study-track-editorial-wave3.sql`、`supabase-study-track-editorial-wave4.sql` 的顺序执行；接下来三门分别使用 `supabase-dva-editorial-wave5-8.sql`、`supabase-sap-editorial-wave5-8.sql` 与 `supabase-dop-editorial-wave5-8.sql`。
 
 ## 数据迁移、上线及回滚
 

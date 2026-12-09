@@ -4,6 +4,11 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"ABI","full":"Application Binary Interface","zh":"应用二进制接口","use":"Python 的本机扩展必须与部署环境的操作系统、处理器架构和运行时兼容。"},
+    {"term":"SIGTERM","full":"Signal to Terminate","zh":"进程终止信号","use":"容器收到该信号时可先停止接收新请求、处理完在途请求，再退出。"},
+    {"term":"SNAT","full":"Source Network Address Translation","zh":"源网络地址转换","use":"修改出站流量的源地址；增加端口容量不能让单可用区出口获得跨区容错。"},
+    {"term":"SMS","full":"Short Message Service","zh":"短信服务","use":"可通知手机值班人员，不等同于给自动修复工作流交付独立的队列消息。"},
+    {"term":"MRAP","full":"Multi-Region Access Point","zh":"多区域接入点","use":"Amazon S3 的多区域访问入口负责流量路由；它不会自动补齐桶之间尚未复制的对象。"},
     {"term":"PKCS #11","full":"Public Key Cryptography Standard #11","zh":"公钥密码学标准第 11 号（密码令牌接口标准）"},
     {"term":"WAN","full":"Wide Area Network","zh":"广域网"},
     {"term":"FAQ","full":"Frequently Asked Questions","zh":"常见问题解答"},
