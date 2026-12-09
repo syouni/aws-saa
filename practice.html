@@ -22,6 +22,15 @@
   <script defer src="./exam-nav.js?v=4"></script>
 </head>
 <body class="saa-practice-page">
+  <script>
+    // Match the saved theme before painting; reading.js handles later changes.
+    (() => {
+      let theme = 'system';
+      try { theme = localStorage.getItem('study-lab-theme') || 'system'; } catch {}
+      const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.body.toggleAttribute('data-study-dark', dark);
+    })();
+  </script>
   <a class="workbench-skip" href="#practice-main">跳到练习</a>
   <header class="saa-practice-bar">
     <div class="wrap mast">
