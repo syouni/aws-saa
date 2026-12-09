@@ -4,6 +4,16 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"SPICE","full":"Super-fast, Parallel, In-memory Calculation Engine","zh":"Quick Sight 的高速并行内存计算引擎"},
+    {"term":"GWLB","full":"Gateway Load Balancer","zh":"网关负载均衡器"},
+    {"term":"GWLBE","full":"Gateway Load Balancer Endpoint","zh":"网关负载均衡端点"},
+    {"term":"ECMP","full":"Equal-Cost Multipath","zh":"等价多路径路由"},
+    {"term":"FSR","full":"Fast Snapshot Restore","zh":"EBS 快速快照恢复"},
+    {"term":"OCR","full":"Optical Character Recognition","zh":"光学字符识别"},
+    {"term":"NLP","full":"Natural Language Processing","zh":"自然语言处理"},
+    {"term":"L4","full":"OSI Layer 4","zh":"传输层"},
+    {"term":"L7","full":"OSI Layer 7","zh":"应用层"},
+    {"term":"S256","full":"SHA-256 Code Challenge Method","zh":"PKCE 中使用 SHA-256 的质询方法"},
     {"term":"HSTS","full":"HTTP Strict Transport Security","zh":"HTTP 严格传输安全"},
     {"term":"PDB","full":"Pod Disruption Budget","zh":"Pod 中断预算"},
     {"term":"NS","full":"Name Server","zh":"DNS 名称服务器记录"},
@@ -291,7 +301,7 @@
           /^(?:\s*[（(]?\s*资源访问管理器|\s*共享|\s*负责共享)/.test(right) ||
           /(?:通过|使用|配置|启用)\s*$/.test(left) && /(?:共享|组织|子网|资源)/.test(context);
         const memory = /(?:\d+(?:\.\d+)?\s*(?:Gi?B|Mi?B)\s*(?:的)?\s*$|(?:设备|计算机)的\s*$)/i.test(left) ||
-          /^\s*(?:内存|容量|不足|占用|用量|[（(]?\s*Random Access Memory)/i.test(right);
+          /^\s*(?:内存|容量|不足|占用|用量|状态|内容|[（(]?\s*Random Access Memory)/i.test(right);
         if (!awsService && !memory) continue;
         if (memory && !/AWS\s+$/i.test(left)) row = {term,full:'Random Access Memory',zh:'随机存取存储器（内存）'};
       }
