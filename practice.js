@@ -376,15 +376,27 @@
   }
   function reviewContents(details,record) {
     if(details.querySelector('.round-review')) return;
-    const list=document.createElement('ol'); list.className='round-review';list.setAttribute('role','list');
-    const order=record.answers.map((a,i)=>({a,i})).sort((x,y)=>Number(x.a.correct)-Number(y.a.correct));
-    for(const {a:answer,i} of order) {
+    const createReviewList=()=>{
+      const list=document.createElement('ol');
+      list.className='round-review';
+      list.setAttribute('role','list');
+      return list;
+    };
+    const addReviewItem=(list,answer,i)=>{
       const q=questionById(answer.question_id);
       const li=document.createElement('li');li.value=i+1;
-      if(!q){li.textContent=`题目 ${answer.question_id} 当前不可查看。`;list.append(li);continue;}
+      const label=`第 ${i+1} 题 · ${answer.correct?'答对':'答错'}`;
+      if(!q){
+        if(modernPractice){
+          li.className='saa-review-unavailable';
+          li.textContent=label+' · 解析暂不可用。';
+        } else li.textContent=`题目 ${answer.question_id} 当前不可查看。`;
+        list.append(li);
+        return;
+      }
       const item=document.createElement('details');item.className='qa-history-item';
       const heading=document.createElement('summary');
-      heading.textContent=`第 ${i+1} 题 · ${answer.correct?'答对':'答错'} · ${q.prompt}`;
+      heading.textContent=label+' · '+q.prompt;
       item.append(heading);
       item.addEventListener('toggle',()=>{
         if(!item.open || item.querySelector('.qa-explanation'))return;
@@ -392,8 +404,28 @@
         window.StudyQaExplanation.render(content,q,answer.selected);item.append(content);
       });
       li.append(item);list.append(li);
+    };
+    const order=record.answers.map((a,i)=>({a,i}));
+    if(!modernPractice){
+      const list=createReviewList();
+      for(const {a,i} of order.sort((x,y)=>Number(x.a.correct)-Number(y.a.correct)))addReviewItem(list,a,i);
+      details.append(list);
+      return;
     }
-    details.append(list);
+    const groups=document.createElement('div');groups.className='saa-review-groups';
+    for(const correct of [false,true]){
+      const matches=order.filter(({a})=>a.correct===correct);
+      if(!matches.length)continue;
+      const group=document.createElement('div');group.className='saa-review-group';
+      group.dataset.outcome=correct?'right':'wrong';
+      const title=document.createElement('h3');
+      title.textContent=(correct?'答对 ':'错题 ')+matches.length;
+      const list=createReviewList();
+      for(const {a,i} of matches)addReviewItem(list,a,i);
+      group.append(title,list);
+      groups.append(group);
+    }
+    details.append(groups);
   }
   function renderHistory(rebuild=true) {
     const pending=records.some(r=>r.pending);
