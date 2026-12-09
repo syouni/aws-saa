@@ -4,6 +4,8 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"PKCS #11","full":"Public Key Cryptography Standard #11","zh":"公钥密码学标准第 11 号（密码令牌接口标准）"},
+    {"term":"WAN","full":"Wide Area Network","zh":"广域网"},
     {"term":"FAQ","full":"Frequently Asked Questions","zh":"常见问题解答"},
     {"term":"QPS","full":"Queries per Second","zh":"每秒查询数"},
     {"term":"XKS","full":"External Key Store","zh":"外部密钥库","use":"KMS 使用外部密钥材料须经外部密钥管理器和代理，独立控制伴随可用性依赖。"},
@@ -298,13 +300,13 @@
     ['sqs','SQS'], ['sns','SNS'], ['waf','WAF'], ['http','HTTP'], ['https','HTTPS'],
     ['IAC','IaC'], ['IDP','IdP'], ['DDOS','DDoS'], ['AZs','AZ'],
     ['AWS_IAM','IAM'], ['HTTPCode_ELB_5XX_Count','ELB'], ['HTTPCode_ELB_4XX_Count','ELB'],
-    ['P95','p95'], ['P99','p99'], ['MTLS','mTLS'],
+    ['P95','p95'], ['P99','p99'], ['MTLS','mTLS'], ['PKCS#11','PKCS #11'],
   ]);
   const usedContext = {
     DKR: /(?:ECR|Docker|注册表|镜像层|接口端点)/i,
     TLSA: /(?:DNS|Route\s*53|证书|TLSA\s*记录|DANE)/i,
     AAAA: /(?:DNS|Route\s*53|Alias|IPv6|AAAA\s*记录)/i,
-    PR: /(?:\bGit(?:Hub|Lab)?\b|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查|测试|模板)/i,
+    PR: /(?:\bGit(?:Hub|Lab)?\b|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查|测试|模板|部署|预发)/i,
     QA: /(?:质量|验收|测试|环境|部署|生产)/i,
     AD: /(?:Active Directory|Microsoft\s*AD|Windows|微软|目录|域控|域名加入|加入域)/i,
     CA: /(?:Certificate Authority|certificate|证书|CA\s*签发|私有\s*CA)/i,

@@ -67,7 +67,7 @@
   const track = study?.slug || 'saa';
   async function loadArchive() {
     try {
-      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'4'),{signal:AbortSignal.timeout(5000)});
+      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'5'),{signal:AbortSignal.timeout(5000)});
       if(!r.ok)return;
       const rows=await r.json();
       if(!Array.isArray(rows))return;
