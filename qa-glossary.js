@@ -4,6 +4,8 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"FAQ","full":"Frequently Asked Questions","zh":"常见问题解答"},
+    {"term":"QPS","full":"Queries per Second","zh":"每秒查询数"},
     {"term":"XKS","full":"External Key Store","zh":"外部密钥库","use":"KMS 使用外部密钥材料须经外部密钥管理器和代理，独立控制伴随可用性依赖。"},
     {"term":"DKR","full":"Docker Registry (Amazon ECR endpoint suffix)","zh":"Amazon ECR 的 Docker 镜像注册表接口端点"},
     {"term":"KiB","full":"Kibibyte","zh":"二进制千字节（1 KiB = 1024 字节）"},
@@ -302,7 +304,7 @@
     DKR: /(?:ECR|Docker|注册表|镜像层|接口端点)/i,
     TLSA: /(?:DNS|Route\s*53|证书|TLSA\s*记录|DANE)/i,
     AAAA: /(?:DNS|Route\s*53|Alias|IPv6|AAAA\s*记录)/i,
-    PR: /(?:\bGit(?:Hub|Lab)?\b|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查)/i,
+    PR: /(?:\bGit(?:Hub|Lab)?\b|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查|测试|模板)/i,
     QA: /(?:质量|验收|测试|环境|部署|生产)/i,
     AD: /(?:Active Directory|Microsoft\s*AD|Windows|微软|目录|域控|域名加入|加入域)/i,
     CA: /(?:Certificate Authority|certificate|证书|CA\s*签发|私有\s*CA)/i,

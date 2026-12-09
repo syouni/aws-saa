@@ -20,7 +20,7 @@
   by('coverage-practice').href=practice;by('coverage-practice').hidden=false;
   by('coverage-official').href=service.guideURL(slug);by('coverage-official').hidden=false;
   try{
-    const r=await fetch('./track-'+slug+'.json?v=4',{signal:AbortSignal.timeout(5000)});
+    const r=await fetch('./track-'+slug+'.json?v=5',{signal:AbortSignal.timeout(5000)});
     if(!r.ok)throw Error('Course unavailable');
     const track=await r.json();
     if(track.slug!==slug||!Array.isArray(track.domains))throw Error('Invalid course');

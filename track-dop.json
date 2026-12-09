@@ -350,7 +350,15 @@
       "correct": [
         1
       ],
-      "explanation": "AfterAllowTraffic 发生在生产流量转向替换任务集后。此时可从真实入口检测；勾连自动回滚才能把验证失败转成处置。"
+      "explanation": "AfterAllowTraffic 发生在生产流量转向替换任务集后。此时可从真实入口检测；勾连自动回滚才能把验证失败转成处置。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "在这一步只读旧任务集，不能证明实际生产监听已经接到新任务。",
+        "AfterAllowTraffic 在生产流量迁移后验证新版真实路径；钩子失败应触发正确部署失败和回滚配置。",
+        "BeforeInstall 属于早期准备，也未证明生产流量到达候选。",
+        "提前删蓝环境会破坏可快速回退的目标，不能代替移流验证。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html"
     },
     {
       "id": "dop-v1-004",
@@ -427,7 +435,16 @@
         1,
         2
       ],
-      "explanation": "变更集先提供预览但不实际更新；UpdateReplacePolicy 控制替换时旧物理资源的处理，不同于整栈删除场景。"
+      "explanation": "变更集先提供预览但不实际更新；UpdateReplacePolicy 控制替换时旧物理资源的处理，不同于整栈删除场景。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "直接更新会在审批之前启动创建或替换，违反预检门禁。",
+        "UpdateReplacePolicy 可决定替换后旧物理资源保留、快照或删除；要确认资源支持所用设置及备份可恢复。",
+        "变更集暴露需审查的 Replacement 字段，让审批聚焦是否可能替换。",
+        "标签是分类信息，不能令 CloudFormation 禁止替换。",
+        "栈策略可限制对指定资源的更新操作，但仅说开启，不等于查看此次影响和保全旧资源。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-updatereplacepolicy.html"
     },
     {
       "id": "dop-v1-009",
@@ -472,7 +489,15 @@
       "correct": [
         1
       ],
-      "explanation": "可见性窗口不能提供端到端恰好一次；把幂等状态和实际扣款结果可靠关联，重试才不会重复生效。"
+      "explanation": "可见性窗口不能提供端到端恰好一次；把幂等状态和实际扣款结果可靠关联，重试才不会重复生效。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "确认先于数据库提交，工作者崩溃可能直接丢掉尚未完成的任务。",
+        "用稳定业务键与数据库事务原子安排记录，重试识别已做动作，成功后再删消息。若扣款在外部系统，还需它支持同一幂等键或对账。",
+        "新编号让同一个业务动作看起来像新付款，无法识别重复。",
+        "更长可见性减少某些短时重叠，但 SQS 标准队列是至少一次投递，不能保证不会重现。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
     },
     {
       "id": "dop-v1-012",
@@ -519,7 +544,15 @@
       "correct": [
         2
       ],
-      "explanation": "错误率要结合分母和有效样本；合成探针可提供独立请求和用户路径反馈，避免无流量无法判断。"
+      "explanation": "错误率要结合分母和有效样本；合成探针可提供独立请求和用户路径反馈，避免无流量无法判断。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "一个成功或失败结果就足以让低流量百分比剧烈波动，单窗口不代表持续异常。",
+        "没有真实用户请求不表示路径健康；缺失永久算成功可能漏掉整段不可用。",
+        "利用最低样本和连续异常规则控制误回滚，合成探测提供独立业务可用性证据。",
+        "ECS 内存不能覆盖交易入口错误，也不直接解释因无请求缺采样。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
     },
     {
       "id": "dop-v1-015",
@@ -628,7 +661,15 @@
       "correct": [
         0
       ],
-      "explanation": "加权路由产生的是候选实际采样，而不是固定比例配额。门禁按候选样本验收，小样本和无错误不能代替证据。"
+      "explanation": "加权路由产生的是候选实际采样，而不是固定比例配额。门禁按候选样本验收，小样本和无错误不能代替证据。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "门禁明示候选至少 50 次，当前只有 6 次，继续观察或按既定等待时限处置。",
+        "服务总量并不是候选样本量，大部分仍流向稳定版本。",
+        "小样本零错并不能证明失败风险低，删除旧版本还破坏可回退路径。",
+        "修改阈值也不能补足既定样本数；门禁配置改变应另做审查。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html"
     },
     {
       "id": "dop-v1-022",
@@ -690,7 +731,15 @@
       "correct": [
         3
       ],
-      "explanation": "目标接受请求后，后续处理失败属于 Lambda 执行而不是 EventBridge 投递。两条失败通道要分开观察并处理。"
+      "explanation": "目标接受请求后，后续处理失败属于 Lambda 执行而不是 EventBridge 投递。两条失败通道要分开观察并处理。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "EventBridge 的目标 DLQ 保护交付失败，不负责已接收的 Lambda 后续执行错误。",
+        "调用已交付的情况下，增加投递窗口不会改变函数代码行为或执行监控。",
+        "禁用日志会损失诊断信息，不能修复或保留失败数据。",
+        "Lambda 的异步失败目的地或执行诊断覆盖函数层，EventBridge DLQ 或指标仍覆盖目标交付层。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
     },
     {
       "id": "dop-v1-026",
@@ -707,7 +756,16 @@
         3,
         4
       ],
-      "explanation": "时间相关不等于因果。保全关联证据，用版本与依赖的实际信号确定最小可逆范围，并按流程核验恢复。"
+      "explanation": "时间相关不等于因果。保全关联证据，用版本与依赖的实际信号确定最小可逆范围，并按流程核验恢复。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "时序接近只是关联；旧版同时失败使共享依赖值得调查，但不能直接宣布根因。",
+        "凭证同步全组织切换扩大影响面，而且尚无证据定位问题。",
+        "仅保留成功样本会破坏原失败证据与时间线。",
+        "以相同依赖跨版本核对再按预案缓解，既限制影响又可以确认恢复效果。",
+        "变更、指标和失败请求追踪用于还原时序，多个独立证据比一次上线时点可靠。"
+      ],
+      "review_source": "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/responding-to-events.html"
     },
     {
       "id": "dop-v1-027",
@@ -722,7 +780,15 @@
       "correct": [
         0
       ],
-      "explanation": "队列重放以正确性和下游承载能力为先；验收需监测积压和业务结果，入口恢复不足以代表支付流程已恢复。"
+      "explanation": "队列重放以正确性和下游承载能力为先；验收需监测积压和业务结果，入口恢复不足以代表支付流程已恢复。",
+      "exam_style_reviewed": true,
+      "option_reasons": [
+        "分批限速避免恢复期压垮支付渠道；稳定幂等键和持久状态降低重复请求的真实副作用。",
+        "DNS 或 API 恢复不代表消息已正确消费、更不代表外部支付状态明确。",
+        "放大并发不看渠道限额会使失败和重试同步上升。",
+        "批量删除会丢需要处理与核对的交易，不能作为恢复办法。"
+      ],
+      "review_source": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
     },
     {
       "id": "dop-v1-028",

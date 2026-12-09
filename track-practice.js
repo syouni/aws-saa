@@ -13,7 +13,7 @@
   document.title = '学习实验室 · ' + exams[slug] + ' · 刷题';
   async function init() {
     try {
-      const response = await fetch('./track-' + slug + '.json?v=4');
+      const response = await fetch('./track-' + slug + '.json?v=5');
       if (!response.ok) throw Error('Unable to open catalog.');
       const course = await response.json();
       if (course?.slug !== slug || !Array.isArray(course.domains) || !course.domains.length ||
@@ -51,7 +51,7 @@
       });
       // The same engine, session and progress keys are used at both legacy and new URLs.
       const engine = document.createElement('script');
-      engine.src = './practice.js?v=17';
+      engine.src = './practice.js?v=18';
       engine.onerror = () => {
         byId('catalog-status').textContent = '练习组件没载入。请刷新页面重试。';
       };
