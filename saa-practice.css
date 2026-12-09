@@ -269,7 +269,7 @@
   margin: 0; color: var(--dim); font-size: .86rem; font-weight: 620; font-variant-numeric: tabular-nums;
 }
 .saa-practice-page .saa-question #previous { background: var(--panel); color: var(--dim); min-width: 82px; border-radius: 7px; }
-.saa-practice-page .card.round-result { border-inline-start: 3px solid var(--accent); }
+.saa-practice-page .card.round-result { border-inline-start: 3px solid var(--accent); container: saa-score / inline-size; }
 .saa-practice-page #round-result-title { font-size: 1.06rem; margin: 0; }
 .saa-result-metrics { display: grid; grid-template-columns: 1fr 1.65fr; gap: 16px; align-items: center; margin-top: 12px; }
 .saa-practice-page .practice #round-result-score { margin: 0; }
@@ -286,6 +286,13 @@
 .saa-result-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
 .saa-practice-page #round-result-status { margin: 7px 0 0; font-size: .82rem; }
 @media (max-width: 380px) {
+  .saa-result-metrics { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .saa-result-metrics dl { padding-top: 8px; border-top: 1px solid var(--line); }
+  .saa-result-metrics dl > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
+}
+
+/* Size the score to its card and text, not just to the physical viewport. */
+@container saa-score (max-width: 20rem) {
   .saa-result-metrics { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .saa-result-metrics dl { padding-top: 8px; border-top: 1px solid var(--line); }
   .saa-result-metrics dl > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
