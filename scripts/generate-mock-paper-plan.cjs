@@ -27,10 +27,12 @@ function shuffle(items, random) {
   return items;
 }
 
+// Version 1 uses the originally fixed 473-item pool, not later practice-only additions.
+const isPlanScenario = row => row.category === 'scenario' && row.is_published !== false
+  && !/^saa-v1-5(?:5[2-9]|6[0-5])$/.test(row.id);
+
 function generate(rows) {
-  const catalog = rows.filter(row =>
-    row.category === 'scenario' && row.is_published !== false
-  );
+  const catalog = rows.filter(isPlanScenario);
   assert.equal(catalog.length, EXPECTED_SCENARIOS, 'Use the 473-item active scenario snapshot');
   const ids = new Set();
   const groups = DOMAIN_QUOTAS.map(() => []);
@@ -102,9 +104,7 @@ function generate(rows) {
 function verify(plan, rows) {
   assert.equal(plan.version, 1);
   assert.equal(plan.papers.length, EARLY + LATE);
-  const source = new Map(rows.filter(row =>
-    row.category === 'scenario' && row.is_published !== false
-  ).map(q => [q.id, q.domain]));
+  const source = new Map(rows.filter(isPlanScenario).map(q => [q.id, q.domain]));
   assert.equal(source.size, EXPECTED_SCENARIOS);
   const all = new Map();
   const overlaps = [];
