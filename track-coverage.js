@@ -31,7 +31,7 @@
     if(!Object.hasOwn(specs,slug))throw Error('Invalid exam');
     if(!domainsByCourse.has(slug)){
       domainsByCourse.set(slug,(async()=>{
-        const r=await fetch('./qa-coverage-'+slug+'.json?v=5',{signal:AbortSignal.timeout(5000)});
+        const r=await fetch('./qa-coverage-'+slug+'.json?v=6',{signal:AbortSignal.timeout(5000)});
         if(!r.ok)throw Error('Guide unavailable');
         return validate(await r.json(),slug,courseDomains);
       })());

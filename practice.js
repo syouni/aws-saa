@@ -67,7 +67,7 @@
   const track = study?.slug || 'saa';
   async function loadArchive() {
     try {
-      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'6'),{signal:AbortSignal.timeout(5000)});
+      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'7'),{signal:AbortSignal.timeout(5000)});
       if(!r.ok)return;
       const rows=await r.json();
       if(!Array.isArray(rows))return;
@@ -593,7 +593,7 @@
     return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config?.url || '') &&
       /^sb_publishable_[A-Za-z0-9_-]+$/.test(config?.publishableKey || '');
   }
-  async function loadStudyCatalog(config) {
+  async function loadStudyCatalog(config, archiveReady) {
     if(!configValid(config))return false;
     const abort=new AbortController();
     const timer=setTimeout(()=>abort.abort(),7000);
@@ -609,12 +609,23 @@
           !q.correct.every((n,k)=>Number.isInteger(n)&&n>=0&&n<q.choices.length&&(k===0||n>q.correct[k-1]))))return false;
       const normalized=rows.map(q=>({...q,topic:study.domainTitle(q.domain)}));
       const ids=new Map(normalized.map(q=>[q.id,q]));
-      if(ids.size!==rows.length||!fallbackBank.every(q=>ids.has(q.id)))return false;
+      if(ids.size!==rows.length||rows.length<fallbackBank.length)return false;
+      const retiredSamples=fallbackBank.filter(q=>!ids.has(q.id));
+      if(retiredSamples.length){
+        await archiveReady;
+        // Bundled offline examples can be retired from the online edition,
+        // but their original keys must still be available for older attempts.
+        if(!retiredSamples.every(q=>{
+          const old=archive.get(q.id);
+          return old?.prompt===q.prompt&&JSON.stringify(old.choices)===JSON.stringify(q.choices)&&
+            JSON.stringify(old.correct)===JSON.stringify(q.correct);
+        }))return false;
+      }
       bank=normalized;byId=ids;return true;
     }catch{return false;}finally{clearTimeout(timer);}
   }
-  async function loadCatalog(config) {
-    if(study)return loadStudyCatalog(config);
+  async function loadCatalog(config, archiveReady) {
+    if(study)return loadStudyCatalog(config, archiveReady);
     if (!configValid(config)) return false;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 14000);
@@ -671,7 +682,8 @@
   async function init(){
     state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
-    const [onlineCatalog]=await Promise.all([loadCatalog(config),loadArchive()]);
+    const archiveReady=loadArchive();
+    const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady]);
     saaCatalogOnline = !study && onlineCatalog;
     const categorySelect = el('catalog-type');
     if(guideGroups.size) {
