@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <title>学习实验室 · AWS 认证专区</title>
 <link rel="stylesheet" href="./tailwind.compiled.css?v=1">
-<link rel="stylesheet" href="./home.css?v=3">
+<link rel="stylesheet" href="./home.css?v=4">
 <script src="./home.js?v=2"></script>
 </head>
 <body>
@@ -19,11 +19,13 @@
       <span class="brand-text"><strong>学习实验室</strong><span>STUDY LAB</span></span>
     </a>
     <nav class="main-nav" aria-label="站内导航">
-      <a href="#tracks">四门考试</a>
+      <a href="#tracks">学习路线</a>
       <a href="#reference">配套资料</a>
+      </nav>
+    <div class="account-nav" role="group" aria-label="账号">
       <a href="./practice.html?account=login#account-panel">登录</a>
       <a href="./practice.html?account=register#account-panel">注册账号</a>
-    </nav>
+    </div>
     <div class="theme-wrap" hidden>
       <label class="theme-label" for="lab-theme">外观</label>
       <select aria-label="外观主题" id="lab-theme">
@@ -38,29 +40,32 @@
   <section class="hero" aria-labelledby="page-title">
     <div class="hero-copy">
       <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span> AWS 认证专区</p>
-      <h1 id="page-title">学懂 AWS，<br>再去做题。</h1>
-      <p class="hero-intro">从一门课开始。先把架构、开发和运维的判断练熟，再用各自的题库验证。教程用简体中文，重点术语保留英文。</p>
+      <h1 id="page-title">学懂 AWS，<br><span>再去做题。</span></h1>
+      <p class="hero-intro">从一条认证路线开始。用中文读教程，再用真实场景练习架构、开发和运维的判断。</p>
       <div class="hero-actions tw:flex tw:items-center tw:flex-wrap tw:gap-2">
-        <a class="button primary" href="#tracks">选择考试 <span aria-hidden="true">↓</span></a>
-        <a class="text-link" href="#reference">查看配套资料 <span aria-hidden="true">↓</span></a>
+        <a class="button primary" href="#tracks">选一条路线 <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="./practice.html">去刷 SAA 题 <span aria-hidden="true">→</span></a>
       </div>
     </div>
     <aside class="flow" aria-labelledby="flow-title">
-      <div class="flow-top"><h2 id="flow-title">一轮练习怎么走</h2><span lang="en">LAB NOTE / 01</span></div>
+      <div class="flow-window" aria-hidden="true"><i></i><i></i><i></i><span>study-lab / roadmap</span></div>
+      <div class="flow-body">
+      <div class="flow-top"><h2 id="flow-title">一轮练习怎么走</h2></div>
       <ol class="flow-list">
         <li><span class="station" aria-hidden="true">01</span><div><strong>读一章</strong><span>知道组件解决什么问题。</span></div></li>
         <li><span class="station" aria-hidden="true">02</span><div><strong>做场景题</strong><span>圈出需求，再比较可行选项。</span></div></li>
         <li><span class="station" aria-hidden="true">03</span><div><strong>按错题回看</strong><span>弄清哪条限制改变了答案。</span></div></li>
       </ol>
+      </div>
     </aside>
   </section>
 
   <section id="tracks" class="tracks" aria-labelledby="tracks-title">
     <div class="section-heading">
-      <div><p class="eyebrow" lang="en">01 / CERTIFICATION TRACKS</p><h2 id="tracks-title">四条学习路线</h2></div>
-      <p>教程和题库各自独立。第一次学架构，建议从 SAA 开始。</p>
+      <div><p class="eyebrow">01 / 学习路线</p><h2 id="tracks-title">四条学习路线</h2></div>
+      <p>第一次学架构？从 SAA 开始。</p>
     </div>
-    <div class="track-grid tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:xl:grid-cols-4 tw:gap-3">
+    <div class="track-grid tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
       <article class="track-card tw:min-w-0" data-course="saa" aria-labelledby="course-saa">
         <div class="track-top"><span class="track-code">SAA-C03</span><span class="level">助理级</span></div>
         <svg class="course-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect x="5" y="5" width="12" height="12" rx="2"/><rect x="23" y="23" width="12" height="12" rx="2"/><path d="M17 11h10a3 3 0 0 1 3 3v9M11 17v10a3 3 0 0 0 3 3h9"/><path d="M11 8v6m-3-3h6m13 18h4m-2-2v4"/></svg>
@@ -97,7 +102,7 @@
   </section>
 
   <section class="reference" id="reference" aria-labelledby="reference-title">
-    <div class="section-heading"><div><p class="eyebrow" lang="en">02 / REFERENCE SHELF</p><h2 id="reference-title">边学边查</h2></div></div>
+    <div class="section-heading"><div><p class="eyebrow">02 / 配套资料</p><h2 id="reference-title">边学边查</h2></div></div>
     <div class="reference-grid">
       <div class="ref-course"><strong>SAA-C03</strong><div><a href="./saa.html#glossary" aria-label="SAA-C03 缩写速查">缩写速查</a><a href="./saa.html#resources" aria-label="SAA-C03 中文资料">中文资料</a></div></div>
       <div class="ref-course"><strong>DVA-C03</strong><div><a href="./track.html?course=dva#glossary" aria-label="DVA-C03 缩写速查">缩写速查</a><a href="./track.html?course=dva#resources" aria-label="DVA-C03 中文资料">中文资料</a></div></div>

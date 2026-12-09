@@ -37,3 +37,23 @@ body.lab-page[arco-theme=dark]{--bg:#0e131d;--panel:#172131;--line:#304057;--tex
 .lab-glossary-card dd{margin:.36rem 0 0}
 .lab-glossary-card dd p{margin:.2rem 0 0;color:var(--dim)}
 @media(max-width:39rem){.lab-glossary-list{grid-template-columns:1fr}}
+
+
+/* Chapter index: keep navigation readable and fully reachable on short screens. */
+.lab-page .lab-side{padding:15px}
+.lab-page .lab-side h2{font-size:1.06rem;margin-bottom:10px}
+.lab-page .lab-side .lab-reading-mini{padding-bottom:10px;margin-bottom:8px}
+.lab-page .lab-side .toc-links{display:grid;gap:3px}
+.lab-page .lab-side .toc-links a{
+  display:grid;grid-template-columns:1.72rem minmax(0,1fr);align-content:center;align-items:start;column-gap:6px;
+  min-height:44px;border-radius:8px;padding:6px;line-height:1.38;
+}
+.lab-page .lab-side .toc-links small{
+  display:grid;place-items:center;min-height:1.35rem;margin:0;border-radius:5px;background:var(--chip);
+  color:var(--accent);font:700 .7rem ui-monospace,monospace;
+}
+.lab-page .lab-side .lab-done{grid-column:2;margin-left:0}
+@media(min-width:651px){
+  .lab-page .lab-side{max-height:calc(100dvh - 30px);overflow-y:auto;scroll-padding:12px}
+  .lab-page .lab-side a:focus-visible{outline-offset:-2px}
+}
