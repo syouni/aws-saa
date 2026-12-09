@@ -4,6 +4,13 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"HSTS","full":"HTTP Strict Transport Security","zh":"HTTP 严格传输安全"},
+    {"term":"PDB","full":"Pod Disruption Budget","zh":"Pod 中断预算"},
+    {"term":"NS","full":"Name Server","zh":"DNS 名称服务器记录"},
+    {"term":"MPP","full":"Massively Parallel Processing","zh":"大规模并行处理"},
+    {"term":"RPU","full":"Redshift Processing Unit","zh":"Redshift 处理单元"},
+    {"term":"LCU","full":"Load Balancer Capacity Unit","zh":"负载均衡器容量单元"},
+    {"term":"DNSKEY","full":"DNS Public Key","zh":"DNSSEC 公钥记录"},
     {"term":"KB","full":"Kilobyte","zh":"千字节"},
     {"term":"JNI","full":"Java Native Interface","zh":"Java 本地接口"},
     {"term":"JS","full":"JavaScript","zh":"JavaScript 脚本语言"},
