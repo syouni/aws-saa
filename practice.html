@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=3">
+  <link rel="stylesheet" href="./saa-practice.css?v=4">
   <script defer src="./qa-glossary.js?v=9"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-bank.js?v=2"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
-  <script defer src="./practice.js?v=25"></script>
+  <script defer src="./practice.js?v=26"></script>
   <script defer src="./exam-nav.js?v=4"></script>
 </head>
 <body class="saa-practice-page">
@@ -68,10 +68,16 @@
             <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>
           </section>
           <section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
-            <h2 id="round-result-title" tabindex="-1">本轮结果</h2>
-            <p id="round-result-score"></p>
+            <h2 id="round-result-title" tabindex="-1">本轮成绩</h2>
+            <div class="saa-result-metrics">
+              <p id="round-result-score"><span>正确率</span><strong id="round-score-value"></strong></p>
+              <dl>
+                <div><dt>答对</dt><dd id="round-score-right"></dd></div>
+                <div><dt>答错</dt><dd id="round-score-wrong"></dd></div>
+              </dl>
+            </div>
+            <div class="practice-controls saa-result-actions"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
             <p id="round-result-status" role="status"></p>
-            <div class="practice-controls"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
           </section>
           <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
             <div class="saa-question-top"><p id="counter" class="muted"></p><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>

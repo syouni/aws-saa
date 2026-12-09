@@ -338,7 +338,9 @@
     renderRoundQuestion(false);
     updateAvailability();
     el('round-result').hidden=false;
-    el('round-result-score').textContent=`正确率 ${correctPercent(completed)} · ${roundTotals(completed)}`;
+    el('round-score-value').textContent=correctPercent(completed);
+    el('round-score-right').textContent=completed.correct_count+' / '+completed.total_count+' 题';
+    el('round-score-wrong').textContent=(completed.total_count-completed.correct_count)+' 题';
     el('round-result-history').textContent='回看本轮全部解析';
     renderHistory();
     focusSection('round-result-title');
@@ -346,7 +348,7 @@
   }
   function reviewContents(details,record) {
     if(details.querySelector('.round-review')) return;
-    const list=document.createElement('ol'); list.className='round-review';
+    const list=document.createElement('ol'); list.className='round-review';list.setAttribute('role','list');
     const order=record.answers.map((a,i)=>({a,i})).sort((x,y)=>Number(x.a.correct)-Number(y.a.correct));
     for(const {a:answer,i} of order) {
       const q=questionById(answer.question_id);
@@ -385,16 +387,28 @@
     const sorted=[...records].sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at)||b.round_id.localeCompare(a.round_id));
     const selected=new Set();
     for(const [i,record] of sorted.slice(0,historyLimit).entries()) {
-      const label=`${roundTotals(record)} · ${dateLabel.format(new Date(record.completed_at))} · ${categoryLabel(record.category)} / ${rangeNames[record.filter_mode]}`;
-      const signature=JSON.stringify([label,record.answers.map(a=>[a.question_id,a.correct,a.selected])]);
+      const when=dateLabel.format(new Date(record.completed_at));
+      const category=categoryLabel(record.category), filter=rangeNames[record.filter_mode];
+      const range=category===filter?category:category+' · '+filter;
+      const totals=roundTotals(record);
+      const signature=JSON.stringify([when,range,totals,record.answers.map(a=>[a.question_id,a.correct,a.selected])]);
       let li=existing.get(record.round_id);
       if(!li||historySignatures.get(li)!==signature){
         const wasOpen=li?.firstElementChild.open;
         li=document.createElement('li');
         const details=document.createElement('details'),summary=document.createElement('summary');
+        summary.className='saa-round-history-summary';
+        const meta=document.createElement('span');
+        meta.className='saa-round-history-meta';
+        const time=document.createElement('time');time.dateTime=record.completed_at;time.textContent=when;
+        const mode=document.createElement('span');mode.textContent=range;
+        meta.append(time,mode);
+        const recap=document.createElement('span');recap.className='saa-round-history-recap';
         const score=document.createElement('strong');score.textContent=correctPercent(record);
+        const count=document.createElement('span');count.textContent=totals;
+        recap.append(score,count);
         details.dataset.roundId=record.round_id;
-        summary.append(score,document.createTextNode(label));
+        summary.append(meta,recap);
         details.append(summary);
         details.addEventListener('toggle',()=>{if(details.open)reviewContents(details,record);});
         if(wasOpen){details.open=true;reviewContents(details,record);}
