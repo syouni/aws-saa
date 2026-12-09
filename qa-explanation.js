@@ -53,6 +53,7 @@
       for(const {term,full,zh} of terms) glossary.append(node('dt',term),node('dd',`${full}（${zh}）`));
       target.append(node('h3','本题英文缩写','qa-heading'),glossary);
     }
+    window.StudySaaPlain?.add(target,q);
   }
   window.StudyQaExplanation=Object.freeze({render,validReasons});
 })();

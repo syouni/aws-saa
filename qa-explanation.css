@@ -16,3 +16,9 @@
 .qa-history-item .qa-explanation{margin:.25rem 0 .55rem}
 .qa-answer-status{font-weight:750;margin:.15rem 0;color:var(--text)}
 #qa-reviewed-note{font-size:.9rem}
+
+.qa-plain{border:1px solid var(--line,#65738a);border-radius:9px;margin:1rem 0 .35rem;padding:.6rem .75rem;overflow-wrap:anywhere}
+.qa-plain>summary{cursor:pointer;font-weight:700;line-height:1.65;color:var(--accent,#334e82);min-block-size:28px}
+.qa-plain>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.qa-plain>p{margin:.5rem .2rem;color:var(--text,inherit);line-height:1.65}
+.qa-plain>p>strong{display:block;font-size:.92em;margin-bottom:.1rem;color:inherit}
