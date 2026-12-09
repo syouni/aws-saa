@@ -26,7 +26,7 @@
     if(track.slug!==slug||!Array.isArray(track.domains))throw Error('Invalid course');
     const ds=await service.load(slug,track.domains);
     const tasks=ds.flatMap(d=>d.tasks);
-    by('coverage-status').textContent=tasks.filter(t=>t.ids.length).length+' / '+tasks.length+' 项任务已有已复核代表题。';
+    by('coverage-status').textContent=tasks.filter(t=>t.ids.length).length+' / '+tasks.length+' 项任务有已复核代表题。';
     for(const d of ds){
       const section=node('section',null,'domain');
       const heading=node('h2',d.title);
