@@ -121,6 +121,12 @@
   width: 100%; min-width: 0; min-height: 44px; background: var(--panel); color: var(--text);
   border-color: var(--edge); font-size: .95rem; font-weight: 500; border-radius: 7px;
 }
+.saa-practice-page .saa-guide-selection {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px;
+  margin: 8px 0 0; padding: 5px 0 5px 9px; border-inline-start: 2px solid var(--edge);
+  color: var(--dim); font-size: .81rem; overflow-wrap: anywhere;
+}
+.saa-guide-selection strong { color: var(--text); font-size: .89rem; font-weight: 650; }
 .saa-range-summary {
   display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
   gap: 3px 12px; margin-top: 9px;

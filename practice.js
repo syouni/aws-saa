@@ -17,6 +17,7 @@
   const questionById=id=>byId.get(id)||archive.get(id);
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
+  const modernPractice = document.body.classList.contains('saa-practice-page');
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
   const state = { client: null, user: null, data: [], current: null, busy: false, epoch: 0 };
   let sdkLoad, rerun = false;
@@ -136,8 +137,16 @@
     const eligible=filteredRange().length;
     const n=Math.min(roundSize,eligible);
     const count=el('saa-eligible-count');
-    count.hidden=false;
-    count.textContent='符合条件 '+eligible+' 题';
+    if(count){
+      count.hidden=false;
+      count.textContent='符合条件 '+eligible+' 题';
+    }
+    const guideSelection=el('saa-guide-selection');
+    if(guideSelection){
+      const task=guideGroups.get(el('catalog-type').value);
+      guideSelection.hidden=!task;
+      el('saa-guide-name').textContent=task?task.id+' '+task.title:'';
+    }
     const start=el('round-start');
     const unavailable=activeRound && activeRound.ids.some(id=>!questionById(id));
     start.disabled=activeRound ? !!unavailable : !n || !window.StudyPracticeSampler;
@@ -217,6 +226,7 @@
       const selected=record.selected.includes(i);
       const correct=q.correct.includes(i);
       const badge=label.querySelector('.saa-option-grade');
+      if(!badge) return;
       label.dataset.grade=correct?(selected?'right':'missed'):(selected?'wrong':'unpicked');
       badge.textContent=correct?(selected?'选对了':'正确选项 · 未选'):(selected?'选错了':'');
       badge.hidden=!badge.textContent;
@@ -273,14 +283,18 @@
       input.name='choice'; input.value=i;
       input.checked=selected.includes(i);
       input.disabled=!!record;
-      const key=document.createElement('span');
-      key.className='saa-option-key';key.setAttribute('aria-hidden','true');key.textContent=String.fromCharCode(65+i);
       const content=document.createElement('span');
       content.textContent=answer;
-      const badge=document.createElement('span');
-      badge.className='saa-option-grade';badge.hidden=true;
-      content.append(' ',badge);
-      label.append(input,key,content);
+      if(modernPractice){
+        const key=document.createElement('span');
+        key.className='saa-option-key';key.setAttribute('aria-hidden','true');key.textContent=String.fromCharCode(65+i);
+        const badge=document.createElement('span');
+        badge.className='saa-option-grade';badge.hidden=true;
+        content.append(' ',badge);
+        label.append(input,key,content);
+      } else {
+        label.append(input,content);
+      }
       el('choices').append(label);
     });
     reflectSelection(q,selected,!!record);
@@ -318,7 +332,7 @@
     if(!activeRound || !state.current) return;
     if(delta===1 && !activeRound.answers[activeRound.index]) {
       // Submitting must never skip the explanation, including after the final question.
-      if(recordAnswer())el('feedback').scrollIntoView({block:'start'});
+      if(recordAnswer())el(modernPractice?'feedback':'qa-answer-status').scrollIntoView({block:'start'});
       else el('round-warning').scrollIntoView({block:'nearest'});
       return;
     }
@@ -342,9 +356,14 @@
     renderRoundQuestion(false);
     updateAvailability();
     el('round-result').hidden=false;
-    el('round-score-value').textContent=correctPercent(completed);
-    el('round-score-right').textContent=completed.correct_count+' / '+completed.total_count+' 题';
-    el('round-score-wrong').textContent=(completed.total_count-completed.correct_count)+' 题';
+    const value=el('round-score-value'), right=el('round-score-right'), wrong=el('round-score-wrong');
+    if(value && right && wrong){
+      value.textContent=correctPercent(completed);
+      right.textContent=completed.correct_count+' / '+completed.total_count+' 题';
+      wrong.textContent=(completed.total_count-completed.correct_count)+' 题';
+    } else {
+      el('round-result-score').textContent='正确率 '+correctPercent(completed)+' · '+roundTotals(completed);
+    }
     el('round-result-history').textContent='回看本轮全部解析';
     renderHistory();
     focusSection('round-result-title');
@@ -401,18 +420,22 @@
         const wasOpen=li?.firstElementChild.open;
         li=document.createElement('li');
         const details=document.createElement('details'),summary=document.createElement('summary');
-        summary.className='saa-round-history-summary';
-        const meta=document.createElement('span');
-        meta.className='saa-round-history-meta';
-        const time=document.createElement('time');time.dateTime=record.completed_at;time.textContent=when;
-        const mode=document.createElement('span');mode.textContent=range;
-        meta.append(time,mode);
-        const recap=document.createElement('span');recap.className='saa-round-history-recap';
         const score=document.createElement('strong');score.textContent=correctPercent(record);
-        const count=document.createElement('span');count.textContent=totals;
-        recap.append(score,count);
+        if(modernPractice){
+          summary.className='saa-round-history-summary';
+          const meta=document.createElement('span');
+          meta.className='saa-round-history-meta';
+          const time=document.createElement('time');time.dateTime=record.completed_at;time.textContent=when;
+          const mode=document.createElement('span');mode.textContent=range;
+          meta.append(time,mode);
+          const recap=document.createElement('span');recap.className='saa-round-history-recap';
+          const count=document.createElement('span');count.textContent=totals;
+          recap.append(score,count);
+          summary.append(meta,recap);
+        } else {
+          summary.append(score,document.createTextNode(totals+' · '+when+' · '+category+' / '+filter));
+        }
         details.dataset.roundId=record.round_id;
-        summary.append(meta,recap);
         details.append(summary);
         details.addEventListener('toggle',()=>{if(details.open)reviewContents(details,record);});
         if(wasOpen){details.open=true;reviewContents(details,record);}
