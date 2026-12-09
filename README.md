@@ -3,7 +3,7 @@
 同一学习站下按主题、路线组织内容，AWS 认证是第一个专区。为兼容旧链接，GitHub 仓库路径和 Pages 网址保留 `aws-saa`。
 
 - SAA-C03：`saa.html` 独立教程（旧首页章节锚点自动跳转），`practice.html` 题库；旧链接和旧进度继续使用。
-- DVA-C03 / SAP-C03 / DOP-C02：`track.html?course=dva`（替换 `dva` 为 `sap` 或 `dop`），追加 `&view=practice` 可直接刷题。各路线由 `track-*.json` 定义模块、文章和原创备用题库。页面用 Vue 3 和 Arco Design Vue。
+- DVA-C03 / SAP-C03 / DOP-C02：`track.html?course=dva`（替换 `dva` 为 `sap` 或 `dop`），刷题使用独立地址 `track-practice.html?course=dva`（支持 `set` 指定考试领域、`from` 返回来源章节）。旧版 `track.html?course=dva&view=practice` 会保留参数并跳转至题库。各路线由 `track-*.json` 定义模块、文章和原创备用题库。教程用 Vue 3 和 Arco Design Vue。
 - 新路线题库从 Supabase 公开只读表 `study_cert_questions` 读取，连接失败时回退同一版本的本地题。登录沿用本项目原来的 Supabase Auth；`study_cert_attempts` 只允许各账号读写自己的练习记录，SAA 继续单独使用 `saa_attempts`。
 - 自行部署可先应用原有 SAA SQL，再应用 `supabase-study-tracks.sql` 和 `supabase-study-tracks-seed.sql`。内容新增时只追加稳定题目 ID，勿重排已有选项。不在仓库或静态前端写入数据库密码、管理令牌和服务端密钥。
 

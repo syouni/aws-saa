@@ -1,0 +1,57 @@
+(function () {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('course');
+  const exams = {dva:'DVA-C03', sap:'SAP-C03', dop:'DOP-C02'};
+  const byId = id => document.getElementById(id);
+  const loading = byId('lab-loading');
+  const safeId = /^[a-z][a-z0-9-]{0,45}$/;
+  if (!Object.hasOwn(exams, slug)) {
+    loading.textContent = '没有这门考试的题库。请从「四门考试一览」重新选择。';
+    return;
+  }
+  document.title = '学习实验室 · ' + exams[slug] + ' · 刷题';
+  async function init() {
+    try {
+      const response = await fetch('./track-' + slug + '.json?v=3');
+      if (!response.ok) throw Error('Unable to open catalog.');
+      const course = await response.json();
+      if (course?.slug !== slug || !Array.isArray(course.domains) || !course.domains.length ||
+          !Array.isArray(course.questions) || !course.questions.length ||
+          !course.domains.every(d => safeId.test(d.id) && typeof d.title === 'string' && d.title.trim())) {
+        throw Error('Invalid catalog.');
+      }
+      const titles = new Map(course.domains.map(d => [d.id,d.title]));
+      if (titles.size !== course.domains.length) throw Error('Duplicate domains.');
+      byId('title').textContent = exams[slug] + ' 中文题库';
+      const from = (course.chapters || []).find(c => c.id === params.get('from') && safeId.test(c.id));
+      const back = byId('chapter-back');
+      back.href = './track.html?course=' + slug + (from ? '#section-' + from.id : '#chapters');
+      back.textContent = from ? '← 返回章节：' + from.title : '← 返回 ' + exams[slug] + ' 教程';
+      back.hidden = false;
+      for (const [id,title] of titles) {
+        const option = new Option(title,id);
+        byId('catalog-type').add(option);
+      }
+      window.STUDY_TRACK = Object.freeze({
+        slug, questions:course.questions, domainTitle:id=>titles.get(id)||id, domainIds:[...titles.keys()]
+      });
+      byId('study-practice').hidden = false;
+      loading.hidden = true;
+      const initialAnchor = location.hash;
+      if (/^#[a-z][a-z0-9-]*$/.test(initialAnchor)) requestAnimationFrame(() => {
+        if (location.hash === initialAnchor) byId(initialAnchor.slice(1))?.scrollIntoView();
+      });
+      // The same engine, session and progress keys are used at both legacy and new URLs.
+      const engine = document.createElement('script');
+      engine.src = './practice.js?v=9';
+      engine.onerror = () => {
+        byId('catalog-status').textContent = '练习组件没载入。请刷新页面重试。';
+      };
+      document.head.append(engine);
+    } catch {
+      loading.textContent = '这门考试的题库暂时打不开。请刷新页面，或者回首页。';
+    }
+  }
+  void init();
+})();

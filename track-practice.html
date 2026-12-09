@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 刷题</title><meta name="description" content="学习实验室的 AWS 中文原创场景题、答题解析与进度同步。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=2"><link rel="stylesheet" href="./lab.css?v=4"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./track-practice.js?v=1"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
+<body class="lab-page"><header class="lab-top"><div class="lab-shell"><a href="./#tracks" class="lab-brand"><b aria-hidden="true">学</b>学习实验室</a><nav aria-label="全站"><a href="./#tracks">四门考试一览</a><button class="lab-theme" type="button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div></header>
+<main class="lab-shell">
+<div data-exam-nav="track-practice" hidden></div>
+<p id="lab-loading" class="lab-foot" role="status">正在打开题库…</p>
+<div id="study-practice" class="lab-practice practice" hidden><article class="card" aria-labelledby="title"><h1 id="title">当前路线练习</h1>
+<p><a id="chapter-back" hidden></a></p>
+<p>按考试领域刷原创情境题，提交后看解析。登录只用于同步当前路线进度。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
+<details id="account-panel"><summary id="account-summary">进度同步</summary>
+<p id="auth-message" role="status" aria-live="polite"></p>
+<form id="sign-in" class="auth-form" method="post" hidden>
+<label>邮箱<input id="email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+<label>密码<input id="password" name="password" type="password" required autocomplete="current-password"></label>
+<button type="submit">登录</button></form>
+<form id="sign-up" class="auth-form" method="post" aria-describedby="signup-help" hidden>
+<p id="signup-help" class="muted">输入常用邮箱，注册后点验证邮件里的链接。已有账号不用重新注册。</p>
+<label>注册邮箱<input id="signup-email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+<label>新密码<input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+<button id="signup-submit" type="submit">注册账号</button></form>
+<button type="button" id="auth-mode" hidden>注册账号</button>
+<button type="button" id="sign-out" hidden>退出登录</button>
+</details></article>
+<section class="card" aria-labelledby="progress-title"><h2 id="progress-title">我的进度</h2>
+<p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
+<div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部领域</option></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
+<button id="sync-now" type="button" hidden>重新同步</button></div></section>
+<section class="card" aria-labelledby="question-title">
+<p id="counter" class="muted"></p>
+<h2 id="question-title" tabindex="-1"></h2>
+<form id="quiz-form" hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
+<p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+<div class="practice-controls"><button id="previous" type="button" disabled>上一题</button><button id="next" type="button" disabled>下一题</button></div>
+</section>
+</div>
+<noscript><p>请启用 JavaScript 打开题库，或者<a href="./#tracks">返回考试目录</a>。</p></noscript>
+</main></body></html>

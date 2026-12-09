@@ -47,3 +47,6 @@ body[data-study-dark] [data-exam-nav]{
 .exam-nav-back[hidden]{display:none}
 .exam-nav-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 body[data-study-dark] .exam-nav-back{background:#253c61;color:#edf3ff!important}
+
+.exam-nav__references{margin-top:5px;padding-top:5px;border-top:1px solid var(--jump-line)}
+[data-exam-nav] .exam-nav__references a{font-size:.82rem}

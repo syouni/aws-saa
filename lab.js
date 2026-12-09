@@ -1,7 +1,8 @@
 (function(){
   'use strict';
   const qs = new URLSearchParams(location.search);
-  const slug = qs.get('course'), practicing = qs.get('view') === 'practice';
+  if (qs.get('view') === 'practice') return; // Legacy URL redirect runs in the document head.
+  const slug = qs.get('course');
   const official = {
     dva: 'https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/developer-associate-03.html',
     sap: 'https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html',
@@ -57,14 +58,14 @@
       if(!response.ok)throw Error('Unable to fetch course.');
       const course=normalize(await response.json());
       const domainTitle=id=>course.domains.find(d=>d.id===id)?.title||id;
-      const prefix='./track.html?course='+slug;
+      const practiceUrl='./track-practice.html?course='+slug;
 
       const readingKey='study-lab:read:v1:'+slug, chapterIds=new Set(course.chapters.map(c=>c.id));
       let saved=[];
       try{const x=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(x))saved=[...new Set(x.filter(id=>chapterIds.has(id)))];}catch{}
       const examSpec=slug==='dva'?'65 道 · 130 分钟':'75 道 · 180 分钟';
       const app=window.Vue.createApp({
-        data:()=>({course,practicing,learnUrl:prefix,practiceUrl:prefix+'&view=practice',official:official[slug],domainTitle,examSpec,read:saved,terms:[],termQuery:'',glossaryState:'loading'}),
+        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:saved,terms:[],termQuery:'',glossaryState:'loading'}),
         computed:{
           nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));},
           matchingTerms(){
@@ -93,44 +94,24 @@
       if(components?.install)app.use(components);
       else app.component('a-tag',{template:'<span class="lab-inline-tag"><slot></slot></span>'});
       const vm = app.mount('#lab-app');
-      document.title='学习实验室 · '+course.exam+' · '+(practicing?'刷题':'中文教程');
+      document.title='学习实验室 · '+course.exam+' · 中文教程';
       loading.hidden=true;
-      if(!practicing) {
-        const initialAnchor=location.hash;
-        const glossaryReady=loadGlossary(vm);
-        if(initialAnchor === '#glossary' || initialAnchor === '#resources') {
-          requestAnimationFrame(()=>{
-            const section=byId(initialAnchor.slice(1));
-            if(!section||location.hash!==initialAnchor)return;
-            section.scrollIntoView();
-            const loadingScrollY=window.scrollY;
-            void glossaryReady.then(async()=>{
-              await window.Vue.nextTick();
-              if(location.hash===initialAnchor&&Math.abs(window.scrollY-loadingScrollY)<4) section.scrollIntoView();
-            });
+      const initialAnchor=location.hash;
+      const glossaryReady=loadGlossary(vm);
+      if(initialAnchor === '#glossary' || initialAnchor === '#resources') {
+        requestAnimationFrame(()=>{
+          const section=byId(initialAnchor.slice(1));
+          if(!section||location.hash!==initialAnchor)return;
+          section.scrollIntoView();
+          const loadingScrollY=window.scrollY;
+          void glossaryReady.then(async()=>{
+            await window.Vue.nextTick();
+            if(location.hash===initialAnchor&&Math.abs(window.scrollY-loadingScrollY)<4) section.scrollIntoView();
           });
-        } else if(initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
-          requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});
-        }
-        return;
+        });
+      } else if(initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
+        requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});
       }
-      byId('study-practice').hidden=false;
-      byId('title').textContent=course.exam+' 中文练习';
-      const from=course.chapters.find(c=>c.id===qs.get('from'));
-      if(from) {
-        const back=byId('chapter-back');
-        back.href=prefix+'#section-'+from.id;
-        back.textContent='← 返回章节：'+from.title;
-        byId('chapter-origin').hidden=false;
-      }
-      for(const d of course.domains) {
-        const o=document.createElement('option');o.value=d.id;o.textContent=d.title;byId('catalog-type').append(o);
-      }
-      window.STUDY_TRACK=Object.freeze({slug,questions:course.questions,domainTitle,domainIds:course.domains.map(d=>d.id)});
-      const engine=document.createElement('script');
-      engine.src='./practice.js?v=9';
-      engine.onerror=()=>{byId('catalog-status').textContent='练习组件没载入。请刷新页面重试。';};
-      document.head.append(engine);
     }catch{loading.hidden=false;loading.textContent='这条学习路线暂时打不开。请刷新页面，或者回首页。';}
   }
   void init();

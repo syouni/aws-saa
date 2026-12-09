@@ -5,16 +5,18 @@
 
   const routes = {
     saa: { code:'SAA-C03', name:'解决方案架构师', learn:'./saa.html', practice:'./practice.html', mock:'./mock.html' },
-    dva: { code:'DVA-C03', name:'开发人员', learn:'./track.html?course=dva', practice:'./track.html?course=dva&view=practice' },
-    sap: { code:'SAP-C03', name:'架构师专业级', learn:'./track.html?course=sap', practice:'./track.html?course=sap&view=practice' },
-    dop: { code:'DOP-C02', name:'DevOps 专业级', learn:'./track.html?course=dop', practice:'./track.html?course=dop&view=practice' }
+    dva: { code:'DVA-C03', name:'开发人员', learn:'./track.html?course=dva', practice:'./track-practice.html?course=dva' },
+    sap: { code:'SAP-C03', name:'架构师专业级', learn:'./track.html?course=sap', practice:'./track-practice.html?course=sap' },
+    dop: { code:'DOP-C02', name:'DevOps 专业级', learn:'./track.html?course=dop', practice:'./track-practice.html?course=dop' }
   };
   const params = new URLSearchParams(location.search);
   const page = mount.dataset.examNav;
-  const slug = page === 'track' ? params.get('course') : 'saa';
+  const trackPage = page === 'track-learn' || page === 'track-practice';
+  const slug = trackPage ? params.get('course') : 'saa';
+  if (trackPage && slug === 'saa') return;
   if (!Object.hasOwn(routes, slug)) return;
   const route = routes[slug];
-  const mode = page === 'track' ? (params.get('view') === 'practice' ? 'practice' : 'learn') : page;
+  const mode = page === 'track-learn' ? 'learn' : page === 'track-practice' ? 'practice' : page;
   if (!['learn','practice','mock'].includes(mode)) return;
 
   const make = (tag, className, label) => {
@@ -46,11 +48,16 @@
 
   const viewNav = make('nav', 'exam-nav__views');
   viewNav.setAttribute('aria-label', route.code + ' 内容导航');
-  viewNav.append(make('p','exam-nav__label',route.code + ' 内容'));
+  const modeName = {learn:'教程', practice:'刷题', mock:'限时模拟'};
+  viewNav.append(make('p','exam-nav__label','当前：' + route.code + ' · ' + modeName[mode]));
   const views = make('div','exam-nav__tabs');
+  const references = make('div','exam-nav__tabs exam-nav__references');
+  references.setAttribute('role', 'group');
+  references.setAttribute('aria-label', '教程内参考资料');
+  const accountQuery = params.get('account') === 'register' ? (slug === 'saa' ? '?' : '&') + 'account=register' : '';
   const intra = id => (mode === 'learn' ? '' : route.learn) + '#' + id;
   const options = [
-    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice],
+    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice + accountQuery],
     ['glossary','缩写速查',intra('glossary')], ['resources','中文资料',intra('resources')]
   ];
   if (route.mock) options.splice(2, 0, ['mock','限时模拟',route.mock]);
@@ -62,7 +69,7 @@
       if (node.getAttribute('aria-current') === 'page' &&
           !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault();
     });
-    views.append(node);
+    (key === 'glossary' || key === 'resources' ? references : views).append(node);
   }
   function renderCurrentView() {
     const hash = location.hash.slice(1);
@@ -72,16 +79,16 @@
     // Keep the current view when changing exams; mock is only available for SAA.
     for (const [key, node] of examLinks) {
       const exam = routes[key];
-      node.href = mode === 'learn' ? exam.learn + (section ? '#' + section : hash === 'chapters' ? '#chapters' : '') : exam.practice;
+      node.href = mode === 'learn' ? exam.learn + (section ? '#' + section : hash === 'chapters' ? '#chapters' : '') : exam.practice + (params.get('account') === 'register' ? (key === 'saa' ? '?' : '&') + 'account=register' : '');
     }
-    for (const node of views.children) {
+    for (const node of [...views.children, ...references.children]) {
       if (node.dataset.view === current) node.setAttribute('aria-current', 'page');
       else node.removeAttribute('aria-current');
     }
   }
   renderCurrentView();
   window.addEventListener('hashchange', renderCurrentView);
-  viewNav.append(views);
+  viewNav.append(views, references);
   mount.replaceChildren(examNav,viewNav);
   mount.hidden = false;
   if (mode === 'learn' && typeof IntersectionObserver !== 'undefined') {
