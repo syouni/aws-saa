@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=4">
+  <link rel="stylesheet" href="./saa-practice.css?v=5">
   <script defer src="./qa-glossary.js?v=9"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-bank.js?v=2"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
-  <script defer src="./practice.js?v=26"></script>
+  <script defer src="./practice.js?v=27"></script>
   <script defer src="./exam-nav.js?v=4"></script>
 </head>
 <body class="saa-practice-page">
@@ -59,10 +59,13 @@
             </header>
             <div class="saa-setup-body">
               <div class="practice-controls saa-selects">
-                <label>题型组 <select id="catalog-type" disabled><option value="all">全部题目</option><option value="exam-reviewed">校订场景题</option><option value="warmup">基础短场景</option><option value="review">章节短场景</option><option value="scenario">进阶场景题</option><option value="new">上一批场景题</option><optgroup label="大题库加练"><option value="expansion">全部新增场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label>
-                <label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
+                <label>题库或考纲 <select id="catalog-type" aria-describedby="saa-eligible-count" disabled><option value="all">全部题目</option><option value="exam-reviewed">校订场景题</option><option value="warmup">基础短场景</option><option value="review">章节短场景</option><option value="scenario">进阶场景题</option><option value="new">上一批场景题</option><optgroup label="大题库加练"><option value="expansion">全部新增场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label>
+                <label>作答状态 <select id="filter" aria-describedby="saa-eligible-count" disabled><option value="all">不限状态</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
               </div>
-              <p id="round-range" class="muted" role="status"></p>
+              <div class="saa-range-summary">
+                <p id="round-range" class="muted" role="status"></p>
+                <p id="saa-eligible-count" hidden></p>
+              </div>
               <p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button><span>接近官方样题形式的原创练习。</span></p>
             </div>
             <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>

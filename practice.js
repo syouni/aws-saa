@@ -133,7 +133,11 @@
   }
   function updateAvailability() {
     if (!catalogReady || !authReady) return;
-    const n=Math.min(roundSize,filteredRange().length);
+    const eligible=filteredRange().length;
+    const n=Math.min(roundSize,eligible);
+    const count=el('saa-eligible-count');
+    count.hidden=false;
+    count.textContent='符合条件 '+eligible+' 题';
     const start=el('round-start');
     const unavailable=activeRound && activeRound.ids.some(id=>!questionById(id));
     start.disabled=activeRound ? !!unavailable : !n || !window.StudyPracticeSampler;
@@ -142,7 +146,7 @@
     el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
       : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
       : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
-      : n===0 ? '这个范围暂无题目，试试切换练习范围。'
+      : n===0 ? '当前筛选没有题目，试试切换题库或作答状态。'
       : n<roundSize ? `这个范围只有 ${n} 道符合条件的题，本轮按 ${n} 题计分。`
       : '每轮随机抽 20 题，不重复。做得少和常做错的题更容易抽到。';
   }

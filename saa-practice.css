@@ -108,7 +108,14 @@
   width: 100%; min-width: 0; min-height: 44px; background: var(--panel); color: var(--text);
   border-color: var(--edge); font-size: .95rem; font-weight: 500; border-radius: 7px;
 }
-.saa-practice-page #round-range { font-size: .86rem; min-height: 1.55em; margin: 10px 0 0; }
+.saa-range-summary {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+  gap: 3px 12px; margin-top: 9px;
+}
+.saa-practice-page #round-range { font-size: .86rem; min-height: 1.55em; margin: 0; }
+.saa-practice-page #saa-eligible-count {
+  margin: 0; color: var(--dim); font-size: .81rem; font-weight: 650; font-variant-numeric: tabular-nums;
+}
 .saa-practice-page #qa-reviewed-note { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; margin: 4px 0 0; font-size: .82rem; }
 .saa-practice-page #qa-reviewed-start {
   background: transparent; border-color: transparent; min-height: 44px; padding: 5px 0;
