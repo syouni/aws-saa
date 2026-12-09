@@ -3,7 +3,7 @@
   color-scheme: light;
   --bg: #f6f7f9; --panel: #fff; --text: #1c2636; --dim: #4c5a70;
   --line: #dce2eb; --edge: #b8c5d8; --accent: #2254ad; --primary: #2457b2;
-  --primary-hover: #19448f; --chip: #eaf0fc; --subtle: #f1f4f9;
+  --primary-hover: #19448f; --progress-fill: var(--primary); --chip: #eaf0fc; --subtle: #f1f4f9;
   --good: #286448; --good-surface: #eff8f3; --good-edge: #9cc8b0;
   --bad: #a63434; --bad-surface: #fcf1f0; --bad-edge: #e0afa9;
   --notice: #624715; --notice-surface: #fff8e8; --notice-edge: #e4c999;
@@ -13,7 +13,7 @@
   color-scheme: dark;
   --bg: #111723; --panel: #182131; --text: #f0f3fa; --dim: #b4c1d6;
   --line: #324054; --edge: #516782; --accent: #afc9ff; --primary: #3566c8;
-  --primary-hover: #4274d6; --chip: #233859; --subtle: #1d2a3f;
+  --primary-hover: #3e6ecb; --progress-fill: #8eaff5; --chip: #233859; --subtle: #1d2a3f;
   --good: #94dbb2; --good-surface: #1b332e; --good-edge: #497962;
   --bad: #ffaaa2; --bad-surface: #392b34; --bad-edge: #945c61;
   --notice: #f1d49a; --notice-surface: #302b21; --notice-edge: #7f673f;
@@ -173,11 +173,11 @@
 .saa-practice-page #counter { margin: 0; color: var(--accent); font-size: .87rem; font-weight: 680; font-variant-numeric: tabular-nums; }
 .saa-question-top progress {
   width: 100%; height: 5px; display: block; appearance: none; border: 0; border-radius: 4px;
-  background: var(--line); accent-color: var(--primary);
+  background: var(--line); accent-color: var(--progress-fill);
 }
 .saa-question-top progress::-webkit-progress-bar { border-radius: 4px; background: var(--line); }
-.saa-question-top progress::-webkit-progress-value { border-radius: 4px; background: var(--primary); }
-.saa-question-top progress::-moz-progress-bar { border-radius: 4px; background: var(--primary); }
+.saa-question-top progress::-webkit-progress-value { border-radius: 4px; background: var(--progress-fill); }
+.saa-question-top progress::-moz-progress-bar { border-radius: 4px; background: var(--progress-fill); }
 .saa-practice-page .practice #question-title { margin: 0 0 15px; font-size: clamp(1.18rem, 3.5vw, 1.5rem); line-height: 1.55; font-weight: 650; }
 .saa-practice-page #choice-legend { margin-bottom: 6px; padding: 0; font-size: .89rem; }
 .saa-practice-page .practice .answer {
