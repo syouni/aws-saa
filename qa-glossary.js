@@ -4,6 +4,13 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"KB","full":"Kilobyte","zh":"千字节"},
+    {"term":"JNI","full":"Java Native Interface","zh":"Java 本地接口"},
+    {"term":"JS","full":"JavaScript","zh":"JavaScript 脚本语言"},
+    {"term":"B2B","full":"Business-to-Business","zh":"企业对企业"},
+    {"term":"RAID","full":"Redundant Array of Independent Disks","zh":"独立磁盘冗余阵列"},
+    {"term":"IPAM","full":"IP Address Manager","zh":"IP 地址管理器"},
+    {"term":"HA","full":"High Availability","zh":"高可用性"},
     {"term":"RTC","full":"S3 Replication Time Control","zh":"S3 复制时间控制"},
     {"term":"MREC","full":"Multi-Region Eventual Consistency","zh":"多区域最终一致性"},
     {"term":"DNS64","full":"Domain Name System (DNS)–based IPv6 Address Synthesis","zh":"为只有 IPv4 地址的站点合成 IPv6 DNS 记录的机制"},
