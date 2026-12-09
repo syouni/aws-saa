@@ -1,6 +1,8 @@
 'use strict';
 (function(root){
-  const isSaa=q=>/^saa-v1-[0-9]{3}$/.test(q?.id||'');
+  // The historical filename and SAA API stay stable for older Pages URLs.
+  const courseOf=q=>/^(saa|dva|sap|dop)-v1-[0-9]{3}$/.exec(q?.id||'')?.[1]||null;
+  const isSaa=q=>courseOf(q)==='saa';
   const fields=['scene','why','trap'];
   const labels=['这题在问什么？','为什么这么选？','最容易选错的地方'];
   const clean=(s,max)=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=max;
@@ -11,27 +13,33 @@
     for(let i=0;i<text.length;i++)code=Math.imul(code^text.charCodeAt(i),16777619);
     return (code>>>0).toString(16).padStart(8,'0');
   }
-  const isFor=(q,row)=>isSaa(q)&&Array.isArray(q.choices)&&Array.isArray(q.correct)&&validCopy(row)&&row.revision===fingerprint(q);
-  let loading;
-  const targets=new WeakMap();
-  function bank(){
-    if(!loading) loading=fetch('./saa-plain-explanations.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)})
-      .then(r=>{if(!r.ok)throw Error('Plain explanations unavailable');return r.json();})
-      .then(value=>{
-        if(value?.version!==1||!value.entries||Array.isArray(value.entries)||typeof value.entries!=='object')
-          throw Error('Invalid plain explanations');
-        return value.entries;
-      })
-      .catch(()=>{loading=null;return null;});
-    return loading;
+  const matches=(q,row,course)=>courseOf(q)===course&&!!course&&Array.isArray(q.choices)&&
+    Array.isArray(q.correct)&&validCopy(row)&&row.revision===fingerprint(q);
+  const isFor=(q,row)=>matches(q,row,'saa');
+  const pending=new Map(), targets=new WeakMap();
+  function bank(course){
+    if(!pending.has(course)){
+      const p=fetch('./'+course+'-plain-explanations.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)})
+        .then(r=>{if(!r.ok)throw Error('Plain explanations unavailable');return r.json();})
+        .then(value=>{
+          if(value?.version!==1||(course!=='saa'&&value.track!==course)||
+             !value.entries||Array.isArray(value.entries)||typeof value.entries!=='object')
+            throw Error('Invalid plain explanations');
+          return value.entries;
+        })
+        .catch(()=>{pending.delete(course);return null;});
+      pending.set(course,p);
+    }
+    return pending.get(course);
   }
   function add(target,q){
     const token={};
     targets.set(target,token);
-    if(!isSaa(q))return;
-    void bank().then(entries=>{
+    const course=courseOf(q);
+    if(!course)return;
+    void bank(course).then(entries=>{
       const row=entries&&Object.hasOwn(entries,q.id)?entries[q.id]:null;
-      if(targets.get(target)!==token||!isFor(q,row))return;
+      if(targets.get(target)!==token||!matches(q,row,course))return;
       const content=document.createElement('details');
       content.className='qa-plain';
       const summary=document.createElement('summary');
@@ -46,7 +54,7 @@
       target.append(content);
     });
   }
-  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy});
+  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,courseOf,matches});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.StudySaaPlain=api;
 })(typeof window!=='undefined'?window:globalThis);
