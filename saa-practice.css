@@ -77,6 +77,7 @@
 
 /* Work and progress stay visually separate. */
 .saa-workspace, .saa-primary { min-width: 0; }
+.saa-workspace { container: saa-workspace / inline-size; }
 .saa-workspace:focus { outline: none; }
 .saa-page-heading { margin: 0 0 23px; }
 .saa-page-heading .saa-practice-kicker {
@@ -88,7 +89,7 @@
   margin: 0 0 7px; line-height: 1.2; font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.03em;
 }
 .saa-page-heading p:last-child { margin: 0; }
-.saa-practice-grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; align-items: start; }
+.saa-practice-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .saa-primary > :is(.saa-question,.round-result) { margin-top: 18px; }
 .saa-practice-page .card { border-radius: 10px; box-shadow: none; padding: 22px; }
 .saa-practice-page .card.saa-setup { padding: 0; }
@@ -295,17 +296,17 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
 .saa-resources li a { display: inline-flex; align-items: center; min-height: 36px; }
 .saa-resources p { margin: 6px 0 0; font-size: .81rem; }
 
-@media (min-width: 861px) and (min-height: 675px) {
-  .saa-summary:not(:has(details[open])) { position: sticky; top: 22px; }
+/* Give the question the width it needs before placing progress alongside it. */
+@container saa-workspace (min-width: 47.5rem) {
+  .saa-practice-grid { grid-template-columns: minmax(0, 1fr) clamp(184px, 24cqw, 250px); }
+  @media (min-height: 675px) {
+    .saa-summary:not(:has(details[open])) { position: sticky; top: 22px; }
+  }
 }
 @media (max-width: 1050px) {
   .saa-practice-page .saa-workbench { grid-template-columns: 177px minmax(0, 1fr); gap: 20px; }
   .saa-rail { padding-inline-end: 10px; }
-  .saa-practice-grid { grid-template-columns: minmax(0,1fr) 204px; gap: 16px; }
-}
-@media (max-width: 860px) {
-  .saa-practice-grid { grid-template-columns: minmax(0, 1fr); }
-  .saa-summary { margin-top: 1px; }
+  .saa-practice-grid { gap: 16px; }
 }
 @media (max-width: 660px) {
   .saa-practice-page .wrap { width: calc(100% - 28px); }
