@@ -1,60 +1,240 @@
-/* Page-specific polish. The shared practice and quiz behavior is unchanged. */
-body.saa-practice-page{
-  color-scheme:light;--bg:#f3f6fb;--panel:#fff;--chip:#eaf0ff;--text:#14243b;
-  --dim:#4c5d76;--line:#dbe4f1;--accent:#244fbf;--subtle:#f7f9fe;--option:#f7f9fd;
-  --primary:#2b58d0;--primary-hover:#2149b5;--answer-border:#6889df;--shadow:#2034590d;
-  background:radial-gradient(ellipse at 92% 0,#e2ecff 0,transparent 42%),var(--bg);min-height:100vh;
+/* SAA study workspace. Shared navigation, account, and quiz logic remain intact. */
+.saa-practice-page {
+  color-scheme: light;
+  --bg: #f6f7f9; --panel: #fff; --text: #1c2636; --dim: #4c5a70;
+  --line: #dce2eb; --edge: #b8c5d8; --accent: #2254ad; --primary: #2457b2;
+  --primary-hover: #19448f; --chip: #eaf0fc; --subtle: #f1f4f9;
+  --good: #286448; --bad: #a63434;
+  background: var(--bg); min-height: 100vh;
 }
-body.saa-practice-page[data-study-dark]{
-  color-scheme:dark;--bg:#0e1522;--panel:#172235;--chip:#253c61;--text:#edf3ff;
-  --dim:#b5c3db;--line:#354865;--accent:#acc7ff;--subtle:#1d2c44;--option:#19273d;
-  --primary:#315dc6;--primary-hover:#3d6ad8;--answer-border:#8eaff8;--shadow:#0002;
-  background:radial-gradient(ellipse at 92% 0,#1c3154 0,transparent 42%),var(--bg);
+.saa-practice-page[data-study-dark] {
+  color-scheme: dark;
+  --bg: #111723; --panel: #182131; --text: #f0f3fa; --dim: #b4c1d6;
+  --line: #324054; --edge: #516782; --accent: #afc9ff; --primary: #3566c8;
+  --primary-hover: #4274d6; --chip: #233859; --subtle: #1d2a3f;
+  --good: #94dbb2; --bad: #ffaaa2;
 }
-.saa-practice-page a{color:var(--accent);text-underline-offset:.18em}
-.saa-practice-page .wrap{width:min(100% - 28px,880px)}
-.saa-practice-bar{border-bottom:1px solid var(--line);background:var(--panel)}
-.saa-practice-bar .mast{min-height:60px;gap:7px 14px;flex-wrap:wrap;padding-block:7px}
-.saa-practice-bar .brand{color:var(--text);text-decoration:none}
-.saa-practice-bar .logo{color:white;background:#315ee7}
-.saa-practice-nav{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;font-size:.9rem}
-.saa-practice-nav a{display:inline-flex;align-items:center;min-height:42px;white-space:nowrap;text-decoration:none;color:var(--dim)}
-.saa-practice-nav a:hover{color:var(--accent);text-decoration:underline}
-.saa-practice-page button.saa-theme{min-width:42px;min-height:42px;padding:4px 9px;border-radius:9px;display:inline-grid;place-items:center}
-.saa-practice-page .practice{padding-top:16px}
-.saa-practice-page .card{box-shadow:0 5px 18px var(--shadow);border-radius:14px}
-.saa-practice-page :is(.saa-practice-hero,.saa-progress){padding:clamp(14px,3.1vw,23px)}
-.saa-practice-page .practice h1{margin:0 0 .42em}
-.saa-practice-page .saa-practice-kicker{font:750 .83rem ui-monospace,monospace;color:var(--accent);margin:0 0 .6rem}
-.saa-practice-hero>p:not(.saa-practice-kicker){margin:.5rem 0}
-.saa-practice-page #catalog-status{font-size:.9rem}
-.saa-practice-page #account-panel{margin-top:.75rem;border-top:1px solid var(--line);padding-bottom:0}
-.saa-practice-page #account-panel summary{min-height:36px;font-weight:720;color:var(--accent)}
-.saa-practice-page #auth-message:empty{display:none}
-.saa-practice-page .practice input:not([type=radio],[type=checkbox]),.saa-practice-page select{background:var(--subtle);color:var(--text);min-height:44px}
-.saa-practice-page input:focus-visible,.saa-practice-page summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.saa-practice-page .practice-controls{gap:10px}
-.saa-progress .practice-controls label{display:grid;gap:4px;font-size:.9rem;color:var(--dim)}
-.saa-practice-page :is(#stats,#sync-status){margin:.4rem 0}
-.saa-practice-page #sync-status{font-size:.9rem}
-.saa-practice-page .saa-question{border-top:3px solid var(--answer-border)}
-.saa-practice-page #counter{margin:0 0 .45rem;font:700 .85rem ui-monospace,monospace;color:var(--accent)}
-.saa-practice-page #question-title{letter-spacing:0;overflow-wrap:anywhere}
-.saa-practice-page .practice .answer{min-height:46px;padding:10px 12px;margin:7px 0;background:var(--option);overflow-wrap:anywhere}
-.saa-practice-page .answer input{margin-top:.38em;flex:none}
-.saa-practice-page .practice .answer:has(input:checked){border-color:var(--answer-border);background:var(--chip)}
-.saa-practice-page .practice .answer:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.saa-practice-page .practice #check{min-height:44px;color:#fff;background:var(--primary);border-color:var(--primary);font-weight:750}
-.saa-practice-page .practice #check:hover:not(:disabled){background:var(--primary-hover)}
-.saa-practice-page .practice .feedback{background:var(--chip);border-color:var(--line);border-left-color:var(--accent);overflow-wrap:anywhere}
-.saa-practice-page .saa-resources{background:var(--subtle)}
-.saa-practice-page .saa-resources p:last-child{margin-bottom:0}
-@media(max-width:580px){
-  .saa-practice-page .practice{padding-top:12px}
-  .saa-practice-nav{gap:3px 9px}
-  .saa-progress .practice-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
-  .saa-progress .practice-controls label,.saa-progress .practice-controls select{min-width:0;width:100%}
-  .saa-practice-page #sync-now{justify-self:start;grid-column:1/-1}
-  .saa-practice-page #check{width:100%}
-  .saa-question .practice-controls button{flex:1 0 0}
+.saa-practice-page a { color: var(--accent); text-underline-offset: .2em; }
+.saa-practice-page .wrap { width: min(calc(100% - 48px), 1270px); }
+.saa-practice-page :is(a,button,select,input,summary):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.saa-practice-page .workbench-skip {
+  position: fixed; z-index: 8; top: 8px; left: 8px; transform: translateY(-150%);
+  border: 1px solid var(--edge); background: var(--panel); color: var(--accent); padding: 8px 12px;
+}
+.saa-practice-page .workbench-skip:focus-visible { transform: none; }
+.saa-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px !important;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Navigation has a dedicated rail, not another card above the work. */
+.saa-practice-bar { background: var(--panel); border-bottom: 1px solid var(--line); }
+.saa-practice-bar .mast { min-height: 62px; gap: 8px; }
+.saa-practice-bar .brand { color: var(--text); text-decoration: none; font-size: 1rem; gap: 9px; white-space: nowrap; }
+.saa-practice-bar .logo { width: 32px; height: 32px; border-radius: 7px; background: var(--primary); color: #fff; }
+.saa-practice-nav { display: flex; gap: 18px; align-items: center; font-size: .875rem; min-width: 0; }
+.saa-practice-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--dim); text-decoration: none; white-space: nowrap; }
+.saa-practice-nav a:hover { color: var(--accent); text-decoration: underline; }
+.saa-practice-page button.saa-theme {
+  display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0;
+  color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 8px;
+}
+.saa-practice-page button.saa-theme:hover { color: var(--accent); background: var(--subtle); }
+.saa-practice-page .saa-workbench {
+  display: grid; grid-template-columns: 206px minmax(0, 1fr); align-items: start;
+  column-gap: 29px; padding-top: 32px; padding-bottom: 38px;
+}
+.saa-rail { position: sticky; top: 22px; min-width: 0; padding-inline-end: 16px; border-inline-end: 1px solid var(--line); }
+.saa-rail [data-exam-nav] {
+  --jump-ink: var(--text); --jump-muted: var(--dim); --jump-blue: var(--accent); --jump-picked: var(--chip);
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+}
+.saa-rail [data-exam-nav] .exam-nav__label { margin: 0 0 8px; padding-inline: 9px; font-size: .77rem; }
+.saa-rail .exam-nav__grid, .saa-rail .exam-nav__tabs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.saa-rail [data-exam-nav] .exam-nav__exam {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 9px; padding: 8px 9px;
+  min-height: 43px; border: 1px solid transparent; border-radius: 7px; background: transparent;
+}
+.saa-rail .exam-nav__exam strong { font-size: .82rem; }
+.saa-rail .exam-nav__exam span { font-size: .75rem; }
+.saa-rail [data-exam-nav] .exam-nav__views { margin-top: 21px; padding-top: 17px; border-top: 1px solid var(--line); }
+.saa-rail [data-exam-nav] .exam-nav__tabs a { min-height: 41px; padding: 7px 9px; border-radius: 7px; }
+.saa-rail .exam-nav__references { margin-top: 5px; padding-top: 5px; border-color: var(--line); }
+.saa-rail [data-exam-nav] :is(.exam-nav__exam,.exam-nav__tabs a)[aria-current] {
+  color: var(--accent); background: var(--chip); border-color: transparent;
+  box-shadow: inset 2px 0 var(--accent); font-weight: 720;
+}
+.saa-rail [data-exam-nav] :is(.exam-nav__exam,.exam-nav__tabs a):hover {
+  color: var(--accent); background: var(--chip);
+}
+
+/* Work and progress stay visually separate. */
+.saa-workspace, .saa-primary { min-width: 0; }
+.saa-workspace:focus { outline: none; }
+.saa-page-heading { margin: 0 0 23px; }
+.saa-page-heading .saa-practice-kicker {
+  display: flex; align-items: center; gap: .57em; margin: 0 0 7px;
+  font-size: .82rem; font-weight: 650;
+}
+.saa-practice-kicker strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.saa-practice-page .saa-page-heading h1 {
+  margin: 0 0 7px; line-height: 1.2; font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.03em;
+}
+.saa-page-heading p:last-child { margin: 0; }
+.saa-practice-grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; align-items: start; }
+.saa-primary > :is(.saa-question,.round-result) { margin-top: 18px; }
+.saa-practice-page .card { border-radius: 10px; box-shadow: none; padding: 22px; }
+.saa-practice-page .card.saa-setup { padding: 0; }
+.saa-section-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--line);
+}
+.saa-practice-page :is(.saa-section-header,.saa-summary,.saa-history,.saa-resources) h2 { font-size: 1.06rem; margin: 0; }
+.saa-section-note { color: var(--dim); font-size: .8rem; }
+.saa-setup-body { padding: 16px 20px 13px; }
+.saa-setup .practice-controls.saa-selects {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 11px; margin-top: 0; align-items: end;
+}
+.saa-selects label, .saa-summary .auth-form label {
+  display: grid; gap: 5px; min-width: 0; color: var(--dim); font-size: .88rem; font-weight: 650;
+}
+.saa-practice-page :is(.saa-selects select,.saa-summary input) {
+  width: 100%; min-width: 0; min-height: 44px; background: var(--panel); color: var(--text);
+  border-color: var(--edge); font-size: .95rem; font-weight: 500; border-radius: 7px;
+}
+.saa-practice-page #round-range { font-size: .86rem; min-height: 1.55em; margin: 10px 0 0; }
+.saa-practice-page #qa-reviewed-note { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; margin: 4px 0 0; font-size: .82rem; }
+.saa-practice-page #qa-reviewed-start {
+  background: transparent; border-color: transparent; min-height: 44px; padding: 5px 0;
+  color: var(--accent); text-decoration: underline; text-underline-offset: .19em; font-weight: 660;
+}
+.saa-setup .round-actions {
+  margin: 0; padding: 12px 20px; gap: 16px; border-top: 1px solid var(--line);
+}
+.saa-practice-page .practice .round-actions a { font-size: .88rem; text-decoration: none; padding-block: 8px; }
+.saa-practice-page .practice .round-actions a:hover { text-decoration: underline; }
+.saa-practice-page .practice :is(#round-start,#round-again,.daily-pager #next) {
+  min-height: 44px; padding-inline: 16px; border-radius: 7px; border: 1px solid var(--primary);
+  background: var(--primary); color: #fff; font-size: .94rem; font-weight: 720;
+}
+.saa-practice-page .practice :is(#round-start,#round-again,.daily-pager #next):hover:not(:disabled) {
+  background: var(--primary-hover); border-color: var(--primary-hover);
+}
+.saa-summary { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 15px; overflow-wrap: anywhere; min-width: 0; }
+.saa-metrics { margin: 7px 0 0; }
+.saa-metrics div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.saa-metrics dt { font-size: .84rem; color: var(--dim); }
+.saa-metrics dd { margin: 0; font-size: 1.06rem; font-weight: 730; font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
+.saa-summary .saa-summary-note { font-size: .82rem; line-height: 1.55; margin: 10px 0 0; }
+.saa-sync { margin-top: 12px; border-top: 1px solid var(--line); }
+.saa-practice-page .saa-summary #account-panel { margin: 4px 0 0; padding: 0; }
+.saa-summary #account-summary { min-height: 44px; padding-block: 9px; font-size: .86rem; font-weight: 680; color: var(--accent); }
+.saa-summary .auth-form { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.saa-summary .auth-form > p, .saa-summary #auth-message { margin: 0 0 8px; font-size: .84rem; }
+.saa-summary #auth-message:empty { display: none; }
+.saa-summary button { min-height: 44px; font-size: .86rem; border-radius: 7px; }
+.saa-summary #sync-now { margin-top: 8px; }
+
+/* One reading surface, with answers separated from navigation. */
+.saa-practice-page .card.saa-question { padding-bottom: 9px; overflow-wrap: anywhere; }
+.saa-question-top { display: grid; gap: 8px; margin-bottom: 14px; }
+.saa-practice-page #counter { margin: 0; color: var(--accent); font-size: .87rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+.saa-question-top progress {
+  width: 100%; height: 5px; display: block; appearance: none; border: 0; border-radius: 4px;
+  background: var(--line); accent-color: var(--primary);
+}
+.saa-question-top progress::-webkit-progress-bar { border-radius: 4px; background: var(--line); }
+.saa-question-top progress::-webkit-progress-value { border-radius: 4px; background: var(--primary); }
+.saa-question-top progress::-moz-progress-bar { border-radius: 4px; background: var(--primary); }
+.saa-practice-page .practice #question-title { margin: 0 0 15px; font-size: clamp(1.18rem, 3.5vw, 1.5rem); line-height: 1.55; font-weight: 650; }
+.saa-practice-page #choice-legend { margin-bottom: 6px; padding: 0; font-size: .89rem; }
+.saa-practice-page .practice .answer {
+  display: grid; grid-template-columns: 18px 23px minmax(0, 1fr); align-items: start; gap: 9px;
+  min-height: 50px; padding: 11px 12px; margin: 8px 0;
+  background: var(--panel); border-color: var(--line); border-radius: 8px; line-height: 1.53;
+}
+.saa-practice-page .answer input { width: 17px; height: 17px; margin: 4px 0 0; }
+.saa-practice-page .answer .saa-option-key {
+  display: grid; place-items: center; height: 23px; line-height: 1; border: 1px solid var(--line);
+  border-radius: 4px; background: var(--subtle); color: var(--dim); font-size: .77rem; font-weight: 700;
+}
+.saa-practice-page .practice .answer:hover { border-color: var(--edge); background: var(--subtle); }
+.saa-practice-page .practice .answer:has(input:checked) { border-color: var(--accent); background: var(--chip); }
+.saa-practice-page .answer:has(input:checked) .saa-option-key { color: var(--accent); border-color: var(--edge); }
+.saa-practice-page .practice .answer:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.saa-practice-page .answer:has(input:disabled) { cursor: default; }
+.saa-practice-page .practice .feedback {
+  background: var(--subtle); border: 1px solid var(--line); border-inline-start: 3px solid var(--accent);
+  border-radius: 8px; padding: 13px; overflow-wrap: anywhere;
+}
+.saa-practice-page .practice .qa-answer-status { color: var(--text); }
+.saa-practice-page .saa-question .daily-pager {
+  justify-content: space-between; margin-top: 15px; padding-top: 10px; padding-bottom: 4px;
+}
+.saa-practice-page .saa-question #previous { background: var(--panel); color: var(--dim); min-width: 82px; border-radius: 7px; }
+.saa-practice-page .card.round-result { border-inline-start: 3px solid var(--accent); }
+
+/* History and references look like sections, not more floating panels. */
+.saa-history {
+  margin-top: 26px; padding: 13px 0 18px; border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.saa-history > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.saa-history .round-history-back { font-size: .86rem; }
+.saa-history #round-history-empty { margin: 5px 0; padding: 11px 0; }
+.saa-history #round-history-status { margin: 4px 0 0; font-size: .85rem; }
+.saa-resources { border-top: 1px solid var(--line); padding: 16px 0 0; }
+.saa-resources ul { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 15px; list-style: none; font-size: .86rem; padding: 0; margin: 6px 0 0; }
+.saa-resources li a { display: inline-flex; align-items: center; min-height: 36px; }
+.saa-resources p { margin: 6px 0 0; font-size: .81rem; }
+
+@media (min-width: 861px) and (min-height: 675px) {
+  .saa-summary:not(:has(details[open])) { position: sticky; top: 22px; }
+}
+@media (max-width: 1050px) {
+  .saa-practice-page .saa-workbench { grid-template-columns: 177px minmax(0, 1fr); gap: 20px; }
+  .saa-rail { padding-inline-end: 10px; }
+  .saa-practice-grid { grid-template-columns: minmax(0,1fr) 204px; gap: 16px; }
+}
+@media (max-width: 860px) {
+  .saa-practice-grid { grid-template-columns: minmax(0, 1fr); }
+  .saa-summary { margin-top: 1px; }
+}
+@media (max-width: 660px) {
+  .saa-practice-page .wrap { width: calc(100% - 28px); }
+  .saa-practice-bar .mast { min-height: 55px; }
+  .saa-practice-bar .brand { gap: 6px; font-size: .94rem; }
+  .saa-practice-nav { gap: 8px; font-size: .7rem; }
+  .saa-practice-page button.saa-theme { width: 44px; border: 0; }
+  .saa-practice-page .saa-workbench { display: block; padding-top: 10px; }
+  .saa-rail { position: static; padding: 0 0 9px; margin-bottom: 19px; border: 0; border-bottom: 1px solid var(--line); }
+  .saa-rail [data-exam-nav] .exam-nav__label { margin: 0 0 3px; padding-inline: 4px; }
+  .saa-rail .exam-nav__grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; }
+  .saa-rail [data-exam-nav] .exam-nav__exam { justify-content: center; min-height: 44px; padding: 5px 2px; }
+  .saa-rail .exam-nav__exam strong { font-size: .78rem; }
+  .saa-rail .exam-nav__exam span { display: none; }
+  .saa-rail [data-exam-nav] .exam-nav__views { display: flex; flex-wrap: wrap; margin-top: 3px; padding-top: 2px; border: 0; column-gap: 3px; }
+  .saa-rail [data-exam-nav] .exam-nav__views > .exam-nav__label { display: none; }
+  .saa-rail .exam-nav__views .exam-nav__tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+  .saa-rail [data-exam-nav] .exam-nav__tabs a { min-height: 44px; padding-inline: 7px; font-size: .78rem; }
+  .saa-rail .exam-nav__references { border: 0; margin: 0; padding: 0; }
+  .saa-rail [data-exam-nav] :is(.exam-nav__exam,.exam-nav__tabs a)[aria-current] { box-shadow: inset 0 -2px var(--accent); }
+  .saa-page-heading { margin-bottom: 15px; }
+  .saa-page-heading p:last-child { font-size: .91rem; }
+  .saa-section-header { padding: 12px 14px; }
+  .saa-setup-body { padding: 13px 14px 12px; }
+  .saa-setup .round-actions { padding-inline: 14px; gap: 10px; }
+  .saa-practice-page .card { padding: 15px; }
+  .saa-practice-page .card.saa-question { padding-bottom: 8px; }
+  .saa-primary > :is(.saa-question,.round-result) { margin-top: 13px; }
+  .saa-history { margin-top: 18px; }
+  .saa-resources li a { min-height: 44px; }
+}
+@media (max-width: 355px) {
+  .saa-practice-page .wrap { width: calc(100% - 20px); }
+  .saa-practice-nav { gap: 4px; }
+  .saa-section-note { font-size: .75rem; }
 }

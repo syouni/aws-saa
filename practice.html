@@ -1,57 +1,139 @@
 <!doctype html>
-<html lang="zh-Hans"><head><link rel="stylesheet" href="./qa-explanation.css?v=3"><script defer src="./qa-glossary.js?v=9"></script><script defer src="./saa-plain.js?v=4"></script><script defer src="./qa-explanation.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AWS SAA 中文刷题</title><meta name="description" content="AWS SAA 中文题库，含基础题、章节自测及原创场景题。">
-<link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=5"><link rel="stylesheet" href="./saa-practice.css?v=1">
-<script defer src="./reading.js?v=2"></script><script defer src="./practice-sampler.js?v=1"></script><script defer src="./practice-bank.js?v=2"></script><script defer src="./practice-config.js?v=2"></script><script defer src="./saa-coverage.js?v=2"></script><script defer src="./practice.js?v=23"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
-<body class="saa-practice-page"><header class="saa-practice-bar"><div class="wrap mast">
-<a class="brand" href="./#tracks"><span class="logo" aria-hidden="true">学</span><span>学习实验室</span></a>
-<nav class="saa-practice-nav" aria-label="站内导航"><a href="./#tracks">四门考试一览</a><a href="./saa-coverage.html">考纲覆盖</a><button class="saa-theme" type="button" data-theme-switch aria-label="切换深浅主题"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"/></svg></button></nav>
-</div></header>
-<main class="wrap practice">
-<div data-exam-nav="practice" hidden></div>
-<article class="card saa-practice-hero" aria-labelledby="title"><p class="saa-practice-kicker">SAA-C03 · 题型练习</p><h1 id="title">AWS SAA 中文题库</h1>
-<p>基础短场景、章节短场景与进阶场景分开练，提交后看解析。每轮随机抽 20 题。登录可同步答题进度与每轮成绩。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
-<details id="account-panel"><summary id="account-summary">进度同步</summary>
-<p id="auth-message" role="status" aria-live="polite"></p>
-<form id="sign-in" class="auth-form" method="post" hidden>
-<label>邮箱<input id="email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
-<label>密码<input id="password" name="password" type="password" required autocomplete="current-password"></label>
-<button type="submit">登录</button></form>
-<form id="sign-up" class="auth-form" method="post" aria-describedby="signup-help" hidden>
-<p id="signup-help" class="muted">输入常用邮箱，注册后点验证邮件里的链接。已有账号不用重新注册。</p>
-<label>注册邮箱<input id="signup-email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
-<label>新密码<input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-<button id="signup-submit" type="submit">注册账号</button></form>
-<button type="button" id="auth-mode" hidden>注册账号</button>
-<button type="button" id="sign-out" hidden>退出登录</button>
-</details></article>
-<section class="card saa-progress" aria-labelledby="progress-title"><h2 id="progress-title" tabindex="-1">我的进度</h2>
-<p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
-<div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部题目</option><option value="exam-reviewed">校订场景题</option><option value="warmup">基础短场景</option><option value="review">章节短场景</option><option value="scenario">进阶场景题</option><option value="new">上一批场景题</option><optgroup label="大题库加练"><option value="expansion">全部新增场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
-<button id="sync-now" type="button" hidden>重新同步</button></div>
-<p id="round-range" class="muted" role="status"></p>
-<p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button> 更接近官方样题的判断方式；原创练习，非考试原题。</p>
-<div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div></section>
-<section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
-<h2 id="round-result-title" tabindex="-1">本轮结果</h2><p id="round-result-score"></p>
-<p id="round-result-status" role="status"></p>
-<div class="practice-controls"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
-</section>
-<section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
-<p id="counter" class="muted"></p>
-<h2 id="question-title" tabindex="-1"></h2>
-<form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
-<p id="answer-selection" class="muted" aria-live="polite" hidden></p>
-<p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
-<div id="feedback" class="feedback" hidden><p id="qa-answer-status" class="qa-answer-status" role="status"></p><div id="qa-answer-content"></div></div>
-<div class="practice-controls daily-pager"><button id="previous" type="button" disabled>上一题</button><button id="next" type="submit" form="quiz-form" disabled>提交并看解析</button></div>
-</section>
-<section class="card round-history" id="round-history" aria-labelledby="round-history-title">
-<h2 id="round-history-title" tabindex="-1">每轮成绩</h2>
-<p id="round-history-status" class="muted" role="status"></p>
-<a href="#progress-title" id="round-history-back" class="round-history-back">返回练习选择 ↑</a>
-<p id="round-history-empty" class="muted">新完成的一轮会显示在这里。旧答题记录仍保留在上方总进度。</p>
-<ol id="round-history-list"></ol>
-<button id="round-history-more" type="button" hidden>显示更多记录</button>
-</section>
-<aside class="card saa-resources" aria-labelledby="official-title"><h2 id="official-title">想找更多中文练习？</h2><p>先刷 <a href="https://d1.awsstatic.com/zh_CN/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Sample-Questions.pdf" target="_blank" rel="noopener noreferrer">AWS 官方简体中文样题（PDF）</a>，再去 <a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03" target="_blank" rel="noopener noreferrer">AWS Skill Builder</a> 找简体中文官方练习。本站题库是原创模拟，不是正式考试原题。可用「题型组」按四个官方考试领域练习新增题。</p><p><a href="./saa.html#resources">SAA 中文社区和逐章阅读资料</a> · <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html" target="_blank" rel="noopener noreferrer">中文考试大纲</a></p></aside></main></body></html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS SAA 中文刷题 · 学习实验室</title>
+  <meta name="description" content="AWS SAA 中文题库，含基础题、章节自测及原创场景题。">
+  <link rel="stylesheet" href="./practice-theme.css">
+  <link rel="stylesheet" href="./practice.css?v=5">
+  <link rel="stylesheet" href="./qa-explanation.css?v=3">
+  <link rel="stylesheet" href="./exam-nav.css?v=3">
+  <link rel="stylesheet" href="./saa-practice.css?v=2">
+  <script defer src="./qa-glossary.js?v=9"></script>
+  <script defer src="./saa-plain.js?v=4"></script>
+  <script defer src="./qa-explanation.js?v=2"></script>
+  <script defer src="./reading.js?v=2"></script>
+  <script defer src="./practice-sampler.js?v=1"></script>
+  <script defer src="./practice-bank.js?v=2"></script>
+  <script defer src="./practice-config.js?v=2"></script>
+  <script defer src="./saa-coverage.js?v=2"></script>
+  <script defer src="./practice.js?v=24"></script>
+  <script defer src="./exam-nav.js?v=4"></script>
+</head>
+<body class="saa-practice-page">
+  <a class="workbench-skip" href="#practice-main">跳到练习</a>
+  <header class="saa-practice-bar">
+    <div class="wrap mast">
+      <a class="brand" href="./">
+        <span class="logo" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9 4.5 6 4.5 3.5 5.5v13c2.5-1 5.5-1 8.5 1 3-2 6-2 8.5-1v-13c-2.5-1-5.5-1-8.5 1Z"/><path d="M12 6.5v13"/></svg>
+        </span>
+        <span>学习实验室</span>
+      </a>
+      <nav class="saa-practice-nav" aria-label="站内导航">
+        <a href="./#tracks">考试一览</a>
+        <a href="./saa-coverage.html">考纲覆盖</a>
+        <button class="saa-theme" type="button" data-theme-switch aria-label="切换深浅主题">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap practice saa-workbench">
+    <aside class="saa-rail" aria-label="考试和学习导航">
+      <div data-exam-nav="practice" hidden></div>
+    </aside>
+    <div class="saa-workspace" id="practice-main" tabindex="-1">
+      <header class="saa-page-heading">
+        <p class="saa-practice-kicker"><span>AWS 认证</span><span aria-hidden="true">/</span><strong>SAA-C03</strong></p>
+        <h1 id="title">AWS SAA 中文题库</h1>
+        <p>按题型或考纲任务选题，提交答案后查看逐项解析。</p>
+      </header>
+      <div class="saa-practice-grid">
+        <div class="saa-primary">
+          <section class="card saa-setup" aria-labelledby="progress-title">
+            <header class="saa-section-header">
+              <h2 id="progress-title" tabindex="-1">练习设置</h2>
+              <span class="saa-section-note">日常练习 · 不限时</span>
+            </header>
+            <div class="saa-setup-body">
+              <div class="practice-controls saa-selects">
+                <label>题型组 <select id="catalog-type" disabled><option value="all">全部题目</option><option value="exam-reviewed">校订场景题</option><option value="warmup">基础短场景</option><option value="review">章节短场景</option><option value="scenario">进阶场景题</option><option value="new">上一批场景题</option><optgroup label="大题库加练"><option value="expansion">全部新增场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label>
+                <label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
+              </div>
+              <p id="round-range" class="muted" role="status"></p>
+              <p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button><span>接近官方样题形式的原创练习。</span></p>
+            </div>
+            <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>
+          </section>
+          <section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
+            <h2 id="round-result-title" tabindex="-1">本轮结果</h2>
+            <p id="round-result-score"></p>
+            <p id="round-result-status" role="status"></p>
+            <div class="practice-controls"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
+          </section>
+          <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
+            <div class="saa-question-top"><p id="counter" class="muted"></p><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>
+            <h2 id="question-title" tabindex="-1"></h2>
+            <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
+            <p id="answer-selection" class="muted" aria-live="polite" hidden></p>
+            <p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
+            <div id="feedback" class="feedback" hidden><p id="qa-answer-status" class="qa-answer-status" role="status"></p><div id="qa-answer-content"></div></div>
+            <div class="practice-controls daily-pager"><button id="previous" type="button" disabled>上一题</button><button id="next" type="submit" form="quiz-form" disabled>提交并看解析</button></div>
+          </section>
+        </div>
+        <aside class="saa-summary" aria-labelledby="summary-title">
+          <h2 id="summary-title">我的进度</h2>
+          <p id="stats" class="saa-visually-hidden" aria-live="polite"></p>
+          <dl class="saa-metrics" aria-hidden="true">
+            <div><dt>已练题目</dt><dd id="saa-stat-done">—</dd></div>
+            <div><dt>最近答对</dt><dd id="saa-stat-right">—</dd></div>
+            <div><dt>错题</dt><dd id="saa-stat-wrong">—</dd></div>
+          </dl>
+          <p id="saa-stat-archive" class="saa-summary-note" hidden></p>
+          <p id="catalog-status" class="saa-summary-note" role="status">正在载入题库…</p>
+          <div class="saa-sync">
+            <p id="sync-status" class="saa-summary-note" aria-live="polite">游客进度保存在本机。</p>
+            <button id="sync-now" type="button" hidden>重新同步</button>
+            <details id="account-panel">
+              <summary id="account-summary">登录 / 注册 · 同步进度</summary>
+              <p id="auth-message" role="status" aria-live="polite"></p>
+              <form id="sign-in" class="auth-form" method="post" hidden>
+                <label>邮箱<input id="email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+                <label>密码<input id="password" name="password" type="password" required autocomplete="current-password"></label>
+                <button type="submit">登录</button>
+              </form>
+              <form id="sign-up" class="auth-form" method="post" aria-describedby="signup-help" hidden>
+                <p id="signup-help" class="muted">输入常用邮箱，注册后点验证邮件里的链接。已有账号不用重新注册。</p>
+                <label>注册邮箱<input id="signup-email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+                <label>新密码<input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+                <button id="signup-submit" type="submit">注册账号</button>
+              </form>
+              <button type="button" id="auth-mode" hidden>注册账号</button>
+              <button type="button" id="sign-out" hidden>退出登录</button>
+            </details>
+          </div>
+        </aside>
+      </div>
+      <section class="round-history saa-history" id="round-history" aria-labelledby="round-history-title">
+        <header><h2 id="round-history-title" tabindex="-1">每轮成绩</h2><a href="#progress-title" id="round-history-back" class="round-history-back">返回练习</a></header>
+        <p id="round-history-status" class="muted" role="status"></p>
+        <p id="round-history-empty" class="muted">完成一轮后，成绩和解析会保存在这里。</p>
+        <ol id="round-history-list"></ol>
+        <button id="round-history-more" type="button" hidden>显示更多记录</button>
+      </section>
+      <footer class="saa-resources" aria-labelledby="official-title">
+        <h2 id="official-title">学习资料</h2>
+        <ul>
+          <li><a href="https://d1.awsstatic.com/zh_CN/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Sample-Questions.pdf" target="_blank" rel="noopener noreferrer">AWS 官方样题（PDF）</a></li>
+          <li><a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03" target="_blank" rel="noopener noreferrer">AWS Skill Builder</a></li>
+          <li><a href="./saa.html#resources">中文社区与逐章资料</a></li>
+          <li><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html" target="_blank" rel="noopener noreferrer">中文考试大纲</a></li>
+        </ul>
+        <p>本站题目为原创模拟练习，不是正式考试原题。</p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

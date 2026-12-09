@@ -43,6 +43,14 @@
       !byId.has(id) && (archive.has(id) || (!study && saaCatalogOnline && archivedSaaIds.has(id))))).size;
     el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`
       + (archived ? ` · 已下架题目的作答已保留（${archived} 道）` : '');
+    if (el('saa-stat-done')) {
+      el('saa-stat-done').textContent = `${current.size} / ${bank.length}`;
+      el('saa-stat-right').textContent = correct;
+      el('saa-stat-wrong').textContent = current.size - correct;
+      const historical = el('saa-stat-archive');
+      historical.hidden = !archived;
+      historical.textContent = archived ? `已保留下架题目的 ${archived} 条作答。` : '';
+    }
   }
   function addedScenario(q) {
     return q.category === 'scenario' && q.id >= 'saa-v1-052' && q.id <= 'saa-v1-083';
@@ -199,6 +207,8 @@
     el('answer-selection').hidden=true;
     el('feedback').hidden=false;
     el('qa-answer-status').textContent=record.correct?'答对了。':'答错了。';
+    const progress=el('round-progress');
+    if(progress && activeRound)progress.value=activeRound.answers.length;
     window.StudyQaExplanation.render(el('qa-answer-content'),q,record.selected);
   }
   const selectedNow=()=>[...new FormData(el('quiz-form')).getAll('choice')].map(Number);
@@ -238,6 +248,8 @@
     el('next').textContent=nextLabel(round);
     el('counter').textContent=`第 ${index+1} / ${round.ids.length} 题 · ${q.topic}`;
     el('question-title').textContent=q.prompt;
+    const progress=el('round-progress');
+    if(progress){progress.max=round.ids.length;progress.value=round.answers.length;}
     el('choice-legend').textContent=q.correct.length>1 ? `多选题（选 ${q.correct.length} 项）` : '单选题';
     q.choices.forEach((answer,i)=>{
       const label=document.createElement('label'); label.className='answer';
@@ -246,7 +258,10 @@
       input.name='choice'; input.value=i;
       input.checked=selected.includes(i);
       input.disabled=!!record;
-      label.append(input,document.createTextNode(answer));
+      const key=document.createElement('span');
+      key.className='saa-option-key';key.setAttribute('aria-hidden','true');key.textContent=String.fromCharCode(65+i);
+      const text=document.createElement('span');text.textContent=answer;
+      label.append(input,key,text);
       el('choices').append(label);
     });
     reflectSelection(q,selected,!!record);
