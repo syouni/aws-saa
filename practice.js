@@ -3,12 +3,15 @@
   const study = window.STUDY_TRACK || null;
   const table = study ? 'study_cert_attempts' : 'saa_attempts';
   const fallbackBank = study ? study.questions.map(q=>({...q,topic:study.domainTitle(q.domain)})) : (window.BANK || []).map((entry, i) => ({
-    // Stable IDs: append new questions; do not reorder existing entries.
-    id: 'saa-v1-' + String(i + 1).padStart(3, '0'), topic: entry[1], category: 'warmup',
-    prompt: entry[2], choices: entry[3], correct: entry[4], explanation: entry[5]
+    // Edition-aware open content; old generated IDs remain supported during deployment.
+    id: entry[6]?.id || ('saa-v1-' + String(i + 1).padStart(3, '0')), topic: entry[1], category: 'warmup',
+    prompt: entry[2], choices: entry[3], correct: entry[4], explanation: entry[5], domain:entry[0],
+    option_reasons:entry[6]?.option_reasons,review_source:entry[6]?.review_source,exam_style_reviewed:entry[6]?.exam_style_reviewed===true
   }));
   let bank = fallbackBank;
   let saaCatalogOnline = false;
+  const guideGroups=new Map((!study && Array.isArray(window.SAA_COVERAGE) ? window.SAA_COVERAGE : [])
+    .flatMap(d=>d.tasks.map(t=>['guide-'+t.id.replace('.','-'),t])));
   const archivedSaaIds = new Set(['saa-v1-053','saa-v1-054','saa-v1-055']);
   const archive=new Map();
   const questionById=id=>byId.get(id)||archive.get(id);
@@ -50,6 +53,9 @@
   function matchesGroup(q, group) {
     if (group === 'all') return true;
     if (group === 'exam-reviewed') return q.exam_style_reviewed===true;
+    if (!study && group.startsWith('guide-')) {
+      return guideGroups.get(group)?.ids.includes(Number(q.id.slice(-3))) || false;
+    }
     if (study) return q.domain === group;
     if (group === 'new') return addedScenario(q);
     if (group === 'expansion') return expansionScenario(q);
@@ -61,7 +67,7 @@
   const track = study?.slug || 'saa';
   async function loadArchive() {
     try {
-      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'3':'1'),{signal:AbortSignal.timeout(5000)});
+      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'1'),{signal:AbortSignal.timeout(5000)});
       if(!r.ok)return;
       const rows=await r.json();
       if(!Array.isArray(rows))return;
@@ -650,7 +656,9 @@
         return {id,domain,topic,prompt,category,explanation,exam_style_reviewed,option_reasons,review_source,choices:options.map(option => option.label),correct};
       });
       const nextById = new Map(remote.map(q => [q.id, q]));
-      if (nextById.size !== remote.length || !fallbackBank.every(q => nextById.has(q.id))) return false;
+      const hasNewWarmups=fallbackBank.every(q=>nextById.has(q.id));
+      const hasPriorWarmups=fallbackBank.every((_,i)=>nextById.has('saa-v1-'+String(i+1).padStart(3,'0')));
+      if (nextById.size !== remote.length || (!hasNewWarmups && !hasPriorWarmups)) return false;
       bank = remote;
       byId = nextById;
       return true;
@@ -666,6 +674,12 @@
     const [onlineCatalog]=await Promise.all([loadCatalog(config),loadArchive()]);
     saaCatalogOnline = !study && onlineCatalog;
     const categorySelect = el('catalog-type');
+    if(guideGroups.size) {
+      const group=document.createElement('optgroup');
+      group.label='按官方考纲任务练习';
+      for(const [k,t] of guideGroups) group.append(new Option(t.id+' '+t.title,k));
+      categorySelect.append(group);
+    }
     for (const option of categorySelect.options) {
       option.disabled = !bank.some(q => matchesGroup(q,option.value));
     }

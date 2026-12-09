@@ -3,12 +3,12 @@
 <head><link rel="stylesheet" href="./qa-explanation.css?v=1"><script defer src="./qa-glossary.js?v=3"></script><script defer src="./qa-explanation.js?v=1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="学习实验室的 SAA-C03 全真节奏练习：65 道原创题，130 分钟，交卷后看分数与解析。">
+  <meta name="description" content="学习实验室的 SAA-C03 十套固定限时练习：每套 65 道原创题、130 分钟，交卷后看分数和解析。">
   <title>SAA-C03 限时模拟 · 学习实验室</title>
-  <link rel="stylesheet" href="./mock.css?v=2">
+  <link rel="stylesheet" href="./mock.css?v=3">
   <script defer src="./practice-config.js"></script>
   <script defer src="./reading.js?v=2"></script>
-  <script defer src="./mock.js?v=qa1-3"></script>
+  <script defer src="./mock.js?v=paper1"></script>
 <link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
 <body>
   <header class="sitebar">
@@ -18,14 +18,15 @@
 <div data-exam-nav="mock" hidden></div>
     <section class="card hero" id="intro">
       <p class="eyebrow">SAA-C03 · 限时练习</p>
-      <h1>65 题模拟考试</h1>
-      <p>用 <strong>130 分钟</strong>完成一套原创题。交卷前不显示答案，可以跳题、标记和返回修改。</p>
+      <h1>10 套 SAA 模拟考试</h1>
+      <p>每套 <strong>65 题 · 130 分钟</strong>。交卷前不显示答案，可以跳题、标记和返回修改。</p>
       <ul class="dimensions"><li>安全 20 题</li><li>韧性 17 题</li><li>性能 15 题</li><li>成本 13 题</li></ul>
-      <p class="muted">优先抽取本浏览器尚未抽到过的模拟题。题目和普通练习来自同一题库，不能保证你以前没见过。模拟进度只保存在这个浏览器，不改你的原有刷题记录；关闭浏览器不暂停计时。</p>
-      <div class="action-row"><button id="start" type="button" class="primary">开始 65 题模拟</button><button id="resume-result" type="button" hidden>查看上次解析</button><span id="load-status" role="status"></span></div>
+      <p class="muted">每套题目和顺序固定，卷内不重复；不同卷之间可能复用题目。进度和成绩只保存在这个浏览器，不影响普通刷题。关闭页面不会暂停计时。</p>
+      <section class="paper-picker" aria-labelledby="paper-picker-title"><h2 id="paper-picker-title">选择试卷</h2><p id="load-status" role="status"></p><ol id="paper-plans" class="paper-plans"></ol></section>
+      <p><button id="resume-result" type="button" hidden>查看上次随机模拟解析</button></p>
       <p class="notice">各领域题数是按 AWS 公布比例近似分配。本站按答对题数计分，不换算 AWS 官方 720 分，也不当作通过预测。</p>
-      <p><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html">AWS 官方中文考试指南</a></p>
-      <section id="history-panel" hidden aria-labelledby="history-title"><h2 id="history-title">本浏览器的模拟记录</h2><ol id="history"></ol></section>
+      <p><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html">AWS 官方中文考试指南</a> · <a href="./saa-coverage.html">查看 SAA 题库覆盖范围</a></p>
+      <section id="history-panel" hidden aria-labelledby="history-title"><h2 id="history-title">本浏览器的模拟记录</h2><p class="muted">上方可查看每套最近一次的详细解析，这里保留历次成绩。</p><ol id="history"></ol></section>
     </section>
     <section id="exam" hidden aria-labelledby="exam-title">
       <div class="sticky">

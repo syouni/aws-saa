@@ -101,3 +101,16 @@ body[data-study-dark] :is(.numbers .partial,#flag[aria-pressed=true]){background
 body[data-study-dark] .numbers .complete{background:#234337}
 body[data-study-dark] .numbers .marked{border-bottom-color:#edaf73}
 body[data-study-dark] #submit-dialog{background:var(--paper)}
+
+/* Numbered sets, with each set's latest result alongside its start button. */
+.paper-picker{margin:1.1rem 0}
+.paper-picker h2{font-size:1.25rem}
+.paper-plans{list-style:none;padding:0;margin:.6rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.7rem),1fr));gap:.65rem}
+.paper-preview{min-width:0;border:1px solid var(--stroke);border-radius:.75rem;padding:.65rem .72rem .72rem;background:var(--wash)}
+.paper-preview h3{font-size:1.03rem;margin:0}
+.paper-preview-score{color:var(--muted);font-size:.9rem;margin:.25rem 0 .5rem}
+.paper-preview-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.paper-preview-actions button{padding-inline:.48rem;font-size:.9rem;min-height:44px}
+#load-status{border-left:3px solid #537fc5;background:var(--wash);padding:.38rem .62rem;overflow-wrap:anywhere}
+#load-status:empty{display:none}
+#result-title:focus{scroll-margin-block-start:.8rem}
