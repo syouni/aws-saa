@@ -191,12 +191,19 @@ def run_keyboard_feedback(browser, width):
         expect(next_button).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("#saa-feedback-title")).to_be_focused()
+        expect(page.locator("#feedback .qa-plain-jump")).to_be_visible()
+        expect(page.locator("#feedback .qa-source")).to_be_visible()
         controls = page.locator("#feedback").locator("a[href], summary, button")
-        assert controls.count() >= 1
-        page.keyboard.press("Tab")
-        expect(controls.first).to_be_focused()
-        for _ in range(controls.count()):
+        for i in range(controls.count()):
             page.keyboard.press("Tab")
+            expect(controls.nth(i)).to_be_focused()
+            assert page.evaluate("""() => {
+                const pager = document.querySelector('.daily-pager')
+                if (getComputedStyle(pager).position !== 'sticky') return true
+                const focused = document.activeElement.getBoundingClientRect()
+                return focused.top >= 0 && focused.bottom + 2 <= pager.getBoundingClientRect().top
+            }"""), "The mobile pager should not cover the focused explanation link"
+        page.keyboard.press("Tab")
         expect(next_button).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("#question-title")).to_be_focused()

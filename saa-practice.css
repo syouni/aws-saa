@@ -254,6 +254,12 @@
   margin-top: 15px; padding-top: 10px; padding-bottom: 4px;
 }
 .saa-daily-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+/* Leave room for the sticky pager when focus scrolls to an explanation control. */
+@media (max-width: 610px) and (min-height: 23rem) {
+  .saa-practice-page #feedback :is(a[href], summary, button) {
+    scroll-margin-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
 /* On very short windows, a large-font alert can otherwise cover the whole question. */
 @media (max-height: 23rem) {
   .saa-practice-page .saa-question .daily-pager { position: static; }
