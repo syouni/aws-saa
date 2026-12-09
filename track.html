@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 认证</title><meta name="description" content="学习实验室的 AWS 中文备考路线，按章节学习并按考试领域刷题。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css"><link rel="stylesheet" href="./lab.css?v=3"><link rel="stylesheet" href="./tailwind.compiled.css?v=1"><script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.31/dist/vue.global.prod.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@arco-design/web-vue@2.56.1/dist/arco-vue.min.js"></script><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./lab.js?v=6"></script><link rel="stylesheet" href="./exam-nav.css?v=2"><script defer src="./exam-nav.js?v=3"></script></head>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 认证</title><meta name="description" content="学习实验室的 AWS 中文备考路线，按章节学习并按考试领域刷题。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=2"><link rel="stylesheet" href="./lab.css?v=3"><link rel="stylesheet" href="./tailwind.compiled.css?v=1"><script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.31/dist/vue.global.prod.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@arco-design/web-vue@2.56.1/dist/arco-vue.min.js"></script><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./lab.js?v=7"></script><link rel="stylesheet" href="./exam-nav.css?v=2"><script defer src="./exam-nav.js?v=3"></script></head>
 <body class="lab-page"><header class="lab-top"><div class="lab-shell"><a href="./#tracks" class="lab-brand"><b aria-hidden="true">学</b>学习实验室</a><nav aria-label="全站"><a href="./#tracks">四门考试一览</a><button class="lab-theme" type="button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div></header>
 <main class="lab-shell">
 <div data-exam-nav="track" hidden></div>
 <p id="lab-loading" class="lab-foot" role="status">正在打开学习路线…</p>
 <div id="lab-app" v-cloak>
-  <header v-if="!practicing" class="lab-hero"><div class="lab-tags tw:flex tw:items-center tw:flex-wrap tw:gap-2"><a-tag color="arcoblue">AWS 认证</a-tag><a-tag :color="course.slug==='dva'?'cyan':'purple'">{{ course.exam }}</a-tag><a-tag>{{ course.slug==='dva'?'Associate 助理级':'Professional 专业级' }}</a-tag></div><h1>{{ course.name }}</h1><p>{{ course.subtitle }}</p><div class="lab-hero-facts"><span>{{ course.chapters.length }} 章中文教程</span><span>{{ examSpec }}</span><span>{{ course.questions.length }} 道原创练习</span></div></header>
+  <header v-if="!practicing" class="lab-hero"><div class="lab-tags tw:flex tw:items-center tw:flex-wrap tw:gap-2"><a-tag color="arcoblue">AWS 认证</a-tag><a-tag :color="course.slug==='dva'?'cyan':'purple'">{{ course.exam }}</a-tag><a-tag>{{ course.slug==='dva'?'Associate 助理级':'Professional 专业级' }}</a-tag></div><h1>{{ course.name }}</h1><p>{{ course.subtitle }}</p><div class="lab-hero-facts"><span>{{ course.chapters.length }} 章中文教程</span><span>{{ examSpec }}</span><span>{{ course.questionCount || course.questions.length }} 道原创练习</span></div></header>
   <div v-if="!practicing" class="lab-domains" aria-label="官方考试领域及权重"><div class="lab-metric" v-for="d in course.domains" :key="d.id"><strong>{{ d.weight }}%</strong><span>{{ d.title }}</span></div></div>
   <div v-if="!practicing" class="lab-body">
     <aside class="lab-side" id="chapters" tabindex="-1" aria-label="章节目录"><h2>章节目录</h2><div class="lab-reading-mini"><progress :value="read.length" :max="course.chapters.length" aria-label="已读章节"></progress><p>已读 {{read.length}} / {{course.chapters.length}} 章 · 本机</p><a v-if="nextUnread" :href="'#section-'+nextUnread.id">继续读下一章 →</a></div><div class="toc-links"><a v-for="(chapter,i) in course.chapters" :key="chapter.id" :href="'#section-'+chapter.id"><small>{{String(i+1).padStart(2,'0')}}</small>{{chapter.title}}<span v-if="read.includes(chapter.id)" class="lab-done">已读</span></a></div></aside>
@@ -49,10 +49,16 @@
 <p>按考试领域刷原创情境题，提交后看解析。登录只用于同步当前路线进度。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
 <details id="account-panel"><summary id="account-summary">进度同步</summary>
 <p id="auth-message" role="status" aria-live="polite"></p>
-<form id="sign-in" class="auth-form" hidden>
-<label>邮箱<input id="email" type="email" required autocomplete="username"></label>
-<label>密码<input id="password" type="password" required autocomplete="current-password"></label>
+<form id="sign-in" class="auth-form" method="post" hidden>
+<label>邮箱<input id="email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+<label>密码<input id="password" name="password" type="password" required autocomplete="current-password"></label>
 <button type="submit">登录</button></form>
+<form id="sign-up" class="auth-form" method="post" aria-describedby="signup-help" hidden>
+<p id="signup-help" class="muted">输入常用邮箱，注册后点验证邮件里的链接。已有账号不用重新注册。</p>
+<label>注册邮箱<input id="signup-email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+<label>新密码<input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+<button id="signup-submit" type="submit">注册账号</button></form>
+<button type="button" id="auth-mode" hidden>注册账号</button>
 <button type="button" id="sign-out" hidden>退出登录</button>
 </details></article>
 <section class="card" aria-labelledby="progress-title"><h2 id="progress-title">我的进度</h2>

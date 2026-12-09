@@ -1,5 +1,6 @@
 {
   "slug": "dop",
+  "questionCount": 500,
   "exam": "DOP-C02",
   "name": "AWS Certified DevOps Engineer – Professional（DevOps 工程师专业级）",
   "subtitle": "DOP-C02 · 180 分钟 · 75 道单选或多选 · 从自动交付、运维响应到组织级合规。",

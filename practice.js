@@ -13,6 +13,10 @@
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
   const state = { client: null, user: null, data: [], current: null, shown: [], busy: false, epoch: 0, reviewingOutsideRange: false };
   let sdkLoad, rerun = false;
+  let authMode = new URLSearchParams(location.search).get('account') === 'register' ? 'signup' : 'login';
+  let authPending = false, signupEnabled;
+  const accountPanel = el('account-panel');
+  if (authMode === 'signup') accountPanel.open = true;
   const key = user => prefix + (user?.id || 'guest');
   const read = user => {
     try { const raw = JSON.parse(localStorage.getItem(key(user)) || '[]'); return Array.isArray(raw) ? raw : []; }
@@ -112,12 +116,49 @@
   }
   function describeAccount() {
     const user=state.user;
-    el('account-summary').textContent = user ? '已登录 · 进度同步' : '登录并同步进度';
-    el('sign-in').hidden = !!user || !state.client;
+    const ready=!!state.client && !user;
+    const registering = authMode === 'signup';
+    el('account-summary').textContent = user ? '已登录 · 进度同步' : '登录 / 注册 · 同步进度';
+    el('sign-in').hidden = !ready || registering;
+    el('sign-up').hidden = !ready || !registering || signupEnabled !== true;
+    el('auth-mode').hidden = !ready;
+    el('auth-mode').textContent = registering ? '已有账号？去登录' : '注册账号';
     el('sign-out').hidden = !user;
     el('sync-now').hidden = !user;
-    el('auth-message').textContent = user ? '登录后只加载该账号的刷题记录。' :
-      (state.client ? '使用已开通的邮箱和密码登录。游客练习保存在当前浏览器，不会自动并入账号。' : '同步尚未开通。现在可以直接练习，记录只存当前浏览器。');
+    el('auth-message').textContent = user ? '已登录。这里只加载该账号的刷题记录。' :
+      !ready ? '正在连接账号服务。游客也可以练习。' :
+      !registering ? '登录后可跨设备同步。游客练习保存在当前浏览器，不会自动并入账号。' :
+      signupEnabled === false ? '本站暂未开放自助注册。已有账号仍可登录。' :
+      signupEnabled === null ? '暂时无法连接注册服务。可以先登录，或稍后重试。' :
+      signupEnabled === undefined ? '正在检查注册服务…' : '';
+  }
+  async function checkSignupEnabled() {
+    const config = window.SAA_SUPABASE;
+    if (!state.client || !configValid(config)) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(config.url+'/auth/v1/settings',
+        {headers:{apikey:config.publishableKey},signal:controller.signal});
+      if(!response.ok) throw Error('Unable to check signup availability.');
+      const settings = await response.json();
+      if (typeof settings.disable_signup !== 'boolean') throw Error('Invalid auth settings.');
+      signupEnabled = !settings.disable_signup && settings.external?.email === true && settings.mailer_autoconfirm === false;
+    } catch { signupEnabled = null; }
+    finally {
+      clearTimeout(timer);
+      if (authMode === 'signup' && !authPending && !state.user) {
+        describeAccount();
+        if (signupEnabled && document.activeElement===el('auth-mode')) el('signup-email').focus();
+      }
+    }
+  }
+  function setupAuthMode(mode, focus = false) {
+    authMode = mode;
+    describeAccount();
+    if (focus) (mode === 'signup' && signupEnabled !== true ? el('auth-mode') :
+      el(mode === 'signup' ? 'signup-email' : 'email')).focus();
+    if (mode === 'signup') void checkSignupEnabled();
   }
   function acceptUser(user) {
     if((user?.id || null) === (state.user?.id || null)) return;
@@ -190,19 +231,69 @@
   el('next').addEventListener('click',()=>moveQuestion(1));
   el('sync-now').addEventListener('click',sync);
   window.addEventListener('online',sync);
+  el('auth-mode').addEventListener('click',()=>{
+    if (authPending) return;
+    el('signup-password').value = '';
+    el('password').value = '';
+    setupAuthMode(authMode === 'signup' ? 'login' : 'signup', true);
+  });
   el('sign-in').addEventListener('submit',async e=>{
-    e.preventDefault(); if(!state.client)return;
+    e.preventDefault(); if(!state.client || authPending || state.user)return;
     const button=e.currentTarget.querySelector('button');
-    if(button.disabled)return;
-    button.disabled=true;
+    authPending=button.disabled=el('auth-mode').disabled=true;
     const password=el('password');
     el('auth-message').textContent='正在登录…';
     try {
-      const {error}=await state.client.auth.signInWithPassword({email:el('email').value.trim(),password:password.value});
+      const {data,error}=await state.client.auth.signInWithPassword({email:el('email').value.trim(),password:password.value});
       if(error) throw error;
       password.value='';
-    }catch {el('auth-message').textContent='登录失败。请确认邮箱、密码和网络。';}
-    finally {button.disabled=false;}
+      acceptUser(data.session?.user || null);
+    } catch(error) {
+      el('auth-message').textContent=error?.code==='email_not_confirmed' ?
+        '请先打开注册验证邮件，再来登录。' : '登录失败。请确认邮箱、密码和网络。';
+    } finally {authPending=button.disabled=el('auth-mode').disabled=false;}
+  });
+  el('sign-up').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!state.client || authPending || state.user || signupEnabled !== true)return;
+    const button=el('signup-submit'), password=el('signup-password');
+    const email=el('signup-email').value.trim();
+    if(new TextEncoder().encode(password.value).length>72) {
+      el('auth-message').textContent='密码太长，请缩短后重试。';
+      password.focus();
+      return;
+    }
+    authPending=button.disabled=el('auth-mode').disabled=true;
+    el('auth-message').textContent='正在提交注册…';
+    try {
+      const {data,error}=await state.client.auth.signUp({
+        email,password:password.value, options:{emailRedirectTo:new URL('./practice.html',location.href).href}
+      });
+      if(error) throw error;
+      password.value='';
+      if (data.session?.user) {
+        await state.client.auth.signOut({scope:'local'});
+        signupEnabled=false;
+        describeAccount();
+        el('auth-message').textContent='注册配置暂时不可用，请稍后重试。';
+        return;
+      }
+      el('email').value=email;
+      setupAuthMode('login',true);
+      el('auth-message').textContent='如果该邮箱可以注册，请到收件箱或垃圾邮件里查看验证链接。已有账号可直接登录。';
+    } catch(error) {
+      const code=error?.code;
+      if(code==='signup_disabled') {
+        signupEnabled=false;
+        describeAccount();
+        el('auth-mode').focus();
+      } else {
+        el('auth-message').textContent=code==='weak_password' ? '请使用更强的密码后重试。' :
+          code==='over_email_send_rate_limit'||code==='over_request_rate_limit' ? '请求过于频繁，请稍后再试。' :
+          code==='email_address_not_authorized' ? '本站暂时无法向该邮箱发送验证邮件，请稍后再试。' :
+          '没能提交注册。请检查邮箱和网络，稍后再试。';
+      }
+    } finally {authPending=button.disabled=el('auth-mode').disabled=false;}
   });
   el('sign-out').addEventListener('click',async()=>{
     if(!state.client)return;
@@ -315,13 +406,29 @@
     el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
       (study?'数据库题库暂时连不上，正在使用这条路线的本站题库。':'完整题库暂时连不上，先练本地基础题。刷新页面可重试。');
     renderStats(); resetRange();
-    if (!configValid(config)) return;
+    if (!configValid(config)) {
+      el('auth-message').textContent='账号服务暂未配置。仍可在本机练习。';
+      return;
+    }
     try{
       const sdk=await loadSDK();
+      const authLink = new URLSearchParams(location.hash.slice(1));
       state.client=sdk.createClient(config.url,config.publishableKey,{auth:{storageKey:'aws-saa-site-auth-v1'}});
       describeAccount();
-      state.client.auth.onAuthStateChange((_,session)=>setTimeout(()=>acceptUser(session?.user || null),0));
-    }catch{el('auth-message').textContent='登录服务暂时无法加载。仍可在本机练习。';}
+      if (authMode==='signup') void checkSignupEnabled();
+      if (authLink.has('error_code') || authLink.has('error')) {
+        accountPanel.open=true;
+        el('auth-message').textContent='此验证链接无效或已过期。如果之前已完成验证，可以直接登录。';
+        history.replaceState(null,'',location.pathname+location.search);
+      }
+      state.client.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
+        acceptUser(session?.user || null);
+        if (session?.user && authLink.get('type')==='signup' && ['SIGNED_IN','INITIAL_SESSION'].includes(event)) {
+          accountPanel.open=true;
+          el('auth-message').textContent='邮箱已验证。可以开始刷题了。';
+        }
+      },0));
+    }catch{el('auth-message').textContent='账号服务暂时无法加载。仍可在本机练习。';}
   }
   void init();
 })();

@@ -18,3 +18,25 @@
 首页是一份课程目录。SAA-C03、DVA-C03、SAP-C03、DOP-C02 各自使用独立课程入口。读章标记只保存在当前设备，登录后的答题记录仍按考试分别同步。`supabase-study-tracks-plus.sql` 只追加新题，必须在首次题库 seed 后运行。实验默认可在本机或纸上完成；不需要在生产 AWS 账户执行。
 
 `mock.html` 是 SAA 专用 65 题、130 分钟限时练习，使用现有公开题库。模拟记录单独存在本机，不改变日常刷题进度；分数只表示这套题的原始正确率。
+
+### Shared accounts and email registration
+
+The four practice pages share Supabase Auth and keep each user's attempts separate.
+The homepage links to `practice.html?account=register#account-panel`; signing up
+does not merge anonymous local practice into the new account.
+
+To enable self-serve email registration on the hosted project:
+
+1. In **Authentication → URL Configuration**, set **Site URL** to
+   `https://syouni.github.io/aws-saa/` and add the exact allowed redirect
+   `https://syouni.github.io/aws-saa/practice.html`. Don't remove other legitimate redirects.
+2. Set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a
+   dedicated sender. The default mail service only sends to project team members.
+   Keep SMTP credentials in Supabase, never in this repository.
+3. In **Authentication → Sign In / Providers**, enable new signups and the Email
+   provider; **keep Confirm email enabled**.
+4. Test with a non-team mailbox you control: register, receive and open the link,
+   see the signed-in practice page, then sign out and sign in again. Check that
+   the new account does not see the previous user's attempts.
+
+Existing accounts use the same session storage key and database policies as before.

@@ -53,7 +53,7 @@
     if(!Object.hasOwn(official,slug)){loading.textContent='没有这条学习路线。请从「全部路线」重新选择。';return;}
     if(!window.Vue){loading.textContent='学习页面暂时没加载成功。刷新页面试试，或回首页继续刷 SAA。';return;}
     try{
-      const response=await fetch('./track-'+slug+'.json?v=2');
+      const response=await fetch('./track-'+slug+'.json?v=3');
       if(!response.ok)throw Error('Unable to fetch course.');
       const course=normalize(await response.json());
       const domainTitle=id=>course.domains.find(d=>d.id===id)?.title||id;
@@ -128,7 +128,7 @@
       }
       window.STUDY_TRACK=Object.freeze({slug,questions:course.questions,domainTitle,domainIds:course.domains.map(d=>d.id)});
       const engine=document.createElement('script');
-      engine.src='./practice.js?v=8';
+      engine.src='./practice.js?v=9';
       engine.onerror=()=>{byId('catalog-status').textContent='练习组件没载入。请刷新页面重试。';};
       document.head.append(engine);
     }catch{loading.hidden=false;loading.textContent='这条学习路线暂时打不开。请刷新页面，或者回首页。';}
