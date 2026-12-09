@@ -197,10 +197,13 @@
     el(id).focus({preventScroll:true});
     el(scrollId).scrollIntoView({block:'start'});
   }
+  function focusCurrentQuestion() {
+    focusSection('question-title',modernPractice?'round-question':'question-title');
+  }
   function startRound() {
     if (!authReady) return;
     if (activeRound) {
-      if(state.current)focusSection('question-title');
+      if(state.current)focusCurrentQuestion();
       return;
     }
     if(!window.StudyPracticeSampler)return;
@@ -299,7 +302,7 @@
     });
     reflectSelection(q,selected,!!record);
     if(record) renderAnswer(q,record);
-    if(focus)focusSection('question-title',modernPractice?'round-question':'question-title');
+    if(focus)focusCurrentQuestion();
   }
   function recordAnswer() {
     const q=state.current, round=activeRound;

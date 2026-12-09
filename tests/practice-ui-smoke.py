@@ -212,6 +212,40 @@ def run_keyboard_feedback(browser, width):
     print(f"SAA keyboard: answer → explanation controls → next question passed ({width}px, offline)")
 
 
+def run_resume_round(browser, width):
+    blocked = []
+    answers = fallback_answers("saa")
+    with browser.new_context(viewport={"width": width, "height": 840}) as context:
+        context.route("**/*", lambda route: intercept(route, blocked))
+        context.add_init_script(GUEST_SDK)
+        page = context.new_page()
+        page.goto(ORIGIN + "/practice.html")
+        start, next_button = page.locator("#round-start"), page.locator("#next")
+        title = page.locator("#question-title")
+        first_choice = page.locator('input[name="choice"]').first
+        start.press("Enter")
+        for choice in answers[title.text_content()]:
+            page.locator('input[name="choice"]').nth(choice).check()
+        next_button.press("Enter")
+        next_button.press("Enter")
+        expect(page.locator("#counter")).to_contain_text("第 2 / 20 题")
+        question = title.text_content()
+        first_choice.check()
+        page.reload(wait_until="domcontentloaded")
+        expect(start).to_have_text("继续第 2 题")
+        start.press("Enter")
+        expect(title).to_be_focused()
+        expect(title).to_have_text(question)
+        expect(first_choice).to_be_checked()
+        assert page.locator("#round-progress").evaluate("el=>el.value") == 1
+        assert page.evaluate("""() => ['counter','round-progress'].every(id => {
+            const rect = document.getElementById(id).getBoundingClientRect()
+            return rect.top >= 0 && rect.bottom <= innerHeight
+        })"""), "Question number and progress should stay visible on resume"
+    assert not blocked, f"SAA resume: unexpected requests blocked {blocked}"
+    print(f"SAA resume: stored draft, progress and visible question number passed ({width}px, offline)")
+
+
 def main():
     executable = os.environ.get("BROWSER_EXECUTABLE")
     with sync_playwright() as playwright:
@@ -221,6 +255,7 @@ def main():
             for width in (390, 1280):
                 run_signed_in_history(browser, width)
                 run_keyboard_feedback(browser, width)
+                run_resume_round(browser, width)
 
 
 if __name__ == "__main__":
