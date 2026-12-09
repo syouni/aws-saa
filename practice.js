@@ -10,6 +10,8 @@
   let bank = fallbackBank;
   let saaCatalogOnline = false;
   const archivedSaaIds = new Set(['saa-v1-053','saa-v1-054','saa-v1-055']);
+  const archive=new Map();
+  const questionById=id=>byId.get(id)||archive.get(id);
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
@@ -34,9 +36,8 @@
   function renderStats() {
     const current = latest();
     const correct = [...current].filter(([id,a]) => isCorrect(byId.get(id), a.selected)).length;
-    const archived = !study && saaCatalogOnline
-      ? new Set(state.data.map(a => a.question_id).filter(id => archivedSaaIds.has(id) && !byId.has(id))).size
-      : 0;
+    const archived = new Set(state.data.map(a=>a.question_id).filter(id=>
+      !byId.has(id) && (archive.has(id) || (!study && saaCatalogOnline && archivedSaaIds.has(id))))).size;
     el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`
       + (archived ? ` · 已下架题目的作答已保留（${archived} 道）` : '');
   }
@@ -44,10 +45,11 @@
     return q.category === 'scenario' && q.id >= 'saa-v1-052' && q.id <= 'saa-v1-083';
   }
   function expansionScenario(q) {
-    return q.category === 'scenario' && q.id >= 'saa-v1-084' && q.id <= 'saa-v1-503';
+    return q.category === 'scenario' && ((q.id >= 'saa-v1-084' && q.id <= 'saa-v1-503') || q.exam_style_reviewed===true);
   }
   function matchesGroup(q, group) {
     if (group === 'all') return true;
+    if (group === 'exam-reviewed') return q.exam_style_reviewed===true;
     if (study) return q.domain === group;
     if (group === 'new') return addedScenario(q);
     if (group === 'expansion') return expansionScenario(q);
@@ -57,6 +59,19 @@
   const roundSize = 20;
   const roundTable = 'study_practice_rounds';
   const track = study?.slug || 'saa';
+  async function loadArchive() {
+    try {
+      const r=await fetch('./qa-archive-'+track+'.json?v=1',{signal:AbortSignal.timeout(5000)});
+      if(!r.ok)return;
+      const rows=await r.json();
+      if(!Array.isArray(rows))return;
+      const idPattern=new RegExp('^'+track+'-v1-[0-9]{3}$');
+      for(const q of rows) if(q && idPattern.test(q.id) && typeof q.prompt==='string' &&
+          typeof q.explanation==='string' && Array.isArray(q.choices) && q.choices.every(v=>typeof v==='string') &&
+          Array.isArray(q.correct) && q.correct.length>0 && q.correct.every(i=>Number.isInteger(i) && i>=0 && i<q.choices.length))
+        archive.set(q.id,{...q,topic:study?study.domainTitle(q.domain):q.topic});
+    } catch {}
+  }
   const rangeNames = {all:'全部题目',unanswered:'未做',wrong:'错题'};
   const dateLabel = new Intl.DateTimeFormat('zh-CN', {dateStyle:'medium',timeStyle:'short'});
   const inMemory = new Map();
@@ -105,7 +120,7 @@
     if (!catalogReady || !authReady) return;
     const n=Math.min(roundSize,filteredRange().length);
     const start=el('round-start');
-    const unavailable=activeRound && activeRound.ids.some(id=>!byId.has(id));
+    const unavailable=activeRound && activeRound.ids.some(id=>!questionById(id));
     start.hidden=!!activeRound;
     start.disabled=!n || !window.StudyPracticeSampler;
     start.textContent=n ? `开始 ${n} 题` : '开始练习';
@@ -153,12 +168,18 @@
     renderRoundQuestion(true);
     if(!saved) el('round-warning').textContent='浏览器无法保存这轮进度；刷新前请先做完。';
   }
-  function explain(q, record) {
-    return (record.correct?'答对了。':'答错了。')+' 正确答案：'+q.correct.map(i=>q.choices[i]).join('；')+'。'+q.explanation;
+  function renderAnswer(q,record) {
+    el('feedback').hidden=false;
+    el('qa-answer-status').textContent=record.correct?'答对了。':'答错了。';
+    window.StudyQaExplanation.render(el('qa-answer-content'),q,record.selected);
+  }
+  function nextLabel(round) {
+    if(!round.answers[round.index])return '下一题';
+    return round.index===round.ids.length-1?'查看本轮结果':'下一题';
   }
   function renderRoundQuestion(focus) {
     const round=activeRound;
-    const q=round && round.ids.every(id=>byId.has(id)) ? byId.get(round.ids[round.index]) : null;
+    const q=round && round.ids.every(id=>questionById(id)) ? questionById(round.ids[round.index]) : null;
     state.current=q || null;
     el('round-question').hidden=!q;
     el('choices').querySelectorAll('label').forEach(n=>n.remove());
@@ -170,7 +191,7 @@
     const record=round.answers[index];
     el('previous').disabled=index===0;
     el('next').disabled=false;
-    el('next').textContent=index===round.ids.length-1?'查看本轮结果':'下一题';
+    el('next').textContent=nextLabel(round);
     el('counter').textContent=`第 ${index+1} / ${round.ids.length} 题 · ${q.topic}`;
     el('question-title').textContent=q.prompt;
     el('choice-legend').textContent=q.correct.length>1 ? `多选题（选 ${q.correct.length} 项）` : '单选题';
@@ -185,10 +206,7 @@
       label.append(input,document.createTextNode(answer));
       el('choices').append(label);
     });
-    if(record) {
-      el('feedback').textContent=explain(q,record);
-      el('feedback').hidden=false;
-    }
+    if(record) renderAnswer(q,record);
     if(focus) el('question-title').focus();
   }
   function recordAnswer() {
@@ -209,8 +227,8 @@
     const saved=persist();
     const activeSaved=storeLocal(roundKey(),round);
     el('round-warning').textContent=activeSaved?'':'浏览器无法保存这轮进度；刷新前请先做完。';
-    el('feedback').textContent=explain(q,record);
-    el('feedback').hidden=false;
+    renderAnswer(q,record);
+    el('next').textContent=nextLabel(round);
     el('check').disabled=true;
     el('choices').querySelectorAll('input').forEach(input=>{input.disabled=true;});
     renderStats();
@@ -220,7 +238,11 @@
   }
   function moveRound(delta) {
     if(!activeRound || !state.current) return;
-    if(delta===1 && !recordAnswer()) return;
+    if(delta===1 && !activeRound.answers[activeRound.index]) {
+      // A first press submits and leaves the explanation visible, even on the final question.
+      if(recordAnswer()) el('qa-answer-status').scrollIntoView({block:'nearest'});
+      return;
+    }
     if(delta===1 && activeRound.index===activeRound.ids.length-1) {finishRound();return;}
     activeRound.index=Math.max(0,activeRound.index+delta);
     const saved=storeLocal(roundKey(),activeRound);
@@ -241,7 +263,7 @@
     updateAvailability();
     el('round-result').hidden=false;
     el('round-result-score').textContent=`正确率 ${correctPercent(completed)} · ${roundTotals(completed)}`;
-    el('round-result-history').textContent=completed.correct_count===completed.total_count?'查看本轮记录':'回看本轮错题';
+    el('round-result-history').textContent='回看本轮全部解析';
     renderHistory();
     el('round-result-title').focus();
     if(state.user) void syncRoundHistory();
@@ -249,19 +271,21 @@
   function reviewContents(details,record) {
     if(details.querySelector('.round-review')) return;
     const list=document.createElement('ol'); list.className='round-review';
-    const wrong=record.answers.flatMap((a,i)=>a.correct?[]:[[a,i]]);
-    if(!wrong.length) {
-      const line=document.createElement('li');line.textContent='本轮全部答对。';list.append(line);
-    }
-    for(const [answer,i] of wrong) {
-      const q=byId.get(answer.question_id);
+    const order=record.answers.map((a,i)=>({a,i})).sort((x,y)=>Number(x.a.correct)-Number(y.a.correct));
+    for(const {a:answer,i} of order) {
+      const q=questionById(answer.question_id);
       const li=document.createElement('li');li.value=i+1;
       if(!q){li.textContent=`题目 ${answer.question_id} 当前不可查看。`;list.append(li);continue;}
-      const heading=document.createElement('strong'); heading.textContent=q.prompt;
-      const chosen=document.createElement('p');
-      chosen.textContent='你的选择：'+answer.selected.map(n=>q.choices[n] || '选项 '+(n+1)).join('；');
-      const feedback=document.createElement('p'); feedback.textContent=explain(q,answer);
-      li.append(heading,chosen,feedback); list.append(li);
+      const item=document.createElement('details');item.className='qa-history-item';
+      const heading=document.createElement('summary');
+      heading.textContent=`第 ${i+1} 题 · ${answer.correct?'答对':'答错'} · ${q.prompt}`;
+      item.append(heading);
+      item.addEventListener('toggle',()=>{
+        if(!item.open || item.querySelector('.qa-explanation'))return;
+        const content=document.createElement('div');content.className='qa-explanation';
+        window.StudyQaExplanation.render(content,q,answer.selected);item.append(content);
+      });
+      li.append(item);list.append(li);
     }
     details.append(list);
   }
@@ -455,6 +479,13 @@
   el('filter').addEventListener('change',selectRange);
   el('round-start').addEventListener('click',startRound);
   el('round-again').addEventListener('click',startRound);
+  el('qa-reviewed-start').addEventListener('click',()=>{
+    el('catalog-type').value='exam-reviewed';
+    el('filter').value='all';
+    selectRange();
+    if(activeRound) renderRoundQuestion(true);
+    else startRound();
+  });
   el('previous').addEventListener('click',()=>moveRound(-1));
   el('next').addEventListener('click',()=>moveRound(1));
   const syncAll=()=>{void sync();void syncRoundHistory();};
@@ -561,7 +592,7 @@
     const abort=new AbortController();
     const timer=setTimeout(()=>abort.abort(),7000);
     try {
-      const p=new URLSearchParams({track:'eq.'+study.slug,select:'id,domain,prompt,choices,correct,explanation',order:'id.asc',limit:'999'});
+      const p=new URLSearchParams({track:'eq.'+study.slug,select:'id,domain,prompt,choices,correct,explanation,exam_style_reviewed,option_reasons,review_source',order:'id.asc',limit:'999'});
       const resp=await fetch(config.url+'/rest/v1/study_cert_questions?'+p,{headers:{apikey:config.publishableKey},signal:abort.signal});
       if(!resp.ok)return false;
       const rows=await resp.json();
@@ -587,7 +618,7 @@
       let cursor;
       while (true) {
         const query = new URLSearchParams({
-          select: 'id,domain,topic,prompt,category,explanation,saa_catalog_options(position,label,is_correct)',
+          select: 'id,domain,topic,prompt,category,explanation,exam_style_reviewed,option_reasons,review_source,saa_catalog_options(position,label,is_correct)',
           is_published: 'eq.true',
           order: 'id.asc',
           limit: String(perPage)
@@ -608,7 +639,7 @@
       }
       if (rows.length <= fallbackBank.length) return false;
       const remote = rows.map(row => {
-        const {id, domain, topic, prompt, category, explanation} = row;
+        const {id, domain, topic, prompt, category, explanation, exam_style_reviewed, option_reasons, review_source} = row;
         const options = [...row.saa_catalog_options].sort((a, b) => a.position - b.position);
         const correct = options.filter(option => option.is_correct === true).map(option => option.position);
         if (!Number.isInteger(domain) || domain < 1 || domain > 4 || !['warmup','review','scenario'].includes(category) ||
@@ -616,7 +647,7 @@
             options.length < 2 || options.length > 5 ||
             !options.every((option, i) => option.position === i && typeof option.label === 'string' && option.label.trim()) ||
             !correct.length || correct.length === options.length) throw Error('Invalid catalog');
-        return {id,domain,topic,prompt,category,explanation,choices:options.map(option => option.label),correct};
+        return {id,domain,topic,prompt,category,explanation,exam_style_reviewed,option_reasons,review_source,choices:options.map(option => option.label),correct};
       });
       const nextById = new Map(remote.map(q => [q.id, q]));
       if (nextById.size !== remote.length || !fallbackBank.every(q => nextById.has(q.id))) return false;
@@ -632,7 +663,7 @@
   async function init(){
     state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
-    const onlineCatalog = await loadCatalog(config);
+    const [onlineCatalog]=await Promise.all([loadCatalog(config),loadArchive()]);
     saaCatalogOnline = !study && onlineCatalog;
     const categorySelect = el('catalog-type');
     for (const option of categorySelect.options) {
@@ -641,6 +672,7 @@
     categorySelect.disabled = !onlineCatalog && !study;
     el('catalog-status').textContent = onlineCatalog ? `已载入 ${bank.length} 道原创题。` :
       (study?'数据库题库暂时连不上，正在使用这条路线的本站题库。':'完整题库暂时连不上，先练本地基础题。刷新页面可重试。');
+    el('qa-reviewed-note').hidden=!bank.some(q=>q.exam_style_reviewed===true);
     catalogReady=true;
     renderStats();
     if (!configValid(config)) {

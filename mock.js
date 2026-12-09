@@ -190,7 +190,10 @@ function renderReview(){
     const text=element('div');
     summary.textContent=(i+1)+'. '+(ok?'答对':mine.length?'答错或未选满':'未答')+' · '+q.prompt;
     const formatted=indices=>indices.map(n=>'ABCDEFG'[n]+'. '+q.choices[n]).join('；')||'未选择';
-    text.append(element('p','你的答案：'+formatted(mine)),element('strong','正确答案：'+formatted(q.correct)),element('p',q.explanation));
+    text.append(element('p','你的答案：'+formatted(mine)));
+    const explanation=element('div');
+    window.StudyQaExplanation.render(explanation,q,mine);
+    text.append(explanation);
     detail.append(summary,text);li.append(detail);out.push(li);
   });
   by('review').replaceChildren(...out);
@@ -198,7 +201,7 @@ function renderReview(){
 }
 function showResult(focus){
   const a=data.current,s=stats(a),min=Math.round((a.ended-a.start)/60000);
-  show('result');reviewAll=false;
+  show('result');reviewAll=true;
   by('result-title').textContent='答对 '+s.right+' / 65 · '+(100*s.right/65).toFixed(1)+'%';
   by('result-meta').textContent=(a.state==='expired'?'时间到，已自动交卷':'已交卷')+' · 用时约 '+min+' 分钟 · 已答 '+s.answered+' / 65'+(s.partial?' · 未选满 '+s.partial:'')+'。'+drawMessage(a);
   by('domain-results').replaceChildren(...s.domains.map((d,i)=>element('li',NAMES[i]+' '+d.right+' / '+d.total)));
@@ -224,12 +227,12 @@ async function prepare(){
     }
     if(!unique(index.map(r=>r.id))||index.some(r=>!domain(r.domain)||typeof r.id!=='string'||!ID.test(r.id)))throw new Error('题库数据格式不符，模拟未开始。');
     const prev=new Set(data.drawn),chosen=choose(index,prev),ids=chosen.map(q=>q.id),p=new URLSearchParams({
-      id:'in.('+ids.join(',')+')',is_published:'eq.true',select:'id,domain,prompt,explanation,saa_catalog_options(position,label,is_correct)',limit:'65'});
+      id:'in.('+ids.join(',')+')',is_published:'eq.true',select:'id,domain,prompt,explanation,option_reasons,review_source,saa_catalog_options(position,label,is_correct)',limit:'65'});
     const selected=await catalogRequest(config,p,controller.signal);
     const mapped=new Map(selected.map(r=>{
       const opts=Array.isArray(r.saa_catalog_options)?r.saa_catalog_options.slice().sort((a,b)=>a.position-b.position):[];
       if(!opts.every((o,i)=>o&&o.position===i&&typeof o.is_correct==='boolean'))throw new Error('有题目选项不完整，模拟未开始。');
-      const q={id:r.id,domain:r.domain,prompt:r.prompt,explanation:r.explanation,choices:opts.map(o=>o.label),correct:opts.filter(o=>o.is_correct).map(o=>o.position)};
+      const q={id:r.id,domain:r.domain,prompt:r.prompt,explanation:r.explanation,option_reasons:r.option_reasons,review_source:r.review_source,choices:opts.map(o=>o.label),correct:opts.filter(o=>o.is_correct).map(o=>o.position)};
       return [q.id,q];
     }));
     const questions=ids.map(id=>mapped.get(id));

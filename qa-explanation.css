@@ -1,0 +1,18 @@
+.qa-overview{font-weight:620;margin:.35rem 0 .75rem;overflow-wrap:anywhere}
+.qa-heading{font-size:1rem;margin:1rem 0 .4rem}
+.qa-choices{padding:0;margin:.45rem 0;list-style:none}
+.qa-choice{border:1px solid var(--line,#65738a);border-radius:8px;padding:.58rem .7rem;margin:.4rem 0;overflow-wrap:anywhere}
+.qa-choice>p{margin:.28rem 0 0}
+.qa-badge,.qa-mine{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:.04rem .3rem;font-size:.8rem;margin-inline-end:.5rem;white-space:nowrap}
+.qa-badge[data-correct=true]{color:var(--accent,#b2ccff)}
+.qa-mine{opacity:.82;margin-inline-start:.42rem;font-size:.74rem}
+.qa-note{font-size:.89rem}
+.qa-source{display:inline-block;margin:.15rem 0}
+.qa-terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.15rem .65rem;margin:.45rem 0;color:var(--text)}
+.qa-terms dt{font:700 .88rem ui-monospace,monospace;padding-top:.2rem}
+.qa-terms dd{margin:0;overflow-wrap:anywhere}
+.qa-history-item{border:0;padding:0}
+.qa-history-item summary{cursor:pointer}
+.qa-history-item .qa-explanation{margin:.25rem 0 .55rem}
+.qa-answer-status{font-weight:750;margin:.15rem 0;color:var(--text)}
+#qa-reviewed-note{font-size:.9rem}

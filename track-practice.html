@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 刷题</title><meta name="description" content="学习实验室的 AWS 中文原创场景题、答题解析与进度同步。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=3"><link rel="stylesheet" href="./lab.css?v=4"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./practice-sampler.js?v=1"></script><script defer src="./track-practice.js?v=3"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
+<html lang="zh-Hans"><head><link rel="stylesheet" href="./qa-explanation.css?v=1"><script defer src="./qa-glossary.js?v=1"></script><script defer src="./qa-explanation.js?v=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 刷题</title><meta name="description" content="学习实验室的 AWS 中文原创场景题、答题解析与进度同步。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=3"><link rel="stylesheet" href="./lab.css?v=4"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./practice-sampler.js?v=1"></script><script defer src="./track-practice.js?v=4"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
 <body class="lab-page"><header class="lab-top"><div class="lab-shell"><a href="./#tracks" class="lab-brand"><b aria-hidden="true">学</b>学习实验室</a><nav aria-label="全站"><a href="./#tracks">四门考试一览</a><button class="lab-theme" type="button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div></header>
 <main class="lab-shell">
 <div data-exam-nav="track-practice" hidden></div>
@@ -23,9 +23,10 @@
 </details></article>
 <section class="card" aria-labelledby="progress-title"><h2 id="progress-title">我的进度</h2>
 <p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
-<div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部领域</option></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
+<div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部领域</option><option value="exam-reviewed">校订场景题</option></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
 <button id="sync-now" type="button" hidden>重新同步</button></div>
 <p id="round-range" class="muted" role="status"></p>
+<p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button> 更接近官方样题的判断方式；原创练习，非考试原题。</p>
 <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div></section>
 <section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
 <h2 id="round-result-title" tabindex="-1">本轮结果</h2><p id="round-result-score"></p>
@@ -36,7 +37,7 @@
 <p id="counter" class="muted"></p>
 <h2 id="question-title" tabindex="-1"></h2>
 <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset><button id="check" type="submit">提交答案</button></form>
-<p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+<div id="feedback" class="feedback" hidden><p id="qa-answer-status" class="qa-answer-status" role="status"></p><div id="qa-answer-content"></div></div>
 <p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
 <div class="practice-controls"><button id="previous" type="button" disabled>上一题</button><button id="next" type="button" disabled>下一题</button></div>
 </section>
