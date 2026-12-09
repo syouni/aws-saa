@@ -85,11 +85,11 @@ node -e 'const p=require("./mock-paper-plan.json"); const c=require(process.argv
    node scripts/validate-track-coverage.cjs dva /tmp/dva-wave-active.json
    ```
 
-   脚本会拒绝复用已出现的 ID、选项集合和题干，保留原题与历史引用。用预期活动目录逐行和发布结果比对，校验覆盖映射只指向已复核活动题。版本变更时同步更新 `track-coverage.js`（考纲）和 `practice.js`（归档）的资源版本，以及各 HTML/加载器的引用。三门联合批次按 `supabase-study-track-editorial-wave1.sql`、`supabase-study-track-editorial-wave2.sql`、`supabase-study-track-editorial-wave3.sql`、`supabase-study-track-editorial-wave4.sql` 的顺序执行；接下来三门分别使用 `supabase-dva-editorial-wave5-8.sql`、`supabase-sap-editorial-wave5-8.sql` 与 `supabase-dop-editorial-wave5-8.sql`。再按各考试发布记录接续 `supabase-dva-editorial-wave8-11.sql`、`supabase-sap-editorial-wave8-12.sql` 和 `supabase-dop-editorial-wave9-15.sql`。
+   脚本会拒绝复用已出现的 ID、选项集合和题干，保留原题与历史引用。用预期活动目录逐行和发布结果比对，校验覆盖映射只指向已复核活动题。版本变更时同步更新 `track-coverage.js`（考纲）和 `practice.js`（归档）的资源版本，以及各 HTML/加载器的引用。三门联合批次按 `supabase-study-track-editorial-wave1.sql`、`supabase-study-track-editorial-wave2.sql`、`supabase-study-track-editorial-wave3.sql`、`supabase-study-track-editorial-wave4.sql` 的顺序执行；接下来三门分别使用 `supabase-dva-editorial-wave5-8.sql`、`supabase-sap-editorial-wave5-8.sql` 与 `supabase-dop-editorial-wave5-8.sql`。再按各考试发布记录接续 `supabase-dva-editorial-wave8-11.sql`、`supabase-sap-editorial-wave8-12.sql` 和 `supabase-dop-editorial-wave9-15.sql`。终批为 `supabase-dva-editorial-wave12-16.sql`、`supabase-sap-editorial-wave13-16.sql`、`supabase-dop-editorial-wave16-17.sql`。
 
 ### 大白话解释
 
-保留专业总解、各选项原因和缩写。三门非 SAA 的通俗说明分别维护在 `dva-plain-explanations.json`、`sap-plain-explanations.json`、`dop-plain-explanations.json`。先对当前正式公开题库输出 JSON，再用 `node scripts/prepare-track-plain.cjs dva 活动题库.json 现有解释.json 审稿.json` 生成下一版；读取源稿 `id, correct, scene, why, trap`，校验零基答案索引和每段长度。新建时「现有解释」参数用 `-`。只有题干、选项顺序及答案与解释版本完全一致才显示；已有归档原题仍可读对应解释。检查手机、日常刷题与历史回顾，答前不要露答案。分别核对当前活动题的说明覆盖量，不把归档条数计作活动覆盖。
+保留专业总解、各选项原因和缩写。三门非 SAA 的通俗说明分别维护在 `dva-plain-explanations.json`、`sap-plain-explanations.json`、`dop-plain-explanations.json`。先对当前正式公开题库输出 JSON，再用 `node scripts/prepare-track-plain.cjs dva 活动题库.json 现有解释.json 审稿.json` 生成下一版；读取源稿 `id, correct, scene, why, trap`，校验零基答案索引和每段长度。新建时「现有解释」参数用 `-`。只有题干、选项顺序及答案与解释版本完全一致才显示；已有归档原题仍可读对应解释。检查手机、日常刷题与历史回顾，答前不要露答案。分别核对当前活动题的说明覆盖量，不把归档条数计作活动覆盖。当前 SAA 513 题和其余三门各 500 题均有通俗解释。
 
 ## 数据迁移、上线及回滚
 

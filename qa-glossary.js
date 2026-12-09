@@ -4,6 +4,12 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"JDK","full":"Java Development Kit","zh":"Java 开发工具包","use":"包括编译 Java 程序所需的工具；构建工具和编译环境并非都要进入最终运行镜像。"},
+    {"term":"DSN","full":"Data Source Name","zh":"数据源名称（数据库连接配置）","use":"用于标记或引用数据源连接参数；记录分阶段耗时不需要打印实际连接配置。"},
+    {"term":"LOB","full":"Large Object","zh":"大型对象（数据库中的大字段）","use":"使用 AWS DMS 迁移时，受限模式的大小上限可能截断超出的值。"},
+    {"term":"ICMP","full":"Internet Control Message Protocol","zh":"互联网控制报文协议","use":"例如网络路径可返回报文过大的提示，帮助发送端发现沿途可用的最大报文尺寸。"},
+    {"term":"NXDOMAIN","full":"Non-Existent Domain (DNS Name Error)","zh":"域名不存在（DNS 响应码）","use":"表示查询的名字不存在，不等同于健康检查失败，或名字存在但没有所查的记录类型。"},
+    {"term":"ASFF","full":"AWS Security Finding Format","zh":"AWS 安全发现格式","use":"AWS Security Hub CSPM 接收和处理安全发现时使用的标准数据格式。"},
     {"term":"ABI","full":"Application Binary Interface","zh":"应用二进制接口","use":"Python 的本机扩展必须与部署环境的操作系统、处理器架构和运行时兼容。"},
     {"term":"SIGTERM","full":"Signal to Terminate","zh":"进程终止信号","use":"容器收到该信号时可先停止接收新请求、处理完在途请求，再退出。"},
     {"term":"SNAT","full":"Source Network Address Translation","zh":"源网络地址转换","use":"修改出站流量的源地址；增加端口容量不能让单可用区出口获得跨区容错。"},
@@ -311,7 +317,7 @@
     DKR: /(?:ECR|Docker|注册表|镜像层|接口端点)/i,
     TLSA: /(?:DNS|Route\s*53|证书|TLSA\s*记录|DANE)/i,
     AAAA: /(?:DNS|Route\s*53|Alias|IPv6|AAAA\s*记录)/i,
-    PR: /(?:\bGit(?:Hub|Lab)?\b|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查|测试|模板|部署|预发)/i,
+    PR: /(?:\bGit(?:Hub|Lab)?\b|Pull\s+Request|PR\s*(?:由\s*CI|关闭|预览)|关闭\s*PR|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查|测试|模板|部署|预发)/i,
     QA: /(?:质量|验收|测试|环境|部署|生产)/i,
     AD: /(?:Active Directory|Microsoft\s*AD|Windows|微软|目录|域控|域名加入|加入域)/i,
     CA: /(?:Certificate Authority|certificate|证书|CA\s*签发|私有\s*CA)/i,
@@ -337,6 +343,7 @@
       const left = text.slice(low,start).split(/[\n。；！？]/).at(-1);
       const right = text.slice(end,high).split(/[\n。；！？]/)[0];
       const context = left+term+right;
+      if (term === 'DSN' && !/(?:数据库|数据源|\bODBC\b|\bJDBC\b|连接串|连接字符串|Data Source Name)/i.test(text.slice(Math.max(0,start-64),end+48))) continue;
       if (usedContext[term] && !usedContext[term].test(context)) continue;
       if (term === 'MAC') {
         const physical = /^\s*(?:地址|Address)/i.test(right);
