@@ -24,3 +24,6 @@
 .practice #round-history-more{margin-top:.65rem}
 .practice #round-question,#round-result{scroll-margin-top:1rem}
 .practice :is(#previous,#next){min-height:44px}
+
+/* The longer professional-exam task labels must not widen the mobile page. */
+.practice .practice-controls>label{min-width:0;max-width:100%}

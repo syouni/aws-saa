@@ -7,6 +7,7 @@
 | [SAA 教程](saa.html) / [日常刷题](practice.html) | 分章学习、选范围练习、复习错题和看逐项解析 |
 | [SAA 考纲覆盖](saa-coverage.html) / [SAA 固定模考](mock.html) | 按官方任务查代表题；按卷限时练习 |
 | [DVA 教程](track.html?course=dva) / [DVA 刷题](track-practice.html?course=dva) | 同一路由的 `course` 可换成 `sap` 或 `dop`；旧版 `view=practice` 链接继续可用 |
+| [DVA 考纲](track-coverage.html?course=dva) / [SAP 考纲](track-coverage.html?course=sap) / [DOP 考纲](track-coverage.html?course=dop) | 分别按 12 / 21 / 19 项官方任务打开已复核的代表题，不表示旧题已全部校订 |
 | [Tailwind 样式](tailwind.html) | 查看站点使用的工具类与示例 |
 
 GitHub Pages 发布静态前端，不需要应用服务器。教程用 Vue 3 / Arco Design Vue；刷题主要由 `practice.js`、`practice-sampler.js` 和 `qa-explanation.js` 处理，`qa-glossary.js` 展开术语。Supabase 提供公开已发布题库、登录和仅账号本人可读写的进度。SAA 数据保存在 `saa_catalog_questions` / `saa_catalog_options`；其余考试在 `study_cert_questions`。各路线有少量本地备用题，不用它来代表完整线上题库。
@@ -60,6 +61,18 @@ node -e 'const p=require("./mock-paper-plan.json"); const c=require(process.argv
 ```
 
 `scripts/generate-mock-paper-plan.cjs` 校验 473 道原始建卷池及重叠约束；它不是每次改题都要运行的发布生成任务。若后来再新增练习，应先确认脚本的输入仍只认 v1 建卷池。
+
+## 更新 DVA / SAP / DOP 题库
+
+1. 从目标环境导出对应考试当前公开活动题，包含 `id,domain,prompt,choices,correct,explanation,exam_style_reviewed,option_reasons,review_source`。不导出用户数据。确认准备修改的是正确版本，保存留作比较。
+2. 新批次以 JSON 列表准备，至少含 `id`、`domain`、`prompt`、`choices`、从 0 起算的 `correct`、`explanation`、`option_reasons`、`review_source`；换题时附 `replaces`。把每一项的考纲任务和专业复核证据留在校订记录中。改动后把实际复核过且发布中的代表题 ID 更新到 `qa-coverage-<course>.json`；不确定的考点留空，不猜。
+3. 生成需要审核的增量 SQL、归档和预期活动目录：
+
+   ```sh
+   node scripts/prepare-track-editorial.cjs dva before.json edits.json qa-archive-dva.json /tmp/dva-wave
+   ```
+
+   脚本会拒绝复用已出现的 ID、选项集合和题干，保留原题与历史引用。用预期活动目录逐行和发布结果比对，校验覆盖映射只指向已复核活动题。版本变更时同步更新 `track-coverage.js`（考纲）和 `practice.js`（归档）的资源版本，以及各 HTML/加载器的引用。第一次三门联合批次为 `supabase-study-track-editorial-wave1.sql`。
 
 ## 数据迁移、上线及回滚
 

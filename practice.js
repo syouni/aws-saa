@@ -10,7 +10,7 @@
   }));
   let bank = fallbackBank;
   let saaCatalogOnline = false;
-  const guideGroups=new Map((!study && Array.isArray(window.SAA_COVERAGE) ? window.SAA_COVERAGE : [])
+  const guideGroups=new Map((study ? study.coverage || [] : Array.isArray(window.SAA_COVERAGE) ? window.SAA_COVERAGE : [])
     .flatMap(d=>d.tasks.map(t=>['guide-'+t.id.replace('.','-'),t])));
   const archivedSaaIds = new Set(['saa-v1-053','saa-v1-054','saa-v1-055']);
   const archive=new Map();
@@ -53,8 +53,8 @@
   function matchesGroup(q, group) {
     if (group === 'all') return true;
     if (group === 'exam-reviewed') return q.exam_style_reviewed===true;
-    if (!study && group.startsWith('guide-')) {
-      return guideGroups.get(group)?.ids.includes(Number(q.id.slice(-3))) || false;
+    if (group.startsWith('guide-')) {
+      return guideGroups.get(group)?.ids.includes(study ? q.id : Number(q.id.slice(-3))) || false;
     }
     if (study) return q.domain === group;
     if (group === 'new') return addedScenario(q);
@@ -67,7 +67,7 @@
   const track = study?.slug || 'saa';
   async function loadArchive() {
     try {
-      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'1'),{signal:AbortSignal.timeout(5000)});
+      const r=await fetch('./qa-archive-'+track+'.json?v='+(track==='saa'?'4':'2'),{signal:AbortSignal.timeout(5000)});
       if(!r.ok)return;
       const rows=await r.json();
       if(!Array.isArray(rows))return;
@@ -677,15 +677,14 @@
     if(guideGroups.size) {
       const group=document.createElement('optgroup');
       group.label='按官方考纲任务练习';
-      for(const [k,t] of guideGroups) group.append(new Option(t.id+' '+t.title,k));
+      for(const [k,t] of guideGroups) if(t.ids.length) group.append(new Option(t.id+' '+t.title,k));
       categorySelect.append(group);
     }
     for (const option of categorySelect.options) {
       option.disabled = !bank.some(q => matchesGroup(q,option.value));
     }
     categorySelect.disabled = !onlineCatalog && !study;
-    el('catalog-status').textContent = onlineCatalog ? ('已载入 '+bank.length+' 道原创题。'+(!study
-      ? ' 其中 '+bank.filter(q=>window.StudyQaExplanation?.validReasons(q)).length+' 道有逐项解析。' : '')) :
+    el('catalog-status').textContent = onlineCatalog ? ('已载入 '+bank.length+' 道原创题。 其中 '+bank.filter(q=>window.StudyQaExplanation?.validReasons(q)).length+' 道有逐项解析。') :
       (study?'数据库题库暂时连不上，正在使用这条路线的本站题库。':'完整题库暂时连不上，先练本地基础题。刷新页面可重试。');
     el('qa-reviewed-note').hidden=!bank.some(q=>q.exam_style_reviewed===true);
     catalogReady=true;

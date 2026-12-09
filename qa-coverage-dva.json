@@ -1,0 +1,149 @@
+{
+  "slug": "dva",
+  "domains": [
+    {
+      "id": "development",
+      "source": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain1.html",
+      "tasks": [
+        {
+          "id": "1.1",
+          "title": "开发 AWS 应用代码",
+          "skills": "解耦、同步与异步、带退避重试、API 结构转换、SDK、流式数据、序列化、事件驱动，以及 AI 辅助开发和托管 AI 服务。",
+          "ids": [
+            "dva-v1-641",
+            "dva-v1-642",
+            "dva-v1-643"
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "开发 AWS Lambda 代码",
+          "skills": "私网资源访问、函数运行配置、事件生命周期与错误处理、事件源映射及目标。",
+          "ids": [
+            "dva-v1-644",
+            "dva-v1-645",
+            "dva-v1-646"
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "开发中使用数据存储",
+          "skills": "生命周期、按访问模式选存储及缓存、DynamoDB 键索引、强一致和读取方式。",
+          "ids": [
+            "dva-v1-647",
+            "dva-v1-648",
+            "dva-v1-649"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "source": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain2.html",
+      "tasks": [
+        {
+          "id": "2.1",
+          "title": "实现身份认证和授权",
+          "skills": "联合身份、细粒度权限、服务调用签名、短时预签名 URL、角色和资源策略、角色承担。",
+          "ids": [
+            "dva-v1-650",
+            "dva-v1-651",
+            "dva-v1-652"
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "实现加密并管理敏感数据",
+          "skills": "传输与静态加密、证书及开发密钥、客户端与服务端加密、KMS、敏感信息掩码与秘密管理。",
+          "ids": [
+            "dva-v1-653",
+            "dva-v1-654",
+            "dva-v1-655"
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "识别和缓解集成 AI 的安全风险",
+          "skills": "模型调用权限、隐私控制、输入输出过滤、不可信数据与工具权限隔离、审批与日志。",
+          "ids": [
+            "dva-v1-656",
+            "dva-v1-657",
+            "dva-v1-658"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deployment",
+      "source": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain3.html",
+      "tasks": [
+        {
+          "id": "3.1",
+          "title": "准备部署制品",
+          "skills": "依赖、ECR 镜像和版本管理、代码仓库、环境配置及 API Gateway 阶段和端点。",
+          "ids": [
+            "dva-v1-659",
+            "dva-v1-660",
+            "dva-v1-661"
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "在 AWS 环境实现并自动化测试",
+          "skills": "本地与云端测试、外部接口替身、事件样例、测试环境，以及用 AI 辅助测试。",
+          "ids": [
+            "dva-v1-662",
+            "dva-v1-663",
+            "dva-v1-664"
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "通过 AWS CI/CD 部署代码",
+          "skills": "Lambda 打包、ECS/EKS 部署、IaC、CodeDeploy、流水线、发布策略与回滚、源码版本与 AI 辅助。",
+          "ids": [
+            "dva-v1-665",
+            "dva-v1-666",
+            "dva-v1-667"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "source": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain4.html",
+      "tasks": [
+        {
+          "id": "4.1",
+          "title": "参与根因分析",
+          "skills": "排查代码与集成、解释指标日志追踪、查询日志、部署错误追踪，以及验证 AI 排查建议。",
+          "ids": [
+            "dva-v1-668",
+            "dva-v1-669",
+            "dva-v1-670"
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "实践日志、监控与可观察性",
+          "skills": "结构化日志、自定义指标、通知、分布式追踪、应用健康与就绪检测。",
+          "ids": [
+            "dva-v1-671",
+            "dva-v1-672",
+            "dva-v1-673"
+          ]
+        },
+        {
+          "id": "4.3",
+          "title": "使用 AWS 功能优化应用",
+          "skills": "计算和并发、应用消息、缓存、定位瓶颈，用 AI 辅助提出和测试优化。",
+          "ids": [
+            "dva-v1-674",
+            "dva-v1-675",
+            "dva-v1-676"
+          ]
+        }
+      ]
+    }
+  ]
+}

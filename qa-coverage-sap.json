@@ -1,0 +1,257 @@
+{
+  "slug": "sap",
+  "exam": "SAP-C03",
+  "officialSince": "2026-11-17",
+  "officialGuide": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/",
+  "officialFormat": {
+    "total": 75,
+    "scored": 65,
+    "unscored": 10,
+    "minutes": 180,
+    "minimumScaledScore": 750
+  },
+  "domains": [
+    {
+      "id": "cloud",
+      "source": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html",
+      "tasks": [
+        {
+          "id": "1.1",
+          "title": "设计专为云构建的架构",
+          "skills": "选择应用拓扑、容器、事件工作流、长连接、存储与租户隔离。",
+          "ids": [
+            "sap-v1-602",
+            "sap-v1-603",
+            "sap-v1-623"
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "在架构中集成 AI 和 ML 服务",
+          "skills": "区分检索、推理和工具调用，并处理端点、知识库与长任务。",
+          "ids": [
+            "sap-v1-624",
+            "sap-v1-645"
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "设计混合云集成模式",
+          "skills": "划分本地与云数据面、控制面、连接和同步约束。",
+          "ids": [
+            "sap-v1-641",
+            "sap-v1-642"
+          ]
+        },
+        {
+          "id": "1.4",
+          "title": "设计网络架构",
+          "skills": "处理网络隔离、寻址、混合解析、专线及 IPv6 迁移。",
+          "ids": [
+            "sap-v1-601",
+            "sap-v1-622",
+            "sap-v1-643"
+          ]
+        },
+        {
+          "id": "1.5",
+          "title": "设计数据、存储和数据库架构",
+          "skills": "按查询、流式处理、事务、共享和延迟选择数据结构和托管服务。",
+          "ids": [
+            "sap-v1-604",
+            "sap-v1-621",
+            "sap-v1-644"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "source": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "tasks": [
+        {
+          "id": "2.1",
+          "title": "设计身份安全架构",
+          "skills": "工作负载和人员身份、跨账户短凭证与最小权限。",
+          "ids": [
+            "sap-v1-605",
+            "sap-v1-606",
+            "sap-v1-626",
+            "sap-v1-650"
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "实施加密和密钥管理策略",
+          "skills": "选择 KMS 信任与密钥模式，区分用途、轮换、驻留和验证。",
+          "ids": [
+            "sap-v1-628",
+            "sap-v1-646"
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "设计多账户监管和合规性解决方案",
+          "skills": "组织边界、预防与侦测控制、委派和跨账户资源治理。",
+          "ids": [
+            "sap-v1-625",
+            "sap-v1-649"
+          ]
+        },
+        {
+          "id": "2.4",
+          "title": "设计满足合规要求的架构",
+          "skills": "数据驻留、证据收集、合规范围和服务风险评估。",
+          "ids": [
+            "sap-v1-608",
+            "sap-v1-627",
+            "sap-v1-648"
+          ]
+        },
+        {
+          "id": "2.5",
+          "title": "设计安全与负责任的 AI 控制措施",
+          "skills": "模型输入输出保护、工具授权、人工审批和隐私审计。",
+          "ids": [
+            "sap-v1-607",
+            "sap-v1-647"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "source": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html",
+      "tasks": [
+        {
+          "id": "3.1",
+          "title": "基于 AWS 定价模式设计架构",
+          "skills": "按工作负载评估长期承诺、按需、可回收计算、实例架构与推理批次。",
+          "ids": [
+            "sap-v1-609",
+            "sap-v1-612",
+            "sap-v1-654"
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "优化数据传输和网络成本",
+          "skills": "比较实际接入、跨区传输、镜像、缓存、跨区推理的成本和约束。",
+          "ids": [
+            "sap-v1-611",
+            "sap-v1-629",
+            "sap-v1-652"
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "设计成本分配和可见性解决方案",
+          "skills": "验证账单维度、标签、共享费用分摊、预算、异常与审计。",
+          "ids": [
+            "sap-v1-651",
+            "sap-v1-655"
+          ]
+        },
+        {
+          "id": "3.4",
+          "title": "优化存储和数据库成本",
+          "skills": "比较 I/O、吞吐、保留、可检索性以及热冷分层的总账。",
+          "ids": [
+            "sap-v1-610",
+            "sap-v1-630",
+            "sap-v1-631",
+            "sap-v1-632",
+            "sap-v1-653"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resilience",
+      "source": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "tasks": [
+        {
+          "id": "4.1",
+          "title": "使用 AWS 框架设计迁移策略",
+          "skills": "以依赖、切换、回退、数据库与文件迁移能力编排迁移波次。",
+          "ids": [
+            "sap-v1-613",
+            "sap-v1-616",
+            "sap-v1-656",
+            "sap-v1-660"
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "设计灾难恢复架构",
+          "skills": "围绕 RTO/RPO 验证跨区复制、切换、回切与备用容量。",
+          "ids": [
+            "sap-v1-614",
+            "sap-v1-633",
+            "sap-v1-634",
+            "sap-v1-636",
+            "sap-v1-657",
+            "sap-v1-659"
+          ]
+        },
+        {
+          "id": "4.3",
+          "title": "设计满足业务连续性与韧性的方案",
+          "skills": "保护备份、验证恢复、隔离故障域并按实际影响演练。",
+          "ids": [
+            "sap-v1-615",
+            "sap-v1-635",
+            "sap-v1-658"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "source": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html",
+      "tasks": [
+        {
+          "id": "5.1",
+          "title": "设计基础设施即代码",
+          "skills": "模板验证、变更预检、漂移和多账户安全推广。",
+          "ids": [
+            "sap-v1-637",
+            "sap-v1-640",
+            "sap-v1-661"
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "设计 CI/CD 和 DevSecOps 管道",
+          "skills": "制品扫描、签名、兼容性、跨账户晋级、灰度和回退。",
+          "ids": [
+            "sap-v1-617",
+            "sap-v1-618",
+            "sap-v1-619",
+            "sap-v1-620",
+            "sap-v1-662"
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "设计可观测性和监控解决方案",
+          "skills": "真实用户、合成探测、分布式追踪、安全日志和模型质量评估。",
+          "ids": [
+            "sap-v1-638",
+            "sap-v1-663",
+            "sap-v1-664"
+          ]
+        },
+        {
+          "id": "5.4",
+          "title": "设计操作自动化和韧性系统",
+          "skills": "审批、幂等运行手册、自愈、伸缩和受控维护。",
+          "ids": [
+            "sap-v1-639",
+            "sap-v1-665"
+          ]
+        }
+      ]
+    }
+  ]
+}

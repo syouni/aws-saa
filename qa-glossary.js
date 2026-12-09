@@ -4,6 +4,24 @@
 // track glossaries and the abbreviations actually used in the question bank.
 (function () {
   const records = [
+    {"term":"AAAA","full":"IPv6 Address Record (DNS AAAA)","zh":"IPv6 地址记录"},
+    {"term":"ACK","full":"Acknowledgment","zh":"确认应答"},
+    {"term":"CSRF","full":"Cross-Site Request Forgery","zh":"跨站请求伪造"},
+    {"term":"DoH","full":"DNS over HTTPS","zh":"通过 HTTPS 传送 DNS 查询"},
+    {"term":"GC","full":"Garbage Collection","zh":"垃圾回收"},
+    {"term":"JRE","full":"Java Runtime Environment","zh":"Java 运行时环境"},
+    {"term":"MAC","full":"Message Authentication Code","zh":"消息认证码"},
+    {"term":"MD5","full":"MD5 Message-Digest Algorithm","zh":"MD5 消息摘要算法"},
+    {"term":"ML-DSA","full":"Module-Lattice-Based Digital Signature Algorithm","zh":"基于模格的数字签名算法"},
+    {"term":"ML-KEM","full":"Module-Lattice-Based Key-Encapsulation Mechanism","zh":"基于模格的密钥封装机制"},
+    {"term":"MRSC","full":"Multi-Region Strong Consistency","zh":"多区域强一致性"},
+    {"term":"PR","full":"Pull Request","zh":"拉取请求（合并提议）"},
+    {"term":"QA","full":"Quality Assurance","zh":"质量保证及测试验收环境"},
+    {"term":"RUM","full":"Real User Monitoring","zh":"真实用户监控"},
+    {"term":"XML","full":"Extensible Markup Language","zh":"可扩展标记语言"},
+    {"term":"mTLS","full":"Mutual Transport Layer Security","zh":"双向传输层安全认证"},
+    {"term":"p95","full":"95th Percentile","zh":"第 95 百分位数"},
+    {"term":"p99","full":"99th Percentile","zh":"第 99 百分位数"},
     {"term":"SPICE","full":"Super-fast, Parallel, In-memory Calculation Engine","zh":"Quick Sight 的高速并行内存计算引擎"},
     {"term":"GWLB","full":"Gateway Load Balancer","zh":"网关负载均衡器"},
     {"term":"GWLBE","full":"Gateway Load Balancer Endpoint","zh":"网关负载均衡端点"},
@@ -270,8 +288,13 @@
     ['rds','RDS'], ['kms','KMS'], ['ecs','ECS'], ['eks','EKS'], ['ecr','ECR'],
     ['sqs','SQS'], ['sns','SNS'], ['waf','WAF'], ['http','HTTP'], ['https','HTTPS'],
     ['IAC','IaC'], ['IDP','IdP'], ['DDOS','DDoS'], ['AZs','AZ'],
+    ['AWS_IAM','IAM'], ['HTTPCode_ELB_5XX_Count','ELB'], ['HTTPCode_ELB_4XX_Count','ELB'],
+    ['P95','p95'], ['P99','p99'], ['MTLS','mTLS'],
   ]);
   const usedContext = {
+    AAAA: /(?:DNS|Route\s*53|Alias|IPv6|AAAA\s*记录)/i,
+    PR: /(?:\bGit(?:Hub|Lab)?\b|代码|仓库|提交|流水线|合并|拉取请求|评审|覆盖率|标识|环境|缺陷|回归|用例|代码审查)/i,
+    QA: /(?:质量|验收|测试|环境|部署|生产)/i,
     AD: /(?:Active Directory|Microsoft\s*AD|Windows|微软|目录|域控|域名加入|加入域)/i,
     CA: /(?:Certificate Authority|certificate|证书|CA\s*签发|私有\s*CA)/i,
     CD: /(?:流水线|发布|部署|交付|构建|CodePipeline|Continuous Delivery)/i,
@@ -291,11 +314,18 @@
       let row = entries.get(term);
       // Infer RAM only close to the occurrence, not from an unrelated option.
       const start = match.index;
-      const low = Math.max(0, start-48), high = start+term.length+56;
+      const end = start + match[1].length;
+      const low = Math.max(0, start-48), high = end+56;
       const left = text.slice(low,start).split(/[\n。；！？]/).at(-1);
-      const right = text.slice(start+term.length,high).split(/[\n。；！？]/)[0];
+      const right = text.slice(end,high).split(/[\n。；！？]/)[0];
       const context = left+term+right;
       if (usedContext[term] && !usedContext[term].test(context)) continue;
+      if (term === 'MAC') {
+        const physical = /^\s*(?:地址|Address)/i.test(right);
+        const auth = /(?:消息认证|报文认证|共享(?:密钥|秘密)|消息完整性|HMAC|数字签名|验证者)/i.test(context);
+        if (!physical && !auth) continue;
+        if (physical) row = {term,full:'Media Access Control',zh:'媒体访问控制（MAC 地址）'};
+      }
       if (term === 'RAM') {
         const awsService = /AWS\s+$/i.test(left) || /^\s*(?:（|\()?Resource Access Manager\b/i.test(right) ||
           /^(?:\s*[（(]?\s*资源访问管理器|\s*共享|\s*负责共享)/.test(right) ||
