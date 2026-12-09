@@ -332,8 +332,10 @@
     if(!activeRound || !state.current) return;
     if(delta===1 && !activeRound.answers[activeRound.index]) {
       // Submitting must never skip the explanation, including after the final question.
-      if(recordAnswer())el(modernPractice?'feedback':'qa-answer-status').scrollIntoView({block:'start'});
-      else el('round-warning').scrollIntoView({block:'nearest'});
+      if(recordAnswer()) {
+        if(modernPractice) focusSection('saa-feedback-title','feedback');
+        else el('qa-answer-status').scrollIntoView({block:'start'});
+      } else el('round-warning').scrollIntoView({block:'nearest'});
       return;
     }
     if(delta===1 && activeRound.index===activeRound.ids.length-1) {finishRound();return;}

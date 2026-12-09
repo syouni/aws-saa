@@ -175,6 +175,36 @@ def run_signed_in_history(browser, width=390):
     print(f"SAA signed-in: loading, failure, confirmed empty, recovery passed ({width}px, offline)")
 
 
+def run_keyboard_feedback(browser, width):
+    blocked = []
+    with browser.new_context(viewport={"width": width, "height": 840}) as context:
+        context.route("**/*", lambda route: intercept(route, blocked))
+        # This fallback question includes an inline explanation disclosure.
+        context.add_init_script(GUEST_SDK + '\nMath.random=()=>0.824;')
+        page = context.new_page()
+        page.goto(ORIGIN + "/practice.html")
+        next_button = page.locator("#next")
+        page.locator("#round-start").press("Enter")
+        page.locator('input[name="choice"]').first.focus()
+        page.keyboard.press("Space")
+        page.keyboard.press("Tab")
+        expect(next_button).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#saa-feedback-title")).to_be_focused()
+        controls = page.locator("#feedback").locator("a[href], summary, button")
+        assert controls.count() >= 1
+        page.keyboard.press("Tab")
+        expect(controls.first).to_be_focused()
+        for _ in range(controls.count()):
+            page.keyboard.press("Tab")
+        expect(next_button).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#question-title")).to_be_focused()
+        expect(page.locator("#counter")).to_contain_text("第 2 / 20 题")
+    assert not blocked, f"SAA keyboard: unexpected requests blocked {blocked}"
+    print(f"SAA keyboard: answer → explanation controls → next question passed ({width}px, offline)")
+
+
 def main():
     executable = os.environ.get("BROWSER_EXECUTABLE")
     with sync_playwright() as playwright:
@@ -183,6 +213,7 @@ def main():
                 run_track(browser, track, width)
             for width in (390, 1280):
                 run_signed_in_history(browser, width)
+                run_keyboard_feedback(browser, width)
 
 
 if __name__ == "__main__":

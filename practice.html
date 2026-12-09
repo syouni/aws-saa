@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=16">
+  <link rel="stylesheet" href="./saa-practice.css?v=17">
   <script defer src="./qa-glossary.js?v=9"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-bank.js?v=2"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
-  <script defer src="./practice.js?v=32"></script>
+  <script defer src="./practice.js?v=33"></script>
   <script defer src="./exam-nav.js?v=4"></script>
 </head>
 <body class="saa-practice-page">
@@ -99,7 +99,7 @@
             <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
             <div id="feedback" class="feedback" hidden>
               <div class="saa-feedback-summary">
-                <span class="saa-feedback-caption">答题结果</span>
+                <h3 id="saa-feedback-title" class="saa-feedback-caption" tabindex="-1">答题结果</h3>
                 <p id="qa-answer-status" class="qa-answer-status" role="status"></p>
               </div>
               <div class="saa-feedback-analysis">

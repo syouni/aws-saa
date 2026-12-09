@@ -224,7 +224,8 @@
   border-radius: 7px 7px 0 0; border-bottom: 1px solid var(--grade-edge);
   padding: 9px 14px; background: var(--grade-surface); color: var(--grade);
 }
-.saa-feedback-caption { font-size: .8rem; font-weight: 680; }
+.saa-feedback-caption { margin: 0; font-size: .8rem; font-weight: 680; }
+.saa-feedback-caption:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 .saa-practice-page .practice .qa-answer-status { margin: 0; color: var(--grade); font-size: 1.05rem; }
 .saa-feedback-analysis { padding: 12px 14px 14px; }
 .saa-feedback-analysis > h3 { margin: 0; font-size: .85rem; color: var(--dim); }
