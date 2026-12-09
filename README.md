@@ -61,6 +61,16 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 打开 `http://127.0.0.1:8080/`。不要用 `file://` 打开动态刷题页。默认配置读取线上公开题库；本地开发不要用生产账号测试写操作，需测试登录、同步或迁移时换隔离 Supabase 项目和测试账号。
 
+改共享练习脚本或页面的答题控件后，建议再跑一次四路线浏览器冒烟测试。它拦截外部请求并使用仓库自带的备用题，不访问线上账户或写入进度。需要 Node、Python 3.10+ 和 Playwright：
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/practice-ui-smoke.py
+```
+
+已有 Chromium 可通过 `BROWSER_EXECUTABLE` 指定。四门都走完 20 题、交卷和历史回看，单元测试仍用上面的 Node 命令。
+
 修改 Tailwind 源样式时才需要构建；保留 `tw:` 前缀和无 Preflight 的配置，不全局重置 Arco：
 
 ```sh
