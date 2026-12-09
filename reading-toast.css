@@ -1,0 +1,42 @@
+.reading-toast{
+  position:fixed;
+  z-index:60;
+  inset-inline-end:max(1rem,env(safe-area-inset-right,0px));
+  bottom:calc(max(1rem,env(safe-area-inset-bottom,0px)) + 3.35rem);
+  box-sizing:border-box;
+  max-inline-size:calc(100% - 2rem);
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  padding:.68rem .85rem;
+  border:1px solid #466259;
+  border-radius:.8rem;
+  background:#152c25;
+  color:#f3fff8;
+  box-shadow:0 8px 24px #10221d40;
+  line-height:1.35;
+  pointer-events:none;
+}
+
+.reading-toast:empty{
+  padding:0;
+  border:0;
+  box-shadow:none;
+}
+
+.reading-toast-icon{
+  display:grid;
+  flex:none;
+  place-items:center;
+  inline-size:1.45rem;
+  block-size:1.45rem;
+  border-radius:999px;
+  background:#c3eedb;
+  color:#173e31;
+  font-size:.94rem;
+  font-weight:700;
+}
+
+.reading-toast strong,.reading-toast small{display:block;}
+.reading-toast strong{font-size:.875rem;}
+.reading-toast small{margin-block-start:.13rem;color:#d1e9de;font-size:.75rem;}

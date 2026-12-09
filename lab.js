@@ -85,8 +85,11 @@
             byId('glossary-search')?.focus();
           },
           toggleRead(id){
-            this.read=this.read.includes(id)?this.read.filter(x=>x!==id):[...this.read,id];
-            try{localStorage.setItem(readingKey,JSON.stringify(this.read));}catch{}
+            const marked=!this.read.includes(id);
+            this.read=marked?[...this.read,id]:this.read.filter(x=>x!==id);
+            let saved=false;
+            try{localStorage.setItem(readingKey,JSON.stringify(this.read));saved=true;}catch{}
+            window.studyLabReadingFeedback?.(marked,saved);
           }
         }
       });

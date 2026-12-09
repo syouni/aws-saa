@@ -22,6 +22,25 @@
   prefer.addEventListener('change',reflect);
   window.addEventListener('storage',e=>{if(e.key===themeKey){memoryTheme=null;reflect();}});
   reflect();
+  const toast=document.getElementById('reading-toast');
+  let toastTimer;
+  function readingFeedback(marked,saved){
+    if(!toast)return;
+    clearTimeout(toastTimer);
+    const icon=document.createElement('span'), message=document.createElement('span');
+    const title=document.createElement('strong'), detail=document.createElement('small');
+    icon.className='reading-toast-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent=saved?'✓':'!';
+    title.textContent=saved?'阅读记录已更新':'阅读记录未保存';
+    detail.textContent=saved
+      ? (marked?'已标记为已读':'已取消已读')+' · 仅当前浏览器'
+      : '浏览器无法保存，刷新后不会保留。';
+    message.append(title,detail);
+    toast.replaceChildren(icon,message);
+    toastTimer=setTimeout(()=>toast.replaceChildren(),2700);
+  }
+  if(toast)window.studyLabReadingFeedback=readingFeedback;
   if(document.body.dataset.readingCourse!=='saa')return;
   const key='study-lab:read:v1:saa';
   let read=[];
@@ -32,7 +51,15 @@
     const section=document.getElementById(id);if(!section)continue;
     const b=document.createElement('button');b.type='button';b.className='saa-mark';
     function reflectMark(){b.textContent=done.has(id)?'已读 · 点此取消':'标记这章已读';b.setAttribute('aria-pressed',String(done.has(id)));}
-    b.addEventListener('click',()=>{if(done.has(id))done.delete(id);else done.add(id);try{localStorage.setItem(key,JSON.stringify([...done]));}catch{};reflectMark();progressText();});
+    b.addEventListener('click',()=>{
+      const marked=!done.has(id);
+      if(marked)done.add(id);else done.delete(id);
+      let saved=false;
+      try{localStorage.setItem(key,JSON.stringify([...done]));saved=true;}catch{}
+      reflectMark();
+      progressText();
+      readingFeedback(marked,saved);
+    });
     reflectMark();section.append(b);
   }
   progressText();
