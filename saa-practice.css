@@ -6,6 +6,7 @@
   --primary-hover: #19448f; --chip: #eaf0fc; --subtle: #f1f4f9;
   --good: #286448; --good-surface: #eff8f3; --good-edge: #9cc8b0;
   --bad: #a63434; --bad-surface: #fcf1f0; --bad-edge: #e0afa9;
+  --notice: #624715; --notice-surface: #fff8e8; --notice-edge: #e4c999;
   background: var(--bg); min-height: 100vh;
 }
 .saa-practice-page[data-study-dark] {
@@ -15,6 +16,7 @@
   --primary-hover: #4274d6; --chip: #233859; --subtle: #1d2a3f;
   --good: #94dbb2; --good-surface: #1b332e; --good-edge: #497962;
   --bad: #ffaaa2; --bad-surface: #392b34; --bad-edge: #945c61;
+  --notice: #f1d49a; --notice-surface: #302b21; --notice-edge: #7f673f;
 }
 .saa-practice-page a { color: var(--accent); text-underline-offset: .2em; }
 .saa-practice-page .wrap { width: min(calc(100% - 48px), 1270px); }
@@ -97,6 +99,12 @@
 .saa-practice-page :is(.saa-section-header,.saa-summary,.saa-history,.saa-resources) h2 { font-size: 1.06rem; margin: 0; }
 .saa-section-note { color: var(--dim); font-size: .8rem; }
 .saa-setup-body { padding: 16px 20px 13px; }
+.saa-catalog-notice {
+  margin: 0 0 11px; padding: 8px 11px; border: 1px solid var(--notice-edge);
+  border-radius: 7px; background: var(--notice-surface); color: var(--notice);
+  font-size: .87rem; overflow-wrap: anywhere;
+}
+.saa-practice-page .saa-catalog-notice #catalog-status { margin: 3px 0 0; color: inherit; }
 .saa-setup .practice-controls.saa-selects {
   display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 11px; margin-top: 0; align-items: end;
