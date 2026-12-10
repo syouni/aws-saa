@@ -29,7 +29,7 @@
       url.hash = item.id;
       link.href = url;
       title.textContent = item.title;
-      caption.textContent = exam[item.course] + ' · 上次打开的章节';
+      caption.textContent = exam[item.course] + ' · 上次读到的章节';
       detail.textContent = '只记录本机打开的章节，不影响账号进度。';
       verb.textContent = '继续学习';
     };
@@ -41,24 +41,58 @@
   if (!document.body.classList.contains('study-reader')) return;
   const course = document.body.dataset.readingCourse || current.searchParams.get('course') || 'dva';
   if (!validCourse(course)) return;
+  let scrollTimer, lastRecorded;
+  const rememberChapter = chapter => {
+    const id = chapter.id;
+    if (id === lastRecorded) return;
+    const title = chapter.querySelector('h2')?.textContent.trim();
+    if (!title || title.length > 120) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ course, id, title }));
+      lastRecorded = id;
+    } catch {}
+  };
+  const outlineLink = id => validId(id) ? document.querySelector('.reader-outline a[href="#' + id + '"]') : null;
   const updateChapter = () => {
     const id = location.hash.slice(1);
     document.querySelector('.reader-outline a[aria-current="location"]')?.removeAttribute('aria-current');
     document.querySelector('.reader-article [data-study-selected]')?.removeAttribute('data-study-selected');
     if (!validId(id)) return false;
     const chapter = document.getElementById(id);
-    const link = document.querySelector('.reader-outline a[href="#' + id + '"]');
+    const link = outlineLink(id);
     if (!chapter || !link) return false;
     link.setAttribute('aria-current', 'location');
     chapter.setAttribute('data-study-selected', '');
-    const title = chapter.querySelector('h2')?.textContent.trim();
+    clearTimeout(scrollTimer);
     // The optional non-chapter course overview is highlighted, but not saved as progress.
-    if (title && title.length <= 120) {
-      try { localStorage.setItem(storageKey, JSON.stringify({ course, id, title })); } catch {}
-    }
+    rememberChapter(chapter);
     return true;
   };
   addEventListener('hashchange', updateChapter);
+  // Scrolling through the article without using the outline should also leave a
+  // local bookmark. Sample once after the scroll settles, not on every frame.
+  const rememberVisibleChapter = () => {
+    if (document.visibilityState !== 'visible' || scrollY < 32) return;
+    const anchor = location.hash.slice(1);
+    const explicit = outlineLink(anchor) && document.getElementById(anchor);
+    if (explicit && Math.abs(explicit.getBoundingClientRect().top) < Math.min(180, innerHeight * .25)) return;
+    const top = innerHeight * .12, bottom = innerHeight * .76;
+    let best, coverage = Math.min(120, innerHeight * .2);
+    for (const section of document.querySelectorAll('.reader-article > :is(section.unit,section.lab-chapter)[id]')) {
+      if (!outlineLink(section.id)) continue;
+      const rect = section.getBoundingClientRect();
+      const visible = Math.min(rect.bottom, bottom) - Math.max(rect.top, top);
+      if (visible > coverage) { best = section; coverage = visible; }
+    }
+    if (best) rememberChapter(best);
+  };
+  addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) lastRecorded = undefined;
+  });
+  addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(rememberVisibleChapter, 650);
+  }, {passive:true});
   if (!updateChapter() && validId(current.hash.slice(1))) {
     const root = document.querySelector('#study-main');
     if (root) {
