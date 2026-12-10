@@ -1,0 +1,30 @@
+name: Public catalog health
+
+on:
+  schedule:
+    - cron: '23 21 * * *' # 06:23 JST; GitHub may start later
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/catalog-health.yml'
+      - 'scripts/catalog-health.cjs'
+      - 'tests/catalog-health.test.cjs'
+      - 'practice-config.js'
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out the current revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Test the checker without using production
+        run: node --test tests/catalog-health.test.cjs
+      - name: Check all four published catalogs
+        run: node scripts/catalog-health.cjs
