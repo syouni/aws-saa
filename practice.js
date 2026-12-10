@@ -450,9 +450,12 @@
     el('round-history-empty').hidden=!authReady || records.length>0 || (!!state.user && !roundHistoryLoaded);
     if(historyRetry) historyRetry.hidden=!state.user || !roundSyncError;
     if(!rebuild) return;
-    const list=el('round-history-list');
+    const list=el('round-history-list'),more=el('round-history-more');
+    const focused=modernPractice ? document.activeElement : null;
+    const focusedRow=focused?.closest('#round-history-list > li');
+    const focusedRound=focusedRow?.firstElementChild.dataset.roundId;
     const existing=new Map([...list.children].map(li=>[li.firstElementChild.dataset.roundId,li]));
-    el('round-history-more').hidden=records.length<=historyLimit;
+    more.hidden=records.length<=historyLimit;
     const sorted=[...records].sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at)||b.round_id.localeCompare(a.round_id));
     const selected=new Set();
     for(const [i,record] of sorted.slice(0,historyLimit).entries()) {
@@ -494,6 +497,14 @@
       selected.add(li);
     }
     for(const li of [...list.children])if(!selected.has(li))li.remove();
+    // A newer synced result can push the focused round out of the current page.
+    if(focusedRound && document.activeElement===document.body){
+      const replacement=[...selected].find(li=>li.firstElementChild.dataset.roundId===focusedRound);
+      const target=(focused.isConnected?focused:replacement?.querySelector('summary'))
+        || (!more.hidden ? more : el('round-history-title'));
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest'});
+    }
   }
   function setupHistory() {
     completed=null;
