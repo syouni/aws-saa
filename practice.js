@@ -45,13 +45,16 @@
     accountPanel.open = true;
   }
   const accountPageLink = el('account-page-link');
-  if (accountPageLink) {
+  const updateAccountReturn = () => {
+    if (!accountPageLink) return;
     const currentPage = new URL(location.href);
     currentPage.searchParams.delete('account');
     const accountPage = new URL('./account.html', currentPage);
     accountPage.searchParams.set('return', currentPage.pathname + currentPage.search);
     accountPageLink.href = accountPage.href;
-  }
+  };
+  updateAccountReturn();
+  accountPageLink?.addEventListener('click', updateAccountReturn);
   const revealLegacyAccount = () => {
     if (location.hash === '#account-panel') {
       accountPanel.hidden = false;
@@ -228,6 +231,7 @@
       url.searchParams.set('set',category);
       url.searchParams.set('range',filter);
       history.replaceState(history.state,'',url);
+      updateAccountReturn();
     }
     restoreRange();
   }

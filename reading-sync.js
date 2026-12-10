@@ -46,6 +46,19 @@
     const login = document.createElement('a');
     login.href = loginHref;
     login.textContent = '登录后跨设备同步';
+    const accountPage = new URL('./account.html', location.href);
+    const target = new URL(login.href);
+    if (target.origin === accountPage.origin && target.pathname === accountPage.pathname && target.searchParams.has('return')) {
+      // The outline can change the fragment without remounting this login control.
+      const updateReturn = () => {
+        target.searchParams.set('return', location.pathname + location.search + location.hash);
+        login.href = target.href;
+      };
+      updateReturn();
+      addEventListener('hashchange', updateReturn);
+      addEventListener('pageshow', updateReturn);
+      login.addEventListener('click', updateReturn);
+    }
     const retry = document.createElement('button');
     retry.type = 'button'; retry.textContent = '重试同步';
     const transfer = document.createElement('button');
