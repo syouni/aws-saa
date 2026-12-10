@@ -21,10 +21,29 @@
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
   const state = { client: null, user: null, data: [], current: null, busy: false, epoch: 0 };
   let sdkLoad, rerun = false;
-  let authMode = new URLSearchParams(location.search).get('account') === 'register' ? 'signup' : 'login';
+  const accountRequest = new URLSearchParams(location.search).get('account');
+  let authMode = accountRequest === 'register' ? 'signup' : 'login';
   let authPending = false, signupEnabled;
   const accountPanel = el('account-panel');
-  if (authMode === 'signup' || location.hash === '#account-panel') accountPanel.open = true;
+  if (accountRequest === 'register' || accountRequest === 'login' || location.hash === '#account-panel') {
+    accountPanel.hidden = false;
+    accountPanel.open = true;
+  }
+  const accountPageLink = el('account-page-link');
+  if (accountPageLink) {
+    const currentPage = new URL(location.href);
+    currentPage.searchParams.delete('account');
+    const accountPage = new URL('./account.html', currentPage);
+    accountPage.searchParams.set('return', currentPage.pathname + currentPage.search);
+    accountPageLink.href = accountPage.href;
+  }
+  const revealLegacyAccount = () => {
+    if (location.hash === '#account-panel') {
+      accountPanel.hidden = false;
+      accountPanel.open = true;
+    }
+  };
+  addEventListener('hashchange', revealLegacyAccount);
   const key = user => prefix + (user?.id || 'guest');
   const read = user => {
     try { const raw = JSON.parse(localStorage.getItem(key(user)) || '[]'); return Array.isArray(raw) ? raw : []; }
@@ -569,6 +588,7 @@
     const user=state.user;
     const ready=!!state.client && !user;
     const registering = authMode === 'signup';
+    if (accountPageLink) accountPageLink.textContent = user ? '管理账号' : '登录 / 注册';
     el('account-summary').textContent = user ? '已登录 · 进度同步' : '登录 / 注册 · 同步进度';
     el('sign-in').hidden = !ready || registering;
     el('sign-up').hidden = !ready || !registering || signupEnabled !== true;
@@ -945,14 +965,25 @@
       describeAccount();
       if (authMode==='signup') void checkSignupEnabled();
       if (authLink.has('error_code') || authLink.has('error')) {
+        if (authLink.get('type') === 'signup' || authLink.get('error_code') === 'otp_expired') {
+          location.replace(new URL('./account.html?mode=login&notice=expired', location.href));
+          return;
+        }
+        accountPanel.hidden=false;
         accountPanel.open=true;
         el('auth-message').textContent='此验证链接无效或已过期。如果之前已完成验证，可以直接登录。';
         history.replaceState(null,'',location.pathname+location.search);
       }
       state.client.auth.onAuthStateChange((event,session)=>setTimeout(()=>{
+        const verifiedSignup = session?.user && authLink.get('type')==='signup' && ['SIGNED_IN','INITIAL_SESSION'].includes(event);
+        if (verifiedSignup && session.access_token && session.access_token === authLink.get('access_token')) {
+          location.replace(new URL('./account.html?verified=1', location.href));
+          return;
+        }
         acceptUser(session?.user || null);
         el('filter').disabled=false;
-        if (session?.user && authLink.get('type')==='signup' && ['SIGNED_IN','INITIAL_SESSION'].includes(event)) {
+        if (verifiedSignup) {
+          accountPanel.hidden=false;
           accountPanel.open=true;
           el('auth-message').textContent='邮箱已验证。可以开始刷题了。';
         }

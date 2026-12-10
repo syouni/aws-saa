@@ -91,7 +91,7 @@
       const vm = app.mount('#lab-app');
       reading = window.studyReadingProgress?.start({
         track:slug, chapterIds:course.chapters.map(c=>c.id), mount:byId('reading-sync'),
-        loginHref:practiceUrl+'#account-panel',
+        loginHref:'./account.html?mode=login&return='+encodeURIComponent(location.pathname+location.search+location.hash),
         onChange(read,ready){vm.read=read;vm.readingReady=ready;}
       });
       document.title='学习实验室 · '+course.exam+' · 中文教程';

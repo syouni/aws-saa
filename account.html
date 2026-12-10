@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>我的账号 · 学习实验室</title>
+<link rel="stylesheet" href="./study-design.css?v=2">
+<link rel="stylesheet" href="./account.css?v=1">
+<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script>
+<script defer src="./practice-config.js?v=2"></script>
+<script defer src="./account.js?v=1"></script>
+</head>
+<body class="study-shell account-page">
+<a class="study-skip" href="#account-main">跳到账号</a>
+<header class="study-top">
+  <div class="study-top-row">
+    <a class="study-brand" href="./" aria-label="学习实验室首页">
+      <span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span>
+      <span>学习实验室</span>
+    </a>
+  </div>
+</header>
+<main class="account-wrap" id="account-main">
+  <a id="account-back" class="account-back" href="./">返回学习实验室</a>
+  <section class="account-card" aria-labelledby="account-title">
+    <header class="account-intro">
+      <h1 id="account-title" tabindex="-1">我的账号</h1>
+      <p id="account-intro">管理登录与进度同步。</p>
+    </header>
+    <p id="account-status" role="status">正在确认登录状态…</p>
+    <noscript><p>请开启 JavaScript 后使用账号功能。</p></noscript>
+    <div id="account-access" hidden>
+      <div class="account-modes" role="group" aria-label="账号操作">
+        <a id="mode-login" href="./account.html?mode=login">登录</a>
+        <a id="mode-register" href="./account.html?mode=register">注册</a>
+      </div>
+      <form id="account-login" method="post" hidden>
+        <label for="login-email">邮箱</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        <label for="login-password">密码</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="account-primary">登录</button>
+      </form>
+      <form id="account-register" method="post" hidden>
+        <label for="register-email">邮箱</label>
+        <input id="register-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        <label for="register-password">密码</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <p class="account-hint">至少 8 个字符。注册后需验证邮箱。</p>
+        <button type="submit" class="account-primary">发送验证邮件</button>
+      </form>
+    </div>
+    <div id="account-member" hidden>
+      <dl class="account-facts">
+        <div><dt>邮箱</dt><dd id="account-email"></dd></div>
+        <div><dt>进度同步</dt><dd>已登录。阅读和刷题进度在各自的学习页面同步。</dd></div>
+      </dl>
+      <button type="button" class="account-secondary" id="account-logout">退出登录</button>
+    </div>
+    <button type="button" class="account-secondary" id="account-retry" hidden>重试连接</button>
+  </section>
+</main>
+</body>
+</html>

@@ -62,7 +62,7 @@
   }
   reading=window.studyReadingProgress?.start({
     track:'saa',chapterIds:[...marks.keys()],mount:document.getElementById('reading-sync'),
-    loginHref:'./practice.html#account-panel',
+    loginHref:'./account.html?mode=login&return='+encodeURIComponent(location.pathname+location.hash),
     onChange(ids,ready){
       const done=new Set(ids);
       if(progress){progress.hidden=false;progress.textContent='已读 '+done.size+'／'+marks.size+' 章';}

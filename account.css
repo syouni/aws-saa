@@ -1,0 +1,26 @@
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body.account-page{margin:0;color:var(--sd-ink);background:var(--sd-bg);font-size:1rem;line-height:1.65}
+.account-wrap{width:min(calc(100% - 2 * var(--sd-gutter)),38rem);margin:clamp(1.5rem,5vw,4rem) auto 3rem}
+.account-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:.65rem;color:var(--sd-accent);text-underline-offset:.25em;font-size:.9rem;font-weight:650}
+.account-card{padding:clamp(1.15rem,4.5vw,2.25rem);background:var(--sd-paper);border:1px solid var(--sd-line);border-radius:var(--sd-radius)}
+.account-intro h1{margin:0;font-size:clamp(1.8rem,4vw,2.3rem);line-height:1.2;letter-spacing:-.025em}
+.account-intro p,.account-hint,#account-status{margin:.45rem 0 0;color:var(--sd-muted);font-size:.9rem}
+#account-status:not(:empty){margin:.85rem 0;padding:.65rem .8rem;background:var(--sd-wash);border-inline-start:2px solid var(--sd-edge);overflow-wrap:anywhere}
+#account-status[data-error="true"]{border-inline-start-color:var(--sd-accent);color:var(--sd-ink)}
+.account-modes{display:flex;gap:.75rem;flex-wrap:wrap;margin:.85rem 0 .9rem;border-bottom:1px solid var(--sd-line)}
+.account-modes a{min-height:44px;padding:.4rem .55rem;border-bottom:2px solid transparent;display:inline-flex;align-items:center;text-decoration:none;font-size:.92rem;color:var(--sd-muted)}
+.account-modes a[aria-current="page"]{font-weight:700;border-color:var(--sd-accent);color:var(--sd-accent)}
+.account-card form{display:grid;gap:.45rem}
+.account-card label{font-size:.9rem;color:var(--sd-prose);font-weight:650}
+.account-card input{width:100%;min-width:0;min-height:44px;border:1px solid var(--sd-edge);border-radius:var(--sd-radius);background:var(--sd-surface);color:var(--sd-ink);font:inherit;padding:.45rem .65rem;margin:0 0 .35rem}
+.account-primary,.account-secondary{min-height:44px;min-width:100px;padding:.48rem .85rem;border-radius:var(--sd-radius);font:inherit;font-weight:680;cursor:pointer;justify-self:start;margin-top:.5rem}
+.account-primary{border:1px solid var(--sd-solid);color:var(--sd-on-solid);background:var(--sd-solid)}
+.account-secondary{border:1px solid var(--sd-edge);color:var(--sd-ink);background:var(--sd-surface)}
+.account-card button:hover:not(:disabled){outline:1px solid var(--sd-focus)}
+.account-card button:disabled{opacity:.65;cursor:wait}
+.account-facts{margin:1rem 0 .6rem;border-top:1px solid var(--sd-line)}
+.account-facts div{padding:.75rem 0;border-bottom:1px solid var(--sd-line)}
+.account-facts dt{font-size:.82rem;color:var(--sd-muted);font-weight:650}
+.account-facts dd{margin:.15rem 0 0;overflow-wrap:anywhere;color:var(--sd-prose)}
+.account-page :is(a,input,button):focus-visible{outline:2px solid var(--sd-focus);outline-offset:2px}
