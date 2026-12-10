@@ -148,6 +148,18 @@
   let roundSyncError = false, roundLocalError = false, roundHistoryLoaded = false;
   const historyRetry = el('round-history-retry');
   const historySignatures=new WeakMap();
+  const resultViewKey='studyLabPracticeResult';
+  function rememberResultView(id=null) {
+    // A navigation entry may remember which result was open. No score or answer enters the URL.
+    try {
+      const entry=history.state;
+      if(id===null && !Object.hasOwn(entry||{},resultViewKey))return;
+      const next={...entry};
+      if(id===null)delete next[resultViewKey];
+      else next[resultViewKey]={track,id};
+      history.replaceState(next,'');
+    } catch {/* History is optional; the result remains available below. */}
+  }
   const hold = name => key(state.user) + ':round-v1:' + name;
   const storeLocal = (name, value) => {
     const id = hold(name);
@@ -239,8 +251,20 @@
     el('round-result').hidden=true;
     updateAvailability();
     renderRoundQuestion(false);
+    const last=restorePreferences && !activeRound && history.state?.[resultViewKey];
+    // Only inspect the records already loaded for the current user or guest.
+    const localResult=last?.track===track && records.find(record=>record.round_id===last.id &&
+      record.category===el('catalog-type').value && record.filter_mode===el('filter').value);
+    if(localResult) {
+      showCompletedResult(localResult,false);
+      requestAnimationFrame(()=>{
+        if (completed===localResult && !location.hash && document.activeElement===document.body)
+          el('round-result').scrollIntoView({block:'start'});
+      });
+    }
   }
   function selectRange() {
+    rememberResultView();
     const category=el('catalog-type').value, filter=el('filter').value;
     storeLocal('range',{category,filter});
     const url=new URL(location.href);
@@ -263,12 +287,14 @@
   function startRound() {
     if (!authReady) return;
     if (activeRound) {
+      rememberResultView();
       if(state.current)focusCurrentQuestion();
       return;
     }
     if(!window.StudyPracticeSampler)return;
     const picked=window.StudyPracticeSampler.draw(filteredRange(),state.data,roundSize);
     if (!picked.length) {updateAvailability();return;}
+    rememberResultView();
     activeRound={round_id:crypto.randomUUID(),category:el('catalog-type').value,
       filter_mode:el('filter').value,ids:picked.map(q=>q.id),index:0,answers:[]};
     storeLocal('range',{category:activeRound.category,filter:activeRound.filter_mode});
@@ -426,6 +452,12 @@
     storeLocal(roundKey(),null);
     activeRound=null;
     renderRoundQuestion(false);
+    rememberResultView(completed.round_id);
+    showCompletedResult(completed,true);
+    if(state.user) void syncRoundHistory();
+  }
+  function showCompletedResult(record,focus) {
+    completed=record;
     updateAvailability();
     el('round-result').hidden=false;
     const value=el('round-score-value'), right=el('round-score-right'), wrong=el('round-score-wrong');
@@ -438,8 +470,7 @@
     }
     el('round-result-history').textContent='回看本轮全部解析';
     renderHistory();
-    focusSection('round-result-title');
-    if(state.user) void syncRoundHistory();
+    if(focus)focusSection('round-result-title');
   }
   function reviewContents(details,record) {
     if(details.querySelector('.round-review')) return;
