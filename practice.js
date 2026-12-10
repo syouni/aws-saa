@@ -17,6 +17,21 @@
   const questionById=id=>byId.get(id)||archive.get(id);
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
+  const sourceChapter = !study ? window.StudySaaChapters?.lookup(new URLSearchParams(location.search).get('from')) : null;
+  const chapterBack = study?.chapterBack || sourceChapter;
+  const sourceGuideIds = new Set(guideGroups.get(sourceChapter?.guide)?.ids || []);
+  let useSourceGuide = false;
+  if (sourceChapter && el('chapter-back')) {
+    el('chapter-back').href = sourceChapter.href;
+    el('chapter-back').textContent = '返回章节：' + sourceChapter.title;
+  }
+  if (chapterBack) for (const id of ['answer-chapter-back','round-chapter-back']) {
+    const link=el(id);
+    if (!link) continue;
+    link.href=chapterBack.href;
+    link.setAttribute('aria-label','回到原章节：'+chapterBack.title);
+    link.hidden=false;
+  }
   const modernPractice = document.body.classList.contains('saa-practice-page');
   const prefix = study ? 'study-lab:'+study.slug+':v1:' : 'saa-practice-v1:';
   const state = { client: null, user: null, data: [], current: null, busy: false, epoch: 0 };
@@ -81,6 +96,10 @@
   function matchesGroup(q, group) {
     if (group === 'all') return true;
     if (group === 'exam-reviewed') return q.exam_style_reviewed===true;
+    if (sourceChapter && group === sourceChapter.group) {
+      return useSourceGuide ? sourceGuideIds.has(Number(q.id.slice(-3))) :
+        sourceChapter.examples.includes(q.id);
+    }
     if (group.startsWith('guide-')) {
       return guideGroups.get(group)?.ids.includes(study ? q.id : Number(q.id.slice(-3))) || false;
     }
@@ -930,7 +949,9 @@
     const archiveReady=loadArchive();
     const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady]);
     saaCatalogOnline = !study && onlineCatalog;
+    useSourceGuide = saaCatalogOnline && bank.some(q=>sourceGuideIds.has(Number(q.id.slice(-3))));
     const categorySelect = el('catalog-type');
+    if (sourceChapter) categorySelect.add(new Option('章节相关题：'+sourceChapter.title,sourceChapter.group));
     if(guideGroups.size) {
       const group=document.createElement('optgroup');
       group.label='按官方考纲任务练习';
@@ -940,7 +961,7 @@
     for (const option of categorySelect.options) {
       option.disabled = !bank.some(q => matchesGroup(q,option.value));
     }
-    categorySelect.disabled = !onlineCatalog && !study;
+    categorySelect.disabled = !onlineCatalog && !study && !sourceChapter;
     const catalogStatus=el('catalog-status');
     const offlineNotice=el('saa-offline-notice');
     if(!onlineCatalog && offlineNotice){

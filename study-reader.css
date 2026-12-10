@@ -328,3 +328,11 @@ body.study-reader {
   .study-reader .reader-article { padding-inline: .82rem; }
   .study-reader .reader-outline :is(.toc,.toc-links) { margin-inline-start: .45rem; }
 }
+
+/* Keep the end-of-chapter practice and read actions alongside each other. */
+.study-reader .saa-chapter-actions {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: .35rem .8rem; margin-top: 1rem; padding-top: .55rem; border-top: 1px solid var(--reader-line);
+}
+.study-reader .saa-chapter-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.study-reader .saa-chapter-actions .saa-mark { margin: 0; }

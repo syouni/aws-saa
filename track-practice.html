@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
   <link rel="stylesheet" href="./study-design.css?v=2">
-  <link rel="stylesheet" href="./saa-practice.css?v=24">
+  <link rel="stylesheet" href="./saa-practice.css?v=25">
   <script defer src="./qa-glossary.js?v=10"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-sampler.js?v=1"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./track-coverage.js?v=7"></script>
-  <script defer src="./track-practice.js?v=20"></script>
+  <script defer src="./track-practice.js?v=21"></script>
   <script defer src="./exam-nav.js?v=5"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
 <body class="saa-practice-page study-practice-page study-shell">
@@ -93,7 +93,7 @@
                 <div><dt>答错</dt><dd id="round-score-wrong"></dd></div>
               </dl>
             </div>
-            <div class="practice-controls saa-result-actions"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
+            <div class="practice-controls saa-result-actions"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a><a id="round-chapter-back" class="saa-review-chapter" hidden>回到原章节</a></div>
             <p id="round-result-status" role="status"></p>
           </section>
           <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
@@ -108,6 +108,7 @@
               <div class="saa-feedback-analysis">
                 <h3>解题思路</h3>
                 <div id="qa-answer-content"></div>
+                <a id="answer-chapter-back" class="saa-review-chapter" hidden>回到原章节</a>
               </div>
             </div>
             <div class="practice-controls daily-pager">

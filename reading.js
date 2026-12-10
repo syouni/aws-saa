@@ -58,7 +58,18 @@
     b.textContent='标记这章已读';
     b.setAttribute('aria-pressed','false');
     b.addEventListener('click',()=>reading?.toggle(id));
-    marks.set(id,b);section.append(b);
+    marks.set(id,b);
+    const chapter=window.StudySaaChapters?.lookup(id);
+    if (!chapter) { section.append(b); continue; }
+    const actions=document.createElement('div');
+    actions.className='saa-chapter-actions';
+    const quiz=document.createElement('a');
+    const params=new URLSearchParams({set:chapter.group,from:chapter.id});
+    quiz.href='./practice.html?'+params.toString();
+    quiz.textContent='练这章相关题';
+    quiz.setAttribute('aria-label','练这章相关题：'+chapter.title);
+    actions.append(quiz,b);
+    section.append(actions);
   }
   reading=window.studyReadingProgress?.start({
     track:'saa',chapterIds:[...marks.keys()],mount:document.getElementById('reading-sync'),

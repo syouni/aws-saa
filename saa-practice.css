@@ -511,3 +511,9 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   .study-practice-context-links a { min-height: 42px; font-size: .81rem; }
   .study-practice-page .saa-practice-grid { gap: 1rem; }
 }
+
+.study-practice-page .saa-review-chapter:not([hidden]) {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--accent);
+  font-size: .88rem; font-weight: 650; text-underline-offset: .2em;
+}
+.study-practice-page .saa-feedback-analysis .saa-review-chapter { margin-top: .35rem; }
