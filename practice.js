@@ -169,8 +169,8 @@
     Number.isInteger(r.index) && r.index>=0 && r.index<r.ids.length &&
     Array.isArray(r.answers) && r.answers.length<=r.ids.length && r.index<=r.answers.length &&
     r.answers.every((a,i)=>validAnswer(a) && a.question_id===r.ids[i]);
-  function filteredRange() {
-    const f = el('filter').value, category = el('catalog-type').value, l = latest();
+  function filteredRange(f = el('filter').value) {
+    const category = el('catalog-type').value, l = latest();
     return bank.filter(q => matchesGroup(q, category) &&
       (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q,l.get(q.id).selected))));
   }
@@ -194,6 +194,9 @@
     start.disabled=activeRound ? !!unavailable : !n || !window.StudyPracticeSampler;
     start.textContent=activeRound ? `继续第 ${activeRound.index+1} 题` : n ? `开始 ${n} 题` : '开始练习';
     el('round-again').disabled=!n || !window.StudyPracticeSampler;
+    const retryWrong=el('round-retry-wrong');
+    if (retryWrong) retryWrong.hidden=!(completed && window.StudyPracticeSampler &&
+      el('filter').value!=='wrong' && filteredRange('wrong').length);
     el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
       : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
       : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
@@ -730,6 +733,14 @@
   el('filter').addEventListener('change',selectRange);
   el('round-start').addEventListener('click',startRound);
   el('round-again').addEventListener('click',startRound);
+  el('round-retry-wrong')?.addEventListener('click',()=>{
+    if (!completed || !authReady || !filteredRange('wrong').length) { updateAvailability(); return; }
+    el('filter').value='wrong';
+    selectRange();
+    // Keep an unfinished wrong-question round if the same range already has one.
+    if (el('round-start').disabled) focusSection('progress-title');
+    else startRound();
+  });
   el('qa-reviewed-start').addEventListener('click',()=>{
     el('catalog-type').value='exam-reviewed';
     el('filter').value='all';

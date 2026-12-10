@@ -517,3 +517,10 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   font-size: .88rem; font-weight: 650; text-underline-offset: .2em;
 }
 .study-practice-page .saa-feedback-analysis .saa-review-chapter { margin-top: .35rem; }
+
+/* A focused alternative to another mixed round, without a second filled primary. */
+.study-practice-page .practice #round-retry-wrong {
+  min-height: 44px; padding: .45rem .85rem; border-radius: 8px;
+  border: 1px solid var(--edge); color: var(--accent); background: var(--panel);
+}
+.study-practice-page .practice #round-retry-wrong:hover { background: var(--subtle); }
