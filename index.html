@@ -11,6 +11,8 @@
 <script src="./home.js?v=2"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script>
 <script defer src="./study-place.js?v=1"></script>
+<script defer src="./practice-config.js?v=2"></script>
+<script defer src="./study-account-nav.js?v=1"></script>
 </head>
 <body class="study-home study-shell">
 <a class="skip" href="#tracks">跳到学习路线</a>
@@ -21,9 +23,12 @@
       <a href="#tracks">学习路线</a>
       <a href="#reference">配套资料</a>
       </nav>
-    <div class="account-nav" role="group" aria-label="账号">
-      <a href="./practice.html?account=login#account-panel">登录</a>
-      <a href="./practice.html?account=register#account-panel">注册账号</a>
+    <div class="account-nav" role="group" aria-label="账号" data-account-nav aria-busy="true">
+      <a data-account-view="guest" href="./practice.html?account=login#account-panel" hidden>登录</a>
+      <a data-account-view="guest" href="./practice.html?account=register#account-panel" hidden>注册账号</a>
+      <a data-account-view="member" href="./practice.html#account-panel" hidden>我的账号</a>
+      <a data-account-view="unknown" href="./practice.html#account-panel" hidden>账号入口</a>
+      <noscript><a href="./practice.html#account-panel">账号入口</a></noscript>
     </div>
     <div class="theme-wrap" hidden>
       <label class="theme-label" for="lab-theme">外观</label>
