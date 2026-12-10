@@ -1,47 +1,64 @@
 /* Study Lab — common palette, typography and product navigation. */
 :root {
-  --sd-bg: #ffffff;
+  --sd-bg: #fbfaf7;
   --sd-surface: #ffffff;
-  --sd-ink: #111111;
-  --sd-muted: #595652;
-  --sd-line: #dedbd7;
-  --sd-edge: #77736e;
-  --sd-accent: #111111;
-  --sd-accent-strong: #0a0a0a;
-  --sd-wash: #f5f3f0;
-  --sd-solid: #111111;
+  --sd-paper: #ffffff;
+  --sd-ink: #242321;
+  --sd-body: #393735;
+  --sd-prose: #393735;
+  --sd-muted: #625d54;
+  --sd-line: #e7e3dc;
+  --sd-edge: #8f8277;
+  --sd-accent: #9c4723;
+  --sd-focus: #ae532a;
+  --sd-accent-strong: #793614;
+  --sd-wash: #f5f3ef;
+  --sd-picked: #faeee3;
+  --sd-solid: #292624;
   --sd-on-solid: #ffffff;
-  --sd-radius: 0px;
-  --sd-shell: 78rem;
+  --sd-radius: 8px;
+  --sd-pill: 999px;
+  --sd-shell: 76rem;
   --sd-gutter: clamp(1rem, 3.2vw, 2rem);
-  --sd-font: "Helvetica Neue", Arial, "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --sd-sticky-offset: 0px;
+  --sd-font: system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
 }
 :root[data-theme="dark"], body[data-study-dark] {
-  --sd-bg: #101010;
-  --sd-surface: #171717;
-  --sd-ink: #f9f8f6;
-  --sd-muted: #bbb8b4;
-  --sd-line: #3a3937;
-  --sd-edge: #888682;
-  --sd-accent: #f9f8f6;
-  --sd-accent-strong: #ffffff;
-  --sd-wash: #242321;
-  --sd-solid: #f9f8f6;
-  --sd-on-solid: #111111;
+  --sd-bg: #191817;
+  --sd-surface: #211f1d;
+  --sd-paper: #211f1d;
+  --sd-ink: #f6f0e8;
+  --sd-body: #e9e2d9;
+  --sd-prose: #e9e2d9;
+  --sd-muted: #c2b7ab;
+  --sd-line: #443e38;
+  --sd-edge: #97897c;
+  --sd-accent: #ffbe95;
+  --sd-focus: #ffad89;
+  --sd-accent-strong: #ffdfca;
+  --sd-wash: #2b2724;
+  --sd-picked: #3a2c24;
+  --sd-solid: #f2ece3;
+  --sd-on-solid: #201c19;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --sd-bg: #101010;
-    --sd-surface: #171717;
-    --sd-ink: #f9f8f6;
-    --sd-muted: #bbb8b4;
-    --sd-line: #3a3937;
-    --sd-edge: #888682;
-    --sd-accent: #f9f8f6;
-    --sd-accent-strong: #ffffff;
-    --sd-wash: #242321;
-    --sd-solid: #f9f8f6;
-    --sd-on-solid: #111111;
+    --sd-bg: #191817;
+    --sd-surface: #211f1d;
+    --sd-paper: #211f1d;
+    --sd-ink: #f6f0e8;
+    --sd-body: #e9e2d9;
+    --sd-prose: #e9e2d9;
+    --sd-muted: #c2b7ab;
+    --sd-line: #443e38;
+    --sd-edge: #97897c;
+    --sd-accent: #ffbe95;
+    --sd-focus: #ffad89;
+    --sd-accent-strong: #ffdfca;
+    --sd-wash: #2b2724;
+    --sd-picked: #3a2c24;
+    --sd-solid: #f2ece3;
+    --sd-on-solid: #201c19;
   }
 }
 html[data-theme="light"] { color-scheme: light; }
@@ -62,7 +79,7 @@ body.study-shell {
 .study-shell .study-top .study-top-row {
   width: min(calc(100% - 2 * var(--sd-gutter)), var(--sd-shell));
   margin-inline: auto;
-  min-height: 70px;
+  min-height: 62px;
   padding: 0;
   display: flex;
   align-items: center;
@@ -78,7 +95,7 @@ body.study-shell {
   color: var(--sd-ink);
   font-size: 1rem;
   font-weight: 750;
-  letter-spacing: .08em;
+  letter-spacing: -.015em;
   text-decoration: none;
   min-height: 44px;
 }
@@ -89,8 +106,8 @@ body.study-shell {
   width: 32px;
   height: 32px;
   border-radius: var(--sd-radius);
-  background: var(--sd-solid);
-  color: var(--sd-on-solid);
+  background: var(--sd-picked);
+  color: var(--sd-accent);
 }
 .study-shell .study-mark svg { width: 22px; height: 22px; }
 .study-shell .study-top-row nav, .study-shell .study-top-row .study-top-actions {
@@ -128,7 +145,7 @@ body.study-shell {
 .study-shell .study-top button[data-theme-switch]:hover { background: var(--sd-wash); color: var(--sd-accent); }
 .study-shell .study-top button[data-theme-switch] svg { width: 19px; height: 19px; }
 .study-shell .study-top :is(a, button, select):focus-visible {
-  outline: 2px solid var(--sd-accent);
+  outline: 2px solid var(--sd-focus);
   outline-offset: 2px;
 }
 .study-shell .study-skip {
@@ -144,22 +161,10 @@ body.study-shell {
   border-radius: var(--sd-radius);
 }
 .study-shell .study-skip:focus { transform: none; }
-/* Keep the wordmark on the same visual axis as the editorial content. */
-@media (min-width: 960px) {
-  .study-shell .study-top .study-top-row { position: relative; }
-  .study-shell .study-top .study-brand {
-    position: absolute;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-    font-size: 1.17rem;
-  }
-  .study-shell:not(.study-home) .study-top-row nav { margin-inline-start: auto; }
-  .study-shell.study-home .study-top-row > .account-nav { margin-inline-start: auto; }
-  .study-shell .study-top .study-brand .study-mark {
-    background: transparent;
-    color: var(--sd-ink);
-    width: 25px;
-  }
+/* Reading starts at the left edge, so the global brand never jumps between views. */
+@media (min-width: 700px) {
+  .study-shell .study-top-row nav { margin-inline-end: auto; }
+  .study-shell:not(.study-home) .study-top-row nav { margin-inline: auto 0; }
 }
 @media (max-width: 600px) {
   .study-shell .study-top .study-top-row { min-height: 56px; gap: 0 .4rem; }
@@ -175,12 +180,12 @@ body.study-shell {
 /* Shared route navigation. Existing focus/current controls remain native. */
 .study-shell [data-exam-nav], body.study-shell[data-study-dark] [data-exam-nav] {
   --jump-bg: var(--sd-surface);
-  --jump-card: var(--sd-bg);
+  --jump-card: var(--sd-surface);
   --jump-line: var(--sd-line);
   --jump-ink: var(--sd-ink);
   --jump-muted: var(--sd-muted);
   --jump-blue: var(--sd-accent);
-  --jump-picked: var(--sd-wash);
+  --jump-picked: var(--sd-picked);
   --jump-edge: var(--sd-edge);
   border-radius: var(--sd-radius);
 }

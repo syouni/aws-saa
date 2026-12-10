@@ -45,11 +45,11 @@ def run(browser, width, mode):
             expect(page.locator(".study-top .study-brand")).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.url
             ink = page.locator("body").evaluate("e => getComputedStyle(e).getPropertyValue('--sd-ink').trim()")
-            assert ink == ('#f9f8f6' if mode=='dark' else '#111111'), (page.url, ink)
+            assert ink == ('#f6f0e8' if mode=='dark' else '#242321'), (page.url, ink)
             nav = page.locator('[data-exam-nav]:not([hidden])')
             if nav.count():
                 route_accent = nav.evaluate("e => getComputedStyle(e).getPropertyValue('--jump-blue').trim()")
-                assert route_accent == ink, (page.url, route_accent)
+                assert route_accent == ('#ffbe95' if mode=='dark' else '#9c4723'), (page.url, route_accent)
 
 
         for slug, code, chapter_count in (('saa','SAA-C03',9),('dva','DVA-C03',8),('sap','SAP-C03',9),('dop','DOP-C02',8)):
@@ -64,11 +64,20 @@ def run(browser, width, mode):
                 page.get_by_role('link',name='查看章节').click()
             expect(outline.get_by_role('link').last).to_be_visible()
             assert outline.get_by_role('link').count()==chapter_count+(slug=='saa')
-            chapter=outline.get_by_role('link').first
+            chapter=outline.get_by_role('link').nth(1 if slug=='saa' else 0)
             anchor=chapter.get_attribute('href')
             chapter.click()
             expect(page).to_have_url(re.compile(re.escape(anchor)+'$'))
             expect(page.locator(anchor)).to_be_visible()
+            expect(page.locator(f'.reader-outline a[href="{anchor}"]')).to_have_attribute('aria-current','location')
+            page.wait_for_function(
+                "slug => JSON.parse(localStorage.getItem('study-lab-last-chapter-v1'))?.course === slug", arg=slug)
+            page.goto(site+'/')
+            expect(page.get_by_role('link', name='继续学习')).to_be_visible()
+            page.get_by_role('link', name='继续学习').click()
+            expect(page).to_have_url(re.compile(re.escape(anchor)+'$'))
+            expect(page.locator(anchor)).to_be_visible()
+            expect(page.locator(f'.reader-outline a[href="{anchor}"]')).to_have_attribute('aria-current','location')
             nav=page.locator('[data-exam-nav]')
             nav.locator('[data-view="practice"]').click()
             expect(page.locator('#round-start')).to_be_enabled()

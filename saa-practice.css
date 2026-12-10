@@ -1,9 +1,10 @@
 /* Shared practice workspace. saa-* selectors remain compatibility hooks for the engine. */
 .saa-practice-page {
   color-scheme: light;
-  --bg: var(--sd-bg, #fff); --panel: var(--sd-surface, #fff); --text: var(--sd-ink, #111); --dim: var(--sd-muted, #57544f);
-  --line: var(--sd-line, #d8d5d1); --edge: var(--sd-edge, #77736e); --accent: var(--sd-accent, #111); --primary: #111;
-  --primary-hover: #30302f; --progress-fill: var(--primary); --on-primary: #fff; --chip: var(--sd-wash, #f4f2ee); --subtle: var(--chip);
+  --bg: var(--sd-bg, #fbfaf7); --panel: var(--sd-surface, #fff); --text: var(--sd-ink, #242321); --dim: var(--sd-muted, #625d54);
+  --practice-prose: var(--sd-prose, #393735); --practice-sidebar: var(--sd-wash, #f5f3ef); --practice-hover: #faf8f5; --practice-focus: var(--sd-focus, #ae532a);
+  --line: var(--sd-line, #e7e3dc); --edge: var(--sd-edge, #857b6f); --accent: var(--sd-accent, #9c4723); --primary: var(--sd-solid, #292624);
+  --primary-hover: #413a34; --progress-fill: #a46544; --on-primary: var(--sd-on-solid, #fff); --chip: var(--sd-picked, #faeee3); --subtle: var(--practice-sidebar);
   --good: #286448; --good-surface: #eff5f0; --good-edge: #9cb0a1;
   --bad: #a63434; --bad-surface: #faf0ef; --bad-edge: #c39a96;
   --notice: var(--text); --notice-surface: var(--chip); --notice-edge: var(--edge);
@@ -11,9 +12,10 @@
 }
 .saa-practice-page[data-study-dark] {
   color-scheme: dark;
-  --bg: var(--sd-bg, #141413); --panel: var(--sd-surface, #1b1a19); --text: var(--sd-ink, #faf9f6); --dim: var(--sd-muted, #bcb7af);
-  --line: var(--sd-line, #42403c); --edge: var(--sd-edge, #88837a); --accent: var(--sd-accent, #fff); --primary: #fff;
-  --primary-hover: #d8d4cd; --progress-fill: #fff; --on-primary: #111; --chip: var(--sd-wash, #282623); --subtle: var(--chip);
+  --bg: var(--sd-bg, #1b1917); --panel: var(--sd-surface, #23201e); --text: var(--sd-ink, #f5f0e8); --dim: var(--sd-muted, #c6bcb0);
+  --practice-prose: var(--sd-prose, #e4ddd5); --practice-sidebar: var(--sd-wash, #27231f); --practice-hover: #2d2824; --practice-focus: var(--sd-focus, #ffad7e);
+  --line: var(--sd-line, #423b34); --edge: var(--sd-edge, #9f9283); --accent: var(--sd-accent, #f2aa82); --primary: var(--sd-solid, #e8ded2);
+  --primary-hover: #fdf0e3; --progress-fill: #d6976f; --on-primary: var(--sd-on-solid, #292321); --chip: var(--sd-picked, #442e23); --subtle: var(--practice-sidebar);
   --good: #b5d4be; --good-surface: #242c25; --good-edge: #536d59;
   --bad: #efbab4; --bad-surface: #312620; --bad-edge: #885952;
   --notice: var(--text); --notice-surface: var(--chip); --notice-edge: var(--edge);
@@ -21,7 +23,7 @@
 .saa-practice-page a { color: var(--accent); text-underline-offset: .2em; }
 .saa-practice-page .wrap { width: min(calc(100% - 48px), var(--sd-shell, 1270px)); }
 .saa-practice-page :is(a,button,select,input,summary):focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 3px;
+  outline: 2px solid var(--practice-focus); outline-offset: 3px;
 }
 .saa-practice-page .workbench-skip {
   position: fixed; z-index: 8; top: 8px; left: 8px; transform: translateY(-150%);
@@ -193,7 +195,7 @@
 .saa-practice-page .practice .answer:hover { border-color: var(--edge); background: var(--subtle); }
 .saa-practice-page .practice .answer:has(input:checked) { border-color: var(--accent); background: var(--chip); box-shadow: inset 2px 0 var(--accent); }
 .saa-practice-page .answer:has(input:checked) .saa-option-key { color: var(--accent); border-color: var(--edge); }
-.saa-practice-page .practice .answer:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.saa-practice-page .practice .answer:has(input:focus-visible) { outline: 2px solid var(--practice-focus); outline-offset: 1px; }
 .saa-practice-page .answer:has(input:disabled) { cursor: default; }
 .saa-option-grade {
   display: inline-block; margin-inline-start: .55em; padding: .06em .43em;
@@ -259,6 +261,8 @@
   .saa-practice-page #feedback :is(a[href], summary, button) {
     scroll-margin-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
+  /* A docked action must not obscure the analysis a keyboard user is reading. */
+  .saa-practice-page .saa-question:has(#feedback :focus-visible) .daily-pager { position: static; }
 }
 /* On very short windows, a large-font alert can otherwise cover the whole question. */
 @media (max-height: 23rem) {
@@ -412,6 +416,7 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   margin-block-end: clamp(1rem, 2.6vw, 1.65rem);
   border-block-end: 1px solid var(--line);
 }
+.study-practice-page .saa-page-heading h1 { font-size: clamp(1.45rem, 3.5vw, 1.95rem); letter-spacing: -.015em; }
 .study-practice-page .saa-practice-kicker { flex-wrap: wrap; color: var(--dim); }
 .study-practice-page .saa-practice-kicker strong {
   color: var(--accent); border-inline-end: 1px solid var(--edge);
@@ -434,14 +439,14 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   padding: .875rem 1rem; border-inline-start: 3px solid var(--accent);
   background: var(--chip); max-width: 40rem;
 }
-.study-practice-page .saa-section-header { background: var(--subtle); }
-.study-practice-page .saa-setup { overflow: clip; border-inline: 0; border-block: 1px solid var(--line); }
+.study-practice-page .saa-section-header { background: var(--panel); }
+.study-practice-page .saa-setup { overflow: clip; border: 1px solid var(--line); border-radius: 8px; }
 .study-practice-page .saa-setup:focus-within { overflow: visible; }
 .study-practice-page .saa-setup .saa-section-header {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
+  border-start-start-radius: 8px;
+  border-start-end-radius: 8px;
 }
-.study-practice-page .saa-summary { border-inline: 0; border-block-start: 1px solid var(--edge); border-radius: 0; }
+.study-practice-page .saa-summary { border: 1px solid var(--line); border-radius: 10px; background: var(--practice-sidebar); }
 .study-practice-page .saa-summary h2 { padding-block-end: .4rem; }
 .study-practice-question-heading {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem .55rem;
@@ -449,23 +454,52 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
 .study-practice-question-heading > span, .study-practice-section-kicker {
   font-size: .8rem; font-weight: 730; color: var(--dim); margin: 0;
 }
-.study-practice-page .card.saa-question { border-inline: 0; border-block: 1px solid var(--line); }
-.study-practice-page .saa-question-top { border-block-end: 1px solid var(--line); padding-block-end: .875rem; }
+.study-practice-page .card.saa-question { border: 1px solid var(--line); border-radius: 8px; padding-inline: clamp(.9rem, 2.6vw, 1.7rem); }
+.study-practice-page .saa-question-top { max-width: 27rem; padding-block-end: .36rem; }
+.study-practice-page .saa-question-top progress { height: 3px; border-radius: 2px; }
+.study-practice-page .saa-question-top p#counter { color: var(--dim); font-weight: 600; }
 .study-practice-page .practice #question-title {
-  font-size: clamp(1.18rem, 3.5vw, 1.58rem); font-weight: 650; line-height: 1.65;
+  font-size: clamp(1.25rem, 3.7vw, 1.65rem); font-weight: 695; line-height: 1.59;
 }
 .study-practice-page .practice .answer {
-  border-radius: 0; padding-inline: .66rem; column-gap: .62rem;
+  border: 1px solid var(--line); border-radius: 8px; padding: .85rem .72rem; column-gap: .66rem; margin-block: .5rem; color: var(--practice-prose);
 }
-.study-practice-page .practice .feedback { border-radius: 0; }
-.study-practice-page :is(button, .qa-badge, .qa-mine, .round-warning, .qa-terms details, .round-review details, #account-panel) { border-radius: 0; box-shadow: none; }
+.study-practice-page .practice .feedback { border-radius: 10px; }
+.study-practice-page :is(button, .qa-badge, .qa-mine, .round-warning, .qa-terms details, .round-review details, #account-panel) { border-radius: 7px; box-shadow: none; }
+.study-practice-page .practice :is(#round-start,#round-again,.daily-pager #next,#previous) { border-radius: 8px; }
 .study-practice-page .practice :is(#round-history-retry, #sign-in > button, #signup-submit, #sync-now, #previous) {
   border: 1px solid var(--edge); color: var(--text); background: var(--panel);
 }
 .study-practice-page .practice :is(#round-history-retry, #sign-in > button, #signup-submit, #sync-now, #previous):hover:not(:disabled) {
   background: var(--subtle); border-color: var(--accent);
 }
+.study-practice-page .practice .answer:hover { background: var(--practice-hover); }
+.study-practice-page .practice .answer:has(input:checked):not([data-grade]) {
+  border-color: var(--accent); background: var(--chip); box-shadow: inset 2px 0 var(--accent);
+}
 .study-practice-page .practice .answer:has(input:focus-visible) { outline-offset: 2px; }
+.study-practice-page .practice .answer[data-grade]:has(input:disabled) {
+  background: var(--panel); border-color: var(--line);
+}
+.study-practice-page .answer .saa-option-key { border: 0; background: transparent; font-variant-numeric: tabular-nums; }
+.study-practice-page .answer input { accent-color: var(--accent); }
+.study-practice-page .answer[data-grade] .saa-option-grade {
+  border: 1px solid var(--grade-edge);
+  border-radius: 3px;
+  background: var(--grade-surface);
+}
+.study-practice-page .saa-feedback-analysis { padding: clamp(.85rem, 2vw, 1.25rem); }
+.study-practice-page .saa-feedback-analysis > h3 { color: var(--text); font-size: .91rem; }
+.study-practice-page #qa-answer-content .qa-overview { color: var(--practice-prose); line-height: 1.7; }
+.study-practice-page .saa-resources a { text-decoration: underline; }
+.study-practice-page .saa-feedback-summary { background: var(--practice-hover); border-radius: 9px 9px 0 0; }
+.study-practice-page .practice .card.round-result { border: 1px solid var(--line); border-radius: 8px; }
+/* Use the same rhythm after the browser focuses a live question or result. */
+.study-practice-page .saa-primary { display: flex; flex-direction: column; gap: clamp(1rem, 2.4vw, 1.4rem); }
+.study-practice-page .saa-primary > :is(.saa-question, .round-result) { margin-block-start: 0; }
+@media (forced-colors: active) {
+  .study-practice-page .practice .answer:has(input:checked):not([data-grade]) { border: 2px solid Highlight; padding: calc(.85rem - 1px) calc(.72rem - 1px); }
+}
 .study-practice-page .saa-history #round-history-list > li {
   border-radius: 0; border-inline: 0; background: transparent; margin: 0;
 }
