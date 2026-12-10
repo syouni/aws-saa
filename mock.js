@@ -74,6 +74,19 @@ function read(recover=true){
 }
 let data=read(), screen='intro', tick=null, fetching=false, reviewAll=false, warned=0;
 let persistent=true, result=null, plan=null, loadingPaper=null, starterPaper=1;
+// Only the paper number goes in the address. Scores and answers remain local.
+function savedResultFromUrl(){
+  const key=new URLSearchParams(location.search).get('result');
+  return /^(?:[0-9]|10)$/.test(key??'')?data.results[Number(key)]:null;
+}
+function setResultUrl(key=null){
+  const url=new URL(location.href);
+  if(key===null&&!url.searchParams.has('result'))return;
+  if(key===null)url.searchParams.delete('result');
+  else if(url.searchParams.get('result')===String(key))return;
+  else url.searchParams.set('result',String(key));
+  try{history.replaceState(history.state,'',url);}catch{/* The result is still viewable. */}
+}
 const status=(s)=>{by('load-status').textContent=s;};
 const announce=(s)=>{by('a11y-message').textContent=s;};
 const element=(tag,text,clazz)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(clazz)n.className=clazz;return n;};
@@ -109,7 +122,7 @@ function renderPapers(){
   by('resume-result').hidden=!data.results[0];by('resume-result').disabled=fetching;
 }
 function showIntro(){
-  show('intro');
+  setResultUrl();show('intro');
   renderPapers();
   by('history-panel').hidden=data.history.length===0;
   by('history').replaceChildren(...data.history.map(h=>element('li',
@@ -198,7 +211,7 @@ function jump(i){
   data.current.pos=i;save();renderQuestion(true);
 }
 function startExam(){
-  show('exam');warned=0;
+  setResultUrl();show('exam');warned=0;
   by('exam-title').textContent=paperName(data.current?.paper);
   if(!timer())return;
   by('draw-note').textContent=drawMessage(data.current)+(persistent?'':' 浏览器不允许保存，刷新会丢失本轮。');
@@ -260,7 +273,7 @@ function showResult(a,focus){
   result=a;
   if(a.paper)starterPaper=a.paper;
   const s=stats(a),min=Math.round((a.ended-a.start)/60000);
-  show('result');reviewAll=s.right===a.questions.length;
+  setResultUrl(a.paper??0);show('result');reviewAll=s.right===a.questions.length;
   by('result-title').textContent=paperName(a.paper)+' · 答对 '+s.right+' / 65 · '+(100*s.right/65).toFixed(1)+'%';
   by('result-meta').textContent=(a.state==='expired'?'时间到，已自动交卷':'已交卷')+' · 用时约 '+min+' 分钟 · 已答 '+s.answered+' / 65'+(s.partial?' · 未选满 '+s.partial:'')+'。'+drawMessage(a);
   by('domain-results').replaceChildren(...s.domains.map((d,i)=>element('li',NAMES[i]+' '+d.right+' / '+d.total)));
@@ -363,7 +376,10 @@ function bind(){
       else showIntro();
     }else if(screen==='intro'&&!fetching)showIntro();
   });
-  if(data.current?.state==='active')startExam();else showIntro();
+  const savedResult=savedResultFromUrl();
+  if(data.current?.state==='active')startExam();
+  else if(savedResult)showResult(savedResult,false);
+  else showIntro();
 }
 bind();
 })();
