@@ -7,28 +7,29 @@
 <meta name="description" content="用响应式卡片学 Tailwind CSS，分清它与 Vue 和 Arco Design 的分工。">
 <link rel="stylesheet" href="./tailwind.compiled.css">
 <style>
-  :root{color-scheme:dark;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#10151c;color:#eaf2ff}
+  body.study-shell{font:16px/1.65 var(--sd-font);background:var(--sd-bg);color:var(--sd-ink);}
   body{margin:0}
   .frame{width:min(100% - 2rem,70rem);margin-inline:auto}
   header .frame{padding-block:1rem;border-bottom:1px solid #2f4054}
-  a{color:#a3d4ff;text-underline-offset:.2em}
-  a:focus-visible,summary:focus-visible{outline:2px solid #ffd17e;outline-offset:4px}
+  a{color:var(--sd-accent);text-underline-offset:.2em}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--sd-accent);outline-offset:4px}
   main{padding-block:2rem 4rem}
   h1,h2,h3{line-height:1.25;margin-top:0}
   h1{font-size:clamp(2rem,6vw,3.2rem);margin-bottom:.7rem}
-  .lede{color:#c5d3e6;margin-top:0}
+  .lede{color:var(--sd-muted);margin-top:0}
   .section{margin-top:2rem}
   code,pre{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
-  code{color:#c2e8ff}
-  pre{overflow-x:auto;background:#0b1320;border:1px solid #36465d;border-radius:.75rem;padding:.85rem}
-  details{margin-block:1rem;padding:.75rem 1rem;border:1px solid #36465d;border-radius:.75rem}
+  code{color:var(--sd-accent)}
+  pre{overflow-x:auto;background:var(--sd-surface);border:1px solid var(--sd-line);border-radius:.75rem;padding:.85rem}
+  details{margin-block:1rem;padding:.75rem 1rem;border:1px solid var(--sd-line);border-radius:.75rem}
   summary{cursor:pointer;font-weight:650}
-  .notes{color:#b1c1d8}
+  .notes{color:var(--sd-muted)}
+body.study-shell :is(article,.tw\:flex span){background:var(--sd-surface);border:1px solid var(--sd-line)}
 </style>
-</head>
-<body>
-<header><nav class="frame" aria-label="学习入口"><a href="./#tracks">← 返回 Study Lab 学习入口</a></nav></header>
-<main class="frame">
+<link rel="stylesheet" href="./study-design.css?v=1"><script defer src="./reading.js?v=4"></script><script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
+<body class="study-shell">
+<a class="study-skip" href="#study-main">跳到正文</a><header class="study-top"><div class="study-top-row"><a class="study-brand" href="./" aria-label="学习实验室首页"><span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span><span>学习实验室</span></a><nav aria-label="站内导航"><a href="./#tracks">课程目录</a><button type="button" data-theme-switch aria-label="切换深浅主题"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.4"/><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8Z" fill="currentColor" stroke="none"/></svg></button></nav></div></header>
+<main class="frame study-wide-route" id="study-main">
   <h1>Tailwind CSS：把样式拆成小积木</h1>
   <p class="lede">先学会看懂一个组件的布局。你不用为了 Tailwind 重写 Vue，也不用为了 Tailwind 放弃 Arco。</p>
   <section class="section" aria-labelledby="roles">

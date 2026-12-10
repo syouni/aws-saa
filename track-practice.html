@@ -1,55 +1,173 @@
 <!doctype html>
-<html lang="zh-Hans"><head><link rel="stylesheet" href="./qa-explanation.css?v=3"><script defer src="./qa-glossary.js?v=10"></script><script defer src="./saa-plain.js?v=4"></script><script defer src="./qa-explanation.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · AWS 刷题</title><meta name="description" content="学习实验室的 AWS 中文原创场景题、答题解析与进度同步。"><link rel="stylesheet" href="./practice-theme.css"><link rel="stylesheet" href="./practice.css?v=5"><link rel="stylesheet" href="./lab.css?v=5"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading.js?v=2"></script><script defer src="./practice-sampler.js?v=1"></script><script defer src="./track-coverage.js?v=7"></script><script defer src="./track-practice.js?v=18"></script><link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
-<body class="lab-page"><header class="lab-top"><div class="lab-shell"><a href="./#tracks" class="lab-brand"><b aria-hidden="true">学</b>学习实验室</a><nav aria-label="全站"><a href="./#tracks">四门考试一览</a><button class="lab-theme" type="button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div></header>
-<main class="lab-shell">
-<div data-exam-nav="track-practice" hidden></div>
-<p id="lab-loading" class="lab-foot" role="status">正在打开题库…</p>
-<div id="study-practice" class="lab-practice practice" hidden><article class="card" aria-labelledby="title"><h1 id="title">当前路线练习</h1>
-<p><a id="chapter-back" hidden></a> <a id="track-coverage-link" hidden>按官方考纲练习</a></p>
-<p>按考试领域刷原创情境题，提交后看解析。每轮随机抽 20 题。登录可同步答题进度与每轮成绩。</p><p class="muted" id="catalog-status" role="status">正在载入题库…</p>
-<details id="account-panel"><summary id="account-summary">进度同步</summary>
-<p id="auth-message" role="status" aria-live="polite"></p>
-<form id="sign-in" class="auth-form" method="post" hidden>
-<label>邮箱<input id="email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
-<label>密码<input id="password" name="password" type="password" required autocomplete="current-password"></label>
-<button type="submit">登录</button></form>
-<form id="sign-up" class="auth-form" method="post" aria-describedby="signup-help" hidden>
-<p id="signup-help" class="muted">输入常用邮箱，注册后点验证邮件里的链接。已有账号不用重新注册。</p>
-<label>注册邮箱<input id="signup-email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
-<label>新密码<input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-<button id="signup-submit" type="submit">注册账号</button></form>
-<button type="button" id="auth-mode" hidden>注册账号</button>
-<button type="button" id="sign-out" hidden>退出登录</button>
-</details></article>
-<section class="card" aria-labelledby="progress-title"><h2 id="progress-title" tabindex="-1">我的进度</h2>
-<p id="stats" aria-live="polite"></p><p id="sync-status" aria-live="polite"></p>
-<div class="practice-controls"><label>题型组 <select id="catalog-type" disabled><option value="all">全部领域</option><option value="exam-reviewed">校订场景题</option></select></label><label>练习范围 <select id="filter" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
-<button id="sync-now" type="button" hidden>重新同步</button></div>
-<p id="round-range" class="muted" role="status"></p>
-<p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button> 更接近官方样题的判断方式；原创练习，非考试原题。</p>
-<div class="practice-controls round-actions"><button id="round-start" type="button" disabled>开始 20 题</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div></section>
-<section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
-<h2 id="round-result-title" tabindex="-1">本轮结果</h2><p id="round-result-score"></p>
-<p id="round-result-status" role="status"></p>
-<div class="practice-controls"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
-</section>
-<section class="card" id="round-question" aria-labelledby="question-title" hidden>
-<p id="counter" class="muted"></p>
-<h2 id="question-title" tabindex="-1"></h2>
-<form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
-<p id="answer-selection" class="muted" aria-live="polite" hidden></p>
-<p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
-<div id="feedback" class="feedback" hidden><p id="qa-answer-status" class="qa-answer-status" role="status"></p><div id="qa-answer-content"></div></div>
-<div class="practice-controls daily-pager"><button id="previous" type="button" disabled>上一题</button><button id="next" type="submit" form="quiz-form" disabled>提交并看解析</button></div>
-</section>
-<section class="card round-history" id="round-history" aria-labelledby="round-history-title">
-<h2 id="round-history-title" tabindex="-1">每轮成绩</h2>
-<p id="round-history-status" class="muted" role="status">正在读取成绩…</p>
-<a href="#progress-title" id="round-history-back" class="round-history-back">返回练习选择 ↑</a>
-<p id="round-history-empty" class="muted" hidden>新完成的一轮会显示在这里。旧答题记录仍保留在上方总进度。</p>
-<ol id="round-history-list"></ol>
-<button id="round-history-more" type="button" hidden>显示更多记录</button>
-</section>
-</div>
-<noscript><p>请启用 JavaScript 打开题库，或者<a href="./#tracks">返回考试目录</a>。</p></noscript>
-</main></body></html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS 中文场景练习 · 学习实验室</title>
+  <meta name="description" content="AWS 中文原创场景练习与逐项解析，支持本机和账号进度。">
+  <link rel="stylesheet" href="./practice-theme.css">
+  <link rel="stylesheet" href="./practice.css?v=5">
+  <link rel="stylesheet" href="./qa-explanation.css?v=3">
+  <link rel="stylesheet" href="./exam-nav.css?v=3">
+  <link rel="stylesheet" href="./study-design.css?v=1">
+  <link rel="stylesheet" href="./saa-practice.css?v=23">
+  <script defer src="./qa-glossary.js?v=10"></script>
+  <script defer src="./saa-plain.js?v=4"></script>
+  <script defer src="./qa-explanation.js?v=2"></script>
+  <script defer src="./reading.js?v=2"></script>
+  <script defer src="./practice-sampler.js?v=1"></script>
+  <script defer src="./practice-config.js?v=2"></script>
+  <script defer src="./track-coverage.js?v=7"></script>
+  <script defer src="./track-practice.js?v=19"></script>
+  <script defer src="./exam-nav.js?v=5"></script>
+<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
+<body class="saa-practice-page study-practice-page study-shell">
+  <script>
+    // Match the saved theme before painting; reading.js handles later changes.
+    (() => {
+      let theme = 'system';
+      try { theme = localStorage.getItem('study-lab-theme') || 'system'; } catch {}
+      const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.body.toggleAttribute('data-study-dark', dark);
+    })();
+  </script>
+  <a class="workbench-skip" href="#practice-main">跳到练习</a>
+  <header class="saa-practice-bar study-top">
+    <div class="wrap mast study-top-row">
+      <a class="brand study-brand" href="./"><span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span><span class="study-brand-name">学习实验室</span></a>
+      <nav class="saa-practice-nav" aria-label="站内导航">
+        <a href="./#tracks">课程目录</a>
+        <button class="saa-theme" type="button" data-theme-switch aria-label="切换深浅主题"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.4"/><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8Z" fill="currentColor" stroke="none"/></svg></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap practice saa-workbench">
+    <aside class="saa-rail" aria-label="考试和学习导航">
+      <div data-exam-nav="track-practice" hidden></div>
+    </aside>
+    <div class="saa-workspace" id="practice-main" tabindex="-1">
+      <header class="saa-page-heading">
+        <p class="saa-practice-kicker"><strong id="practice-course-code">AWS</strong><span id="practice-course-name">认证路线</span></p>
+        <div class="study-practice-context">
+          <div>
+            <h1 id="title">场景练习</h1>
+            <p>按考纲选题，作答后查看逐项解析。每轮进度和结果分开保存。</p>
+          </div>
+          <div class="study-practice-context-links">
+            <a id="chapter-back" hidden>返回课程</a>
+            <a id="track-coverage-link" hidden>考纲覆盖</a>
+          </div>
+        </div>
+      </header>
+      <p id="lab-loading" class="study-practice-loading" role="status">正在打开题库…</p>
+      <noscript><p>请启用 JavaScript 打开题库，或者<a href="./#tracks">返回考试目录</a>。</p></noscript>
+      <div id="study-practice" hidden>
+      <div class="saa-practice-grid">
+        <div class="saa-primary">
+          <section class="card saa-setup" aria-labelledby="progress-title">
+            <header class="saa-section-header">
+              <h2 id="progress-title" tabindex="-1">选择练习范围</h2>
+              <span class="saa-section-note">每轮最多 20 题 · 不限时</span>
+            </header>
+            <div class="saa-setup-body">
+              <div id="saa-offline-notice" class="saa-catalog-notice" hidden><strong>本站题库模式</strong></div>
+              <div class="practice-controls saa-selects">
+                <label>考试领域 <select id="catalog-type" aria-describedby="saa-eligible-count" disabled><option value="all">全部领域</option><option value="exam-reviewed">校订场景题</option></select></label>
+                <label>作答状态 <select id="filter" aria-describedby="saa-eligible-count" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
+              </div>
+              <p id="saa-guide-selection" class="saa-guide-selection" hidden><span>当前考纲任务</span><strong id="saa-guide-name"></strong></p>
+              <div class="saa-range-summary">
+                <p id="round-range" class="muted" role="status">正在读取题库和练习进度…</p>
+                <p id="saa-eligible-count" hidden></p>
+              </div>
+              <p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button><span>接近官方样题形式的原创练习。</span></p>
+            </div>
+            <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>准备中…</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>
+          </section>
+          <section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
+            <h2 id="round-result-title" tabindex="-1">本轮成绩</h2>
+            <div class="saa-result-metrics">
+              <p id="round-result-score"><span>正确率</span><strong id="round-score-value"></strong></p>
+              <dl>
+                <div><dt>答对</dt><dd id="round-score-right"></dd></div>
+                <div><dt>答错</dt><dd id="round-score-wrong"></dd></div>
+              </dl>
+            </div>
+            <div class="practice-controls saa-result-actions"><button id="round-again" type="button">再练一轮</button><a href="#round-history" id="round-result-history">回看本轮解析</a></div>
+            <p id="round-result-status" role="status"></p>
+          </section>
+          <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
+            <div class="saa-question-top"><div class="study-practice-question-heading"><span>当前一轮</span><p id="counter" class="muted"></p></div><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>
+            <h2 id="question-title" tabindex="-1"></h2>
+            <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
+            <div id="feedback" class="feedback" hidden>
+              <div class="saa-feedback-summary">
+                <h3 id="saa-feedback-title" class="saa-feedback-caption" tabindex="-1">答题结果</h3>
+                <p id="qa-answer-status" class="qa-answer-status" role="status"></p>
+              </div>
+              <div class="saa-feedback-analysis">
+                <h3>解题思路</h3>
+                <div id="qa-answer-content"></div>
+              </div>
+            </div>
+            <div class="practice-controls daily-pager">
+              <p id="round-warning" class="round-warning" role="alert" aria-atomic="true"></p>
+              <p id="answer-selection" class="muted" aria-live="polite" hidden></p>
+              <div class="saa-daily-actions"><button id="previous" type="button" disabled>上一题</button><button id="next" type="submit" form="quiz-form" disabled>提交并看解析</button></div>
+            </div>
+          </section>
+        </div>
+        <aside class="saa-summary" aria-labelledby="summary-title">
+          <h2 id="summary-title">本课程进度</h2>
+          <p id="stats" class="saa-visually-hidden" aria-live="polite"></p>
+          <dl class="saa-metrics" aria-hidden="true">
+            <div><dt>已练题目</dt><dd id="saa-stat-done">—</dd></div>
+            <div><dt>最近答对</dt><dd id="saa-stat-right">—</dd></div>
+            <div><dt>错题</dt><dd id="saa-stat-wrong">—</dd></div>
+          </dl>
+          <p id="saa-stat-archive" class="saa-summary-note" hidden></p>
+          <p id="catalog-status" class="saa-summary-note" role="status">正在载入题库…</p>
+          <div class="saa-sync">
+            <p id="sync-status" class="saa-summary-note" aria-live="polite">游客进度保存在本机。</p>
+            <button id="sync-now" type="button" hidden>重新同步</button>
+            <details id="account-panel">
+              <summary id="account-summary">登录 / 注册 · 同步进度</summary>
+              <p id="auth-message" role="status" aria-live="polite"></p>
+              <form id="sign-in" class="auth-form" method="post" hidden>
+                <label>邮箱<input id="email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+                <label>密码<input id="password" name="password" type="password" required autocomplete="current-password"></label>
+                <button type="submit">登录</button>
+              </form>
+              <form id="sign-up" class="auth-form" method="post" aria-describedby="signup-help" hidden>
+                <p id="signup-help" class="muted">输入常用邮箱，注册后点验证邮件里的链接。已有账号不用重新注册。</p>
+                <label>注册邮箱<input id="signup-email" name="email" type="email" required autocomplete="username" maxlength="254"></label>
+                <label>新密码<input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+                <button id="signup-submit" type="submit">注册账号</button>
+              </form>
+              <button type="button" id="auth-mode" hidden>注册账号</button>
+              <button type="button" id="sign-out" hidden>退出登录</button>
+            </details>
+          </div>
+        </aside>
+      </div>
+      <section class="round-history saa-history" id="round-history" aria-labelledby="round-history-title">
+        <header><div><p class="study-practice-section-kicker">回顾</p><h2 id="round-history-title" tabindex="-1">每轮成绩</h2></div><a href="#progress-title" id="round-history-back" class="round-history-back">返回练习</a></header>
+        <p id="round-history-status" class="muted" role="status">正在读取成绩…</p>
+        <button id="round-history-retry" type="button" hidden>重新同步</button>
+        <p id="round-history-empty" class="muted" hidden>完成一轮后，成绩和解析会保存在这里。</p>
+        <ol id="round-history-list"></ol>
+        <button id="round-history-more" type="button" hidden>显示更多记录</button>
+      </section>
+      <footer class="saa-resources" aria-labelledby="official-title">
+        <h2 id="official-title">学习资料</h2>
+        <ul>
+          <li><a id="practice-course-resources" hidden>中文资料与官方备考入口</a></li>
+          <li><a href="./#tracks">考试目录</a></li>
+        </ul>
+        <p>本站题目为原创模拟练习，不是正式考试原题。</p>
+      </footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

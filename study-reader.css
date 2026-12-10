@@ -1,0 +1,207 @@
+/* Shared editorial reading layout for all four exam routes. */
+body.study-reader {
+  --reader-bg: var(--sd-bg,#fff);
+  --reader-surface: var(--sd-surface,#fff);
+  --reader-ink: var(--sd-ink,#000);
+  --reader-muted: var(--sd-muted,#57544f);
+  --reader-line: var(--sd-line,#dfdcd7);
+  --reader-accent: var(--sd-accent,#000);
+  --reader-accent-strong: var(--sd-accent-strong,#000);
+  --reader-wash: var(--sd-wash,#f8f7f5);
+  background: var(--reader-bg); color: var(--reader-ink);
+  font: 16px/1.73 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif;
+  color-scheme: light;
+}
+body.study-reader[data-study-dark] {
+  --reader-bg: var(--sd-bg,#111);
+  --reader-surface: var(--sd-surface,#171717);
+  --reader-ink: var(--sd-ink,#f8f7f5);
+  --reader-muted: var(--sd-muted,#c5c2bd);
+  --reader-line: var(--sd-line,#3d3b37);
+  --reader-accent: var(--sd-accent,#fff);
+  --reader-accent-strong: var(--sd-accent-strong,#fff);
+  --reader-wash: var(--sd-wash,#242322);
+  background: var(--reader-bg); color-scheme: dark;
+}
+html body.study-reader:is(.saa-course-page,.lab-page) {
+  --bg: var(--reader-bg); --panel: var(--reader-surface); --text: var(--reader-ink);
+  --dim: var(--reader-muted); --line: var(--reader-line);
+  --accent: var(--reader-accent); --accent-strong: var(--reader-accent-strong);
+  --chip: var(--reader-wash); --callout: var(--reader-wash); --hero: var(--reader-surface);
+}
+.study-reader > :is(main.wrap,main.lab-shell) {
+  width: min(calc(100% - 3rem), var(--sd-shell,74rem));
+  margin-inline: auto; padding-bottom: 3rem;
+}
+.study-reader .reader-hero {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(13.5rem,17rem);
+  gap: clamp(1rem,4vw,3rem); align-items: end;
+  background: none; border: 0; box-shadow: none; border-radius: 0;
+  margin: 0 0 1.5rem; padding: 1.5rem 0 1.2rem;
+  border-bottom: 1px solid var(--reader-line);
+}
+.study-reader .reader-path {
+  display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; color: var(--reader-muted);
+  font-size: .82rem; margin: 0 0 .65rem; font-weight: 600;
+}
+.study-reader .reader-path a { color: var(--reader-muted); text-decoration: none; }
+.study-reader .reader-path a:hover { color: var(--reader-accent); text-decoration: underline; }
+.study-reader .reader-eyebrow,
+.study-reader .reader-chapter > .reader-eyebrow {
+  margin: 0 0 .35rem; color: var(--reader-accent); font-size: .81rem; font-weight: 640;
+  letter-spacing: .06em; text-wrap: balance;
+}
+.study-reader .reader-hero h1 {
+  margin: 0 0 .65rem; color: var(--reader-ink);
+  font-size: clamp(1.95rem,4.4vw,3.4rem); font-weight: 780; line-height: 1.14;
+  letter-spacing: -.025em; text-wrap: balance;
+}
+.study-reader .reader-hero .reader-lead {
+  max-width: 39em; margin: 0; color: var(--reader-muted); font-size: clamp(.95rem,1.6vw,1.08rem);
+}
+.reader-start { border-inline-start: 1px solid var(--reader-line); padding-inline-start: 1.25rem; }
+.study-reader .reader-start p { margin: 0 0 .55rem; font-size: .82rem; color: var(--reader-muted); }
+.reader-start p strong { margin-inline-end: .2em; }
+.study-reader a.reader-primary, .study-reader .learn-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: .42rem .95rem; border: 1px solid var(--reader-ink); border-radius: 0; font-weight: 720; text-decoration: none;
+  background: var(--reader-ink); color: var(--reader-bg);
+}
+.study-reader a.reader-primary:hover, .study-reader .learn-cta:hover { background: var(--reader-bg); color: var(--reader-ink); }
+.study-reader .reader-side-links, .study-reader .reader-reference-nav {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 .9rem; font-size: .83rem;
+}
+.study-reader .reader-side-links a, .study-reader .reader-reference-nav a {
+  display: inline-flex; align-items: center; color: var(--reader-accent); min-height: 44px;
+  text-decoration: none; font-weight: 670;
+}
+.study-reader .reader-side-links a:hover, .study-reader .reader-reference-nav a:hover { text-decoration: underline; }
+.study-reader .reader-layout {
+  display: grid; grid-template-columns: minmax(12.5rem,15.5rem) minmax(0,1fr);
+  gap: clamp(1rem,3vw,2.4rem); align-items: start; margin-top: 0;
+}
+.study-reader :is(.saa-aside,.lab-side).reader-aside {
+  position: sticky; top: var(--sd-sticky-top,1rem); align-self: start;
+  max-height: calc(100dvh - var(--sd-sticky-top,1rem) - 1rem);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: .15rem .85rem .3rem 0; border: 0; border-inline-end: 1px solid var(--reader-line);
+  border-radius: 0; background: transparent;
+}
+.study-reader .reader-progress {
+  padding: .1rem .6rem .55rem; margin: 0; border: 0; font-size: .86rem;
+}
+.study-reader .reader-progress p { margin: .15rem 0; }
+.study-reader .reader-progress progress {
+  appearance: none; display: block; width: 100%; height: .25rem; margin-block: .55rem;
+  border: 0; background: var(--reader-line); color: var(--reader-ink);
+}
+.study-reader .reader-progress progress::-webkit-progress-bar { background: var(--reader-line); }
+.study-reader .reader-progress progress::-webkit-progress-value { background: var(--reader-ink); }
+.study-reader .reader-progress progress::-moz-progress-bar { background: var(--reader-ink); }
+.study-reader .reader-progress .reading-sync button { border-radius: 0; box-shadow: none; }
+.study-reader .reader-progress a { color: var(--reader-accent); padding: .3rem 0; font-weight: 650; }
+.study-reader .reader-outline { margin: 0; }
+.study-reader .reader-outline > summary {
+  color: var(--reader-ink); padding: .5rem .6rem; min-height: 44px; cursor: pointer;
+  font-size: .88rem; font-weight: 740; border-top: 1px solid var(--reader-line);
+}
+.study-reader .reader-outline > summary span { float: inline-end; font-weight: 600; color: var(--reader-muted); }
+.study-reader .reader-outline :is(.toc,.toc-links) { display: grid; gap: 2px; padding: 0; margin: 0; }
+.study-reader .reader-outline :is(.toc,.toc-links) a {
+  display: block; min-height: 44px; padding: .57rem .55rem; line-height: 1.42;
+  color: var(--reader-ink); font-size: .86rem; text-decoration: none; border: 0;
+  border-radius: 0; overflow-wrap: anywhere;
+}
+.study-reader .reader-outline :is(.toc,.toc-links) a:hover,
+.study-reader .reader-outline :is(.toc,.toc-links) a:focus-visible {
+  background: var(--reader-wash); color: var(--reader-accent-strong);
+}
+.study-reader .reader-outline :is(.toc,.toc-links) a small {
+  display: inline-grid; min-width: 1.5rem; place-items: center; min-height: 1.25rem;
+  padding-inline: 2px; margin-inline-end: 4px; color: var(--reader-accent);
+  background: transparent; font: 600 .74rem ui-monospace,monospace; border-radius: 0;
+}
+.study-reader .reader-reference-nav { border-top: 1px solid var(--reader-line); margin-top: .45rem; padding-inline: .55rem; }
+.study-reader .reader-article {
+  min-width: 0; width: 100%; max-width: 56rem; background: transparent;
+  border: 0; border-radius: 0; overflow-wrap: anywhere;
+  padding-inline: clamp(1rem,3.3vw,2.6rem);
+}
+.study-reader .reader-article > :is(.unit,.lesson-map,.lab-chapter,.lab-glossary,.reader-overview) {
+  margin: 0; padding: clamp(1.25rem,3vw,2.2rem) 0;
+  background: transparent; border: 0; border-radius: 0; scroll-margin-top: calc(var(--sd-sticky-top,1rem) + .4rem);
+}
+/* Tone, not a card frame, separates the opening study map from the reading flow. */
+.study-reader .reader-article > :is(.lesson-map,.reader-overview) {
+  padding-inline: clamp(.9rem,2.5vw,1.7rem);
+  margin-block-end: .65rem;
+  background: var(--reader-wash);
+}
+.study-reader .reader-article > :is(.unit,.lab-chapter) {
+  padding-block: clamp(1.5rem,4vw,3rem);
+  font-size: 1rem; line-height: 1.76;
+}
+.study-reader .reader-article :is(.lab-glossary-search,input[type="search"]) {
+  border-radius: 0; box-shadow: none;
+}
+.study-reader .reader-article input[type="search"] {
+  border: 0; border-bottom: 1px solid var(--reader-ink);
+  padding-inline: 0; background: transparent; color: var(--reader-ink);
+}
+.study-reader .reader-article a:is(.reader-primary,.learn-cta):hover { color: var(--reader-ink); }
+.study-reader .reader-article > section + section { border-top: 1px solid var(--reader-line); }
+.study-reader .reader-article :is(.unit,.lab-chapter):target { border-top-color: var(--reader-accent); }
+.study-reader .reader-article :is(h2,h3) { color: var(--reader-ink); line-height: 1.29; text-wrap: balance; }
+.study-reader .reader-article h2 {
+  font-size: clamp(1.38rem,2.5vw,1.9rem); margin: .16rem 0 .65rem; letter-spacing: -.02em; font-weight: 760;
+}
+.study-reader .reader-article h3 { font-size: 1.07rem; margin: 1.24rem 0 .45rem; }
+.study-reader .reader-article :is(p,li,dd) { color: var(--reader-ink); }
+.study-reader .reader-article :is(.reader-chapter-intro,.resources-note,.term-expansion,.lab-glossary-count,.lab-glossary-empty) { color: var(--reader-muted); }
+.study-reader .reader-article a { color: var(--reader-accent); text-underline-offset: .2em; }
+.study-reader .reader-article a.reader-primary, .study-reader .reader-article .learn-cta { color: var(--reader-bg); }
+.study-reader .reader-article :is(.tip,.lab-example,.saa-work,.lab-exercise) {
+  padding: .95rem 1.05rem; background: var(--reader-wash); color: var(--reader-ink);
+  border: 0; border-inline-start: 1px solid var(--reader-accent); border-radius: 0;
+}
+.study-reader .reader-article :is(.saa-work,.lab-exercise,.reader-weights) > summary { cursor: pointer; min-height: 36px; }
+.study-reader .reader-article :is(.saa-mark,.lab-chapter-actions button) {
+  min-height: 42px; padding: .42rem .7rem; border: 1px solid var(--reader-line); border-radius: 0;
+  background: var(--reader-surface); color: var(--reader-accent); font: inherit; font-size: .86rem; font-weight: 650;
+}
+.study-reader .reader-article :is(.saa-mark,.lab-chapter-actions button)[aria-pressed=true] {
+  background: var(--reader-wash); border-color: var(--reader-accent);
+}
+.study-reader .reader-article :is(.lab-chapter-actions,.reader-finish) { margin-top: 1rem; padding: .85rem 0; border-top: 1px solid var(--reader-line); }
+.study-reader .reader-article .reader-finish { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+.study-reader .reader-article .actions { justify-content: start; }
+.study-reader .reader-article .flow li, .study-reader .reader-article .lab-glossary-card {
+  border: 0; border-bottom: 1px solid var(--reader-line); border-radius: 0;
+  padding: .75rem 0; background: transparent;
+}
+.study-reader .reader-article .lab-glossary-list { grid-template-columns: 1fr; gap: 0; }
+.study-reader .reader-article :is(.term-group,.terms>div) { background: transparent; }
+.study-reader .reader-article .terms>div:target { background: var(--reader-wash); }
+.study-reader .reader-article .lab-domains { display: grid; grid-template-columns: 1fr; gap: 0; }
+.study-reader .reader-article .lab-metric {
+  min-height: 0; justify-content: space-between; padding: .55rem 0;
+  background: transparent; border: 0; border-bottom: 1px solid var(--reader-line); border-radius: 0;
+}
+.study-reader .reader-article .lab-metric dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.study-reader :is(a,button,summary):focus-visible { outline: 2px solid var(--reader-accent); outline-offset: 2px; }
+@media(max-width:48rem) {
+  .study-reader > :is(main.wrap,main.lab-shell) { width: min(calc(100% - 1.5rem),var(--sd-shell,74rem)); }
+  .study-reader .reader-hero, .study-reader .reader-layout { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+  .study-reader .reader-hero { padding-block: 1rem .7rem; margin-bottom: .85rem; }
+  .reader-start { border-inline-start: 0; padding-inline-start: 0; }
+  .study-reader :is(.saa-aside,.lab-side).reader-aside {
+    position: static; max-height: none; overflow: visible; padding: .25rem .65rem; background: var(--reader-surface);
+    border-block: 1px solid var(--reader-line); border-radius: 0;
+  }
+  .study-reader .reader-outline :is(.toc,.toc-links) { grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); }
+  .study-reader .reader-reference-nav { margin-top: .15rem; }
+  .study-reader .reader-article { max-width: none; padding-inline: 0; }
+}
+@media(max-height:32rem) {
+  .study-reader :is(.saa-aside,.lab-side).reader-aside { position: static; max-height: none; }
+}

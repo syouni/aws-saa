@@ -12,6 +12,8 @@
 
 GitHub Pages 发布静态前端，不需要应用服务器。教程用 Vue 3 / Arco Design Vue；刷题主要由 `practice.js`、`practice-sampler.js` 和 `qa-explanation.js` 处理，`qa-glossary.js` 展开术语。Supabase 提供公开已发布题库、登录和仅账号本人可读写的进度。SAA 数据保存在 `saa_catalog_questions` / `saa_catalog_options`；其余考试在 `study_cert_questions`。各路线有少量本地备用题，不用它来代表完整线上题库。
 
+[整站设计约定](DESIGN.md)说明导航、章节阅读、答题布局与深浅主题。新版跨页导航的离线回归入口为 tests/study-site-ui.py。
+
 ## 四门考试通用出题标准
 
 1. **先定义要考的决策。** 从当前版本的 AWS 官方考纲选一项任务，再写用户、现状、限制和优先级。用权限边界、恢复时间目标、可接受数据丢失量、吞吐量或成本等约束解释为什么方案胜出。短题也要有具体选择，不靠背服务名字。涉及故障时，说清故障域、是否还能写、如何切换及怎样验证恢复；不要把健康检查、备份成功或切 DNS 当成业务已恢复。

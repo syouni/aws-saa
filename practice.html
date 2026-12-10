@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=3">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=21">
+  <link rel="stylesheet" href="./study-design.css?v=1">
+  <link rel="stylesheet" href="./saa-practice.css?v=23">
   <script defer src="./qa-glossary.js?v=9"></script>
   <script defer src="./saa-plain.js?v=4"></script>
   <script defer src="./qa-explanation.js?v=2"></script>
@@ -19,9 +20,9 @@
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
   <script defer src="./practice.js?v=37"></script>
-  <script defer src="./exam-nav.js?v=4"></script>
-</head>
-<body class="saa-practice-page">
+  <script defer src="./exam-nav.js?v=5"></script>
+<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
+<body class="saa-practice-page study-practice-page study-shell">
   <script>
     // Match the saved theme before painting; reading.js handles later changes.
     (() => {
@@ -32,20 +33,13 @@
     })();
   </script>
   <a class="workbench-skip" href="#practice-main">跳到练习</a>
-  <header class="saa-practice-bar">
-    <div class="wrap mast">
-      <a class="brand" href="./">
-        <span class="logo" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9 4.5 6 4.5 3.5 5.5v13c2.5-1 5.5-1 8.5 1 3-2 6-2 8.5-1v-13c-2.5-1-5.5-1-8.5 1Z"/><path d="M12 6.5v13"/></svg>
-        </span>
-        <span>学习实验室</span>
-      </a>
+  <header class="saa-practice-bar study-top">
+    <div class="wrap mast study-top-row">
+      <a class="brand study-brand" href="./"><span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span><span class="study-brand-name">学习实验室</span></a>
       <nav class="saa-practice-nav" aria-label="站内导航">
-        <a href="./#tracks">考试一览</a>
+        <a href="./#tracks">课程目录</a>
         <a href="./saa-coverage.html">考纲覆盖</a>
-        <button class="saa-theme" type="button" data-theme-switch aria-label="切换深浅主题">
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"/></svg>
-        </button>
+        <button class="saa-theme" type="button" data-theme-switch aria-label="切换深浅主题"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.4"/><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8Z" fill="currentColor" stroke="none"/></svg></button>
       </nav>
     </div>
   </header>
@@ -55,16 +49,24 @@
     </aside>
     <div class="saa-workspace" id="practice-main" tabindex="-1">
       <header class="saa-page-heading">
-        <p class="saa-practice-kicker"><span>AWS 认证</span><span aria-hidden="true">/</span><strong>SAA-C03</strong></p>
-        <h1 id="title">AWS SAA 中文题库</h1>
-        <p>按题型或考纲任务选题，提交答案后查看逐项解析。</p>
+        <p class="saa-practice-kicker"><strong id="practice-course-code">SAA-C03</strong><span id="practice-course-name">解决方案架构师 · 助理级</span></p>
+        <div class="study-practice-context">
+          <div>
+            <h1 id="title">场景练习</h1>
+            <p>按考纲选题，作答后查看逐项解析。每轮进度和结果分开保存。</p>
+          </div>
+          <div class="study-practice-context-links">
+            <a id="chapter-back" href="./saa.html#chapters">返回课程</a>
+            <a id="track-coverage-link" href="./saa-coverage.html">考纲覆盖</a>
+          </div>
+        </div>
       </header>
       <div class="saa-practice-grid">
         <div class="saa-primary">
           <section class="card saa-setup" aria-labelledby="progress-title">
             <header class="saa-section-header">
-              <h2 id="progress-title" tabindex="-1">练习设置</h2>
-              <span class="saa-section-note">日常练习 · 不限时</span>
+              <h2 id="progress-title" tabindex="-1">选择练习范围</h2>
+              <span class="saa-section-note">每轮最多 20 题 · 不限时</span>
             </header>
             <div class="saa-setup-body">
               <div id="saa-offline-notice" class="saa-catalog-notice" hidden><strong>本地基础题模式</strong></div>
@@ -94,7 +96,7 @@
             <p id="round-result-status" role="status"></p>
           </section>
           <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
-            <div class="saa-question-top"><p id="counter" class="muted"></p><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>
+            <div class="saa-question-top"><div class="study-practice-question-heading"><span>当前一轮</span><p id="counter" class="muted"></p></div><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>
             <h2 id="question-title" tabindex="-1"></h2>
             <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
             <div id="feedback" class="feedback" hidden>
@@ -115,7 +117,7 @@
           </section>
         </div>
         <aside class="saa-summary" aria-labelledby="summary-title">
-          <h2 id="summary-title">我的进度</h2>
+          <h2 id="summary-title">本课程进度</h2>
           <p id="stats" class="saa-visually-hidden" aria-live="polite"></p>
           <dl class="saa-metrics" aria-hidden="true">
             <div><dt>已练题目</dt><dd id="saa-stat-done">—</dd></div>
@@ -148,7 +150,7 @@
         </aside>
       </div>
       <section class="round-history saa-history" id="round-history" aria-labelledby="round-history-title">
-        <header><h2 id="round-history-title" tabindex="-1">每轮成绩</h2><a href="#progress-title" id="round-history-back" class="round-history-back">返回练习</a></header>
+        <header><div><p class="study-practice-section-kicker">回顾</p><h2 id="round-history-title" tabindex="-1">每轮成绩</h2></div><a href="#progress-title" id="round-history-back" class="round-history-back">返回练习</a></header>
         <p id="round-history-status" class="muted" role="status">正在读取成绩…</p>
         <button id="round-history-retry" type="button" hidden>重新同步</button>
         <p id="round-history-empty" class="muted" hidden>完成一轮后，成绩和解析会保存在这里。</p>

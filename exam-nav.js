@@ -4,20 +4,20 @@
   if (!mount) return;
 
   const routes = {
-    saa: { code:'SAA-C03', name:'解决方案架构师', learn:'./saa.html', practice:'./practice.html', mock:'./mock.html' },
-    dva: { code:'DVA-C03', name:'开发人员', learn:'./track.html?course=dva', practice:'./track-practice.html?course=dva' },
-    sap: { code:'SAP-C03', name:'架构师专业级', learn:'./track.html?course=sap', practice:'./track-practice.html?course=sap' },
-    dop: { code:'DOP-C02', name:'DevOps 专业级', learn:'./track.html?course=dop', practice:'./track-practice.html?course=dop' }
+    saa: { coverage:'./saa-coverage.html', code:'SAA-C03', name:'解决方案架构师', learn:'./saa.html', practice:'./practice.html', mock:'./mock.html' },
+    dva: { coverage:'./track-coverage.html?course=dva', code:'DVA-C03', name:'开发人员', learn:'./track.html?course=dva', practice:'./track-practice.html?course=dva' },
+    sap: { coverage:'./track-coverage.html?course=sap', code:'SAP-C03', name:'架构师专业级', learn:'./track.html?course=sap', practice:'./track-practice.html?course=sap' },
+    dop: { coverage:'./track-coverage.html?course=dop', code:'DOP-C02', name:'DevOps 专业级', learn:'./track.html?course=dop', practice:'./track-practice.html?course=dop' }
   };
   const params = new URLSearchParams(location.search);
   const page = mount.dataset.examNav;
-  const trackPage = page === 'track-learn' || page === 'track-practice';
+  const trackPage = page.startsWith('track-');
   const slug = trackPage ? params.get('course') : 'saa';
   if (trackPage && slug === 'saa') return;
   if (!Object.hasOwn(routes, slug)) return;
   const route = routes[slug];
-  const mode = page === 'track-learn' ? 'learn' : page === 'track-practice' ? 'practice' : page;
-  if (!['learn','practice','mock'].includes(mode)) return;
+  const mode = trackPage ? page.slice(6) : page;
+  if (!['learn','practice','mock','coverage'].includes(mode)) return;
 
   const make = (tag, className, label) => {
     const node = document.createElement(tag);
@@ -48,7 +48,7 @@
 
   const viewNav = make('nav', 'exam-nav__views');
   viewNav.setAttribute('aria-label', route.code + ' 内容导航');
-  const modeName = {learn:'教程', practice:'刷题', mock:'限时模拟'};
+  const modeName = {learn:'教程', practice:'刷题', mock:'限时模拟', coverage:'考纲导览'};
   viewNav.append(make('p','exam-nav__label','当前：' + route.code + ' · ' + modeName[mode]));
   const views = make('div','exam-nav__tabs');
   const references = make('div','exam-nav__tabs exam-nav__references');
@@ -57,7 +57,7 @@
   const accountQuery = params.get('account') === 'register' ? (slug === 'saa' ? '?' : '&') + 'account=register' : '';
   const intra = id => (mode === 'learn' ? '' : route.learn) + '#' + id;
   const options = [
-    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice + accountQuery],
+    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice + accountQuery], ['coverage','考纲导览',route.coverage],
     ['glossary','缩写速查',intra('glossary')], ['resources','中文资料',intra('resources')]
   ];
   if (route.mock) options.splice(2, 0, ['mock','限时模拟',route.mock]);
@@ -65,7 +65,7 @@
     const node = link(title, href);
     node.dataset.view = key;
     // Re-selecting the current page does not discard a filter or restart the view.
-    if (key === 'practice' || key === 'mock') node.addEventListener('click', event => {
+    if (key === 'practice' || key === 'mock' || key === 'coverage') node.addEventListener('click', event => {
       if (node.getAttribute('aria-current') === 'page' &&
           !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault();
     });
@@ -79,7 +79,7 @@
     // Keep the current view when changing exams; mock is only available for SAA.
     for (const [key, node] of examLinks) {
       const exam = routes[key];
-      node.href = mode === 'learn' ? exam.learn + (section ? '#' + section : hash === 'chapters' ? '#chapters' : '') : exam.practice + (params.get('account') === 'register' ? (key === 'saa' ? '?' : '&') + 'account=register' : '');
+      node.href = mode === 'coverage' ? exam.coverage : mode === 'learn' ? exam.learn + (section ? '#' + section : hash === 'chapters' ? '#chapters' : '') : exam.practice + (params.get('account') === 'register' ? (key === 'saa' ? '?' : '&') + 'account=register' : '');
     }
     for (const node of [...views.children, ...references.children]) {
       if (node.dataset.view === current) node.setAttribute('aria-current', 'page');

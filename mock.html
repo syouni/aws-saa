@@ -5,28 +5,59 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="学习实验室的 SAA-C03 十套固定限时练习：每套 65 道原创题、130 分钟，交卷后看分数和解析。">
   <title>SAA-C03 限时模拟 · 学习实验室</title>
-  <link rel="stylesheet" href="./mock.css?v=3">
+  <link rel="stylesheet" href="./mock.css?v=4">
   <script defer src="./practice-config.js"></script>
   <script defer src="./reading.js?v=2"></script>
   <script defer src="./mock.js?v=paper2"></script>
-<link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=4"></script></head>
-<body>
-  <header class="sitebar">
-    <div class="wrap top"><a class="brand" href="./">学习实验室</a><nav aria-label="站内导航"><a href="./#tracks">四门考试一览</a><button type="button" class="theme-button" data-theme-switch aria-label="切换深浅主题">◐</button></nav></div>
+<link rel="stylesheet" href="./exam-nav.css?v=3"><script defer src="./exam-nav.js?v=5"></script><link rel="stylesheet" href="./study-design.css?v=1"><script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
+<body class="study-mock study-shell">
+  <a class="study-skip" href="#study-main">跳到正文</a><header class="sitebar study-top">
+    <div class="wrap top study-top-row"><a class="brand study-brand" href="./"><span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span><span class="study-brand-name">学习实验室</span></a><nav aria-label="站内导航"><a href="./#tracks">课程目录</a><button type="button" class="theme-button" data-theme-switch aria-label="切换深浅主题"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.4"/><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8Z" fill="currentColor" stroke="none"/></svg></button></nav></div>
   </header>
-  <main class="wrap">
+  <main class="wrap study-wide-route" id="study-main">
 <div data-exam-nav="mock" hidden></div>
-    <section class="card hero" id="intro">
-      <p class="eyebrow">SAA-C03 · 限时练习</p>
-      <h1>10 套 SAA 模拟考试</h1>
-      <p>每套 <strong>65 题 · 130 分钟</strong>。交卷前不显示答案，可以跳题、标记和返回修改。</p>
-      <ul class="dimensions"><li>安全 20 题</li><li>韧性 17 题</li><li>性能 15 题</li><li>成本 13 题</li></ul>
-      <p class="muted">每套题目和顺序固定，卷内不重复；不同卷之间可能复用题目。进度和成绩只保存在这个浏览器，不影响普通刷题。关闭页面不会暂停计时。</p>
-      <section class="paper-picker" aria-labelledby="paper-picker-title"><h2 id="paper-picker-title">选择试卷</h2><p id="load-status" role="status"></p><ol id="paper-plans" class="paper-plans"></ol></section>
-      <p><button id="resume-result" type="button" hidden>查看上次随机模拟解析</button></p>
-      <p class="notice">各领域题数是按 AWS 公布比例近似分配。本站按答对题数计分，不换算 AWS 官方 720 分，也不当作通过预测。</p>
-      <p><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html">AWS 官方中文考试指南</a> · <a href="./saa-coverage.html">查看 SAA 题库覆盖范围</a></p>
-      <section id="history-panel" hidden aria-labelledby="history-title"><h2 id="history-title">本浏览器的模拟记录</h2><p class="muted">上方可查看每套最近一次的详细解析，这里保留历次成绩。</p><ol id="history"></ol></section>
+    <section id="intro" aria-labelledby="mock-heading">
+      <header class="mock-mast">
+        <div class="mock-mast-copy">
+          <p class="eyebrow">SAA-C03 / 限时模拟</p>
+          <h1 id="mock-heading">限时模拟考场</h1>
+          <p>选择一套固定试卷，按真实节奏完成整轮练习。交卷前不显示答案，可以跳题、标记和返回修改。</p>
+        </div>
+        <dl class="mock-metrics" aria-label="模拟试卷规格">
+          <div><dt>固定套卷</dt><dd>10 <small>套</small></dd></div>
+          <div><dt>每卷题量</dt><dd>65 <small>题</small></dd></div>
+          <div><dt>答题时长</dt><dd>130 <small>分钟</small></dd></div>
+        </dl>
+      </header>
+      <div class="mock-prep">
+        <section class="paper-picker" aria-labelledby="paper-picker-title">
+          <header class="paper-picker-head">
+            <h2 id="paper-picker-title">选择试卷</h2>
+            <p>每套题目和顺序固定；卷内不重复，不同卷之间可能复用题目。</p>
+          </header>
+          <p id="load-status" role="status"></p>
+          <ol id="paper-plans" class="paper-plans"></ol>
+          <button id="resume-result" type="button" hidden>查看上次随机模拟解析</button>
+        </section>
+        <aside class="mock-brief" aria-labelledby="mock-brief-title">
+          <h2 id="mock-brief-title">开考前须知</h2>
+          <p class="muted">关闭页面不会暂停计时。进度和成绩仅保存在当前浏览器，不影响日常刷题。</p>
+          <h3>考点分布</h3>
+          <ul class="dimensions">
+            <li>安全 <strong>20</strong> 题</li><li>韧性 <strong>17</strong> 题</li><li>性能 <strong>15</strong> 题</li><li>成本 <strong>13</strong> 题</li>
+          </ul>
+          <p class="notice">题量按公开考纲比例近似分配。本站按答对题数计分，不换算 AWS 标准分或通过结论。</p>
+          <nav class="mock-brief-links" aria-label="模考参考资料">
+            <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html">AWS 官方中文考试指南</a>
+            <a href="./saa-coverage.html">查看 SAA 题库覆盖范围</a>
+          </nav>
+        </aside>
+        <section id="history-panel" hidden aria-labelledby="history-title">
+          <h2 id="history-title">本浏览器的模拟记录</h2>
+          <p class="muted">这里保留历次成绩，试卷列表可查看各套最近一次的详细解析。</p>
+          <ol id="history"></ol>
+        </section>
+      </div>
     </section>
     <section id="exam" hidden aria-labelledby="exam-title">
       <div class="sticky">

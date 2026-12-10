@@ -2,15 +2,26 @@
   'use strict';
   const params = new URLSearchParams(location.search);
   const slug = params.get('course');
-  const exams = {dva:'DVA-C03', sap:'SAP-C03', dop:'DOP-C02'};
+  const exams = {
+    dva: { code:'DVA-C03', name:'开发人员 · 助理级' },
+    sap: { code:'SAP-C03', name:'解决方案架构师 · 专业级' },
+    dop: { code:'DOP-C02', name:'DevOps 工程师 · 专业级' }
+  };
   const byId = id => document.getElementById(id);
   const loading = byId('lab-loading');
   const safeId = /^[a-z][a-z0-9-]{0,45}$/;
   if (!Object.hasOwn(exams, slug)) {
-    loading.textContent = '没有这门考试的题库。请从「四门考试一览」重新选择。';
+    loading.textContent = '没有这门考试的题库。请从「课程目录」重新选择。';
     return;
   }
-  document.title = '学习实验室 · ' + exams[slug] + ' · 刷题';
+  const exam = exams[slug];
+  document.title = '学习实验室 · ' + exam.code + ' · 刷题';
+  const code = byId('practice-course-code');
+  const name = byId('practice-course-name');
+  // During a Pages rollout, a cached earlier shell can request the new loader.
+  if (code) code.textContent = exam.code;
+  else if (byId('title')) byId('title').textContent = exam.code + ' 中文题库';
+  if (name) name.textContent = exam.name;
   async function init() {
     try {
       const response = await fetch('./track-' + slug + '.json?v=5');
@@ -23,12 +34,16 @@
       }
       const titles = new Map(course.domains.map(d => [d.id,d.title]));
       if (titles.size !== course.domains.length) throw Error('Duplicate domains.');
-      byId('title').textContent = exams[slug] + ' 中文题库';
       const from = (course.chapters || []).find(c => c.id === params.get('from') && safeId.test(c.id));
       const back = byId('chapter-back');
       back.href = './track.html?course=' + slug + (from ? '#section-' + from.id : '#chapters');
-      back.textContent = from ? '← 返回章节：' + from.title : '← 返回 ' + exams[slug] + ' 教程';
+      back.textContent = from ? '返回章节：' + from.title : '返回课程';
       back.hidden = false;
+      const resources = byId('practice-course-resources');
+      if (resources) {
+        resources.href = './track.html?course=' + slug + '#resources';
+        resources.hidden = false;
+      }
       for (const [id,title] of titles) {
         const option = new Option(title,id);
         byId('catalog-type').add(option);

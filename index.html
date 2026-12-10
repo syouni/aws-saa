@@ -6,18 +6,15 @@
 <meta name="description" content="用简体中文学习 SAA、DVA、SAP 和 DOP：分开读教程，分开刷场景题。">
 <meta name="color-scheme" content="light dark">
 <title>学习实验室 · AWS 认证专区</title>
-<link rel="stylesheet" href="./tailwind.compiled.css?v=1">
-<link rel="stylesheet" href="./home.css?v=4">
+<link rel="stylesheet" href="./study-design.css?v=1">
+<link rel="stylesheet" href="./home.css?v=6">
 <script src="./home.js?v=2"></script>
-</head>
-<body>
+<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
+<body class="study-home study-shell">
 <a class="skip" href="#tracks">跳到学习路线</a>
-<header class="site-head">
-  <div class="frame mast">
-    <a class="brand" href="./" aria-label="学习实验室首页">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 5.5 5 11v10l11 5.5L27 21V11L16 5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m5.5 11.2 10.5 5.4 10.5-5.4M16 16.6v9.2M10.7 8.2l10.6 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-      <span class="brand-text"><strong>学习实验室</strong><span>STUDY LAB</span></span>
-    </a>
+<header class="site-head study-top">
+  <div class="frame mast study-top-row">
+    <a class="brand study-brand" href="./" aria-label="学习实验室首页"><span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span><span class="study-brand-name">学习实验室</span></a>
     <nav class="main-nav" aria-label="站内导航">
       <a href="#tracks">学习路线</a>
       <a href="#reference">配套资料</a>
@@ -39,79 +36,108 @@
 <main id="content" class="frame">
   <section class="hero" aria-labelledby="page-title">
     <div class="hero-copy">
-      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span> AWS 认证专区</p>
-      <h1 id="page-title">学懂 AWS，<br><span>再去做题。</span></h1>
-      <p class="hero-intro">从一条认证路线开始。用中文读教程，再用真实场景练习架构、开发和运维的判断。</p>
-      <div class="hero-actions tw:flex tw:items-center tw:flex-wrap tw:gap-2">
-        <a class="button primary" href="#tracks">选一条路线 <span aria-hidden="true">↓</span></a>
-        <a class="text-link" href="./practice.html">去刷 SAA 题 <span aria-hidden="true">→</span></a>
+      <p class="eyebrow"><span lang="en">Study Lab / 01</span><span> AWS 认证学习</span></p>
+      <h1 id="page-title">学懂 AWS。<br>做出架构判断。</h1>
+      <p class="hero-intro">四条中文学习路线。按章节理解原理，用原创场景题练判断，再从答题解析找到下一步。</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#tracks">选择学习路线 <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="./practice.html">直接刷 SAA 题 <span aria-hidden="true">→</span></a>
       </div>
     </div>
-    <aside class="flow" aria-labelledby="flow-title">
-      <div class="flow-window" aria-hidden="true"><i></i><i></i><i></i><span>study-lab / roadmap</span></div>
-      <div class="flow-body">
-      <div class="flow-top"><h2 id="flow-title">一轮练习怎么走</h2></div>
-      <ol class="flow-list">
-        <li><span class="station" aria-hidden="true">01</span><div><strong>读一章</strong><span>知道组件解决什么问题。</span></div></li>
-        <li><span class="station" aria-hidden="true">02</span><div><strong>做场景题</strong><span>圈出需求，再比较可行选项。</span></div></li>
-        <li><span class="station" aria-hidden="true">03</span><div><strong>按错题回看</strong><span>弄清哪条限制改变了答案。</span></div></li>
-      </ol>
-      </div>
-    </aside>
+    <figure class="hero-plate" aria-hidden="true">
+      <svg viewBox="0 0 600 540" width="600" height="540" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="plate-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+            <path d="M36 0H0V36" fill="none" stroke="#fff" opacity=".08"/>
+          </pattern>
+        </defs>
+        <path fill="#141414" d="M0 0h600v540H0z"/>
+        <path fill="url(#plate-grid)" d="M0 0h600v540H0z"/>
+        <path fill="#232323" d="M0 540 600 187v353Z"/>
+        <path fill="#1a1a1a" d="M0 540 600 310v230Z"/>
+        <path d="M0 501 594 158m-432 382 438-253M0 387 530 81M115 540l468-270" fill="none" stroke="#fff" opacity=".12"/>
+        <path fill="#3d3d3b" d="m80 400 115 67 240-140 112 41-265 152z"/>
+        <path fill="#60605e" d="m119 335 75 43v89l-75-43Z"/>
+        <path fill="#dad9d4" d="m119 335 168-97 75 44-168 96Z"/>
+        <path fill="#a7a6a0" d="m194 378 168-96v87l-168 98Z"/>
+        <path d="m194 403 168-96m-168 124 168-96" stroke="#fff" opacity=".45"/>
+        <path fill="#575754" d="m221 256 75 43v89l-75-43Z"/>
+        <path fill="#eeede8" d="m221 256 150-87 76 44-151 86Z"/>
+        <path fill="#b5b4af" d="m296 299 151-86v88l-151 87Z"/>
+        <path d="m296 324 151-86m-151 115 151-87" stroke="#fff" opacity=".42"/>
+        <path fill="#50504e" d="m324 176 76 44v88l-76-44Z"/>
+        <path fill="#faf9f7" d="m324 176 103-60 76 44-103 60Z"/>
+        <path fill="#c8c7c1" d="m400 220 103-60v88l-103 60Z"/>
+        <path d="m400 245 103-60m-103 89 103-60" stroke="#fff" opacity=".55"/>
+        <path d="M82 85V64h21m394 0h21v21m0 358v21h-21m-394 0H82v-21" fill="none" stroke="#a3a3a3"/>
+      </svg>
+      <span class="plate-label" lang="en">FIG. 01 <span></span> ARCHITECTURE STUDY</span>
+    </figure>
   </section>
-
+    <aside class="first-path" aria-labelledby="first-path-title">
+      <p class="eyebrow">入门建议</p>
+      <h2 id="first-path-title">第一次备考？</h2>
+      <p>想学架构，从 <strong>SAA-C03</strong> 开始；平时以应用开发为主，也可以先学 <strong>DVA-C03</strong>。</p>
+      <ol aria-label="推荐学习顺序">
+        <li><span>01</span> 读章节</li>
+        <li><span>02</span> 做场景题</li>
+        <li><span>03</span> 复盘错题</li>
+      </ol>
+    </aside>
   <section id="tracks" class="tracks" aria-labelledby="tracks-title">
     <div class="section-heading">
-      <div><p class="eyebrow">01 / 学习路线</p><h2 id="tracks-title">四条学习路线</h2></div>
-      <p>第一次学架构？从 SAA 开始。</p>
+      <div><p class="eyebrow"><span lang="en">01 / Catalogue</span></p><h2 id="tracks-title">四条学习路线</h2></div>
+      <p>按学习目标选课，教程和题库可独立进入。</p>
     </div>
-    <div class="track-grid tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
-      <article class="track-card tw:min-w-0" data-course="saa" aria-labelledby="course-saa">
-        <div class="track-top"><span class="track-code">SAA-C03</span><span class="level">助理级</span></div>
-        <svg class="course-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect x="5" y="5" width="12" height="12" rx="2"/><rect x="23" y="23" width="12" height="12" rx="2"/><path d="M17 11h10a3 3 0 0 1 3 3v9M11 17v10a3 3 0 0 0 3 3h9"/><path d="M11 8v6m-3-3h6m13 18h4m-2-2v4"/></svg>
-        <h3 id="course-saa">解决方案架构师</h3>
-        <p class="track-description">设计一套能上线的系统：网络、计算、存储、安全、容灾和成本怎么取舍。</p>
-        <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="saa">9 章</dd></div><div><dt>原创练习</dt><dd data-questions="saa">513 道</dd></div></dl>
-        <div class="track-actions"><a class="button primary" href="./saa.html" aria-label="阅读 SAA-C03 教程">读教程 <span aria-hidden="true">→</span></a><a class="button outline" href="./practice.html" aria-label="打开 SAA-C03 题库">刷题</a><a class="button outline" href="./mock.html" aria-label="开始 SAA-C03 限时模拟">模拟</a></div>
+    <div class="course-group" aria-labelledby="associate"><div class="group-heading"><h3 id="associate">助理级</h3><p>建立架构或应用开发基础</p></div>
+      <article class="track-card" data-course="saa" aria-labelledby="course-saa">
+        <div class="course-identity"><span class="track-code">SAA-C03</span><h4 id="course-saa">解决方案架构师</h4></div>
+        <div class="course-detail"><p>先建立 AWS 架构判断：从网络、计算和存储，到可用性、安全与成本取舍。</p>
+          <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="saa">9 章</dd></div><div><dt>原创练习</dt><dd data-questions="saa">513 道</dd></div></dl>
+        </div>
+        <div class="track-actions"><a class="button outline" href="./saa.html" aria-label="阅读 SAA-C03 教程">读教程 <span aria-hidden="true">→</span></a><a class="text-link" href="./practice.html" aria-label="打开 SAA-C03 题库">刷题</a></div>
       </article>
-      <article class="track-card tw:min-w-0" data-course="dva" aria-labelledby="course-dva">
-        <div class="track-top"><span class="track-code">DVA-C03</span><span class="level">助理级</span></div>
-        <svg class="course-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect x="5" y="7" width="30" height="26" rx="4"/><path d="M5 14h30M10 10.5h.5m3 0h.5m3 0h.5m-1 9-4 3 4 3m7-6 4 3-4 3m-3-7-2.5 9"/></svg>
-        <h3 id="course-dva">开发人员</h3>
-        <p class="track-description">用 AWS 开发与调试应用：Lambda、事件处理、权限、部署和日志。</p>
-        <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="dva">8 章</dd></div><div><dt>原创练习</dt><dd data-questions="dva">500 道</dd></div></dl>
-        <div class="track-actions"><a class="button primary" href="./track.html?course=dva" aria-label="阅读 DVA-C03 教程">读教程 <span aria-hidden="true">→</span></a><a class="button outline" href="./track-practice.html?course=dva" aria-label="打开 DVA-C03 题库">刷题</a></div>
+      <article class="track-card" data-course="dva" aria-labelledby="course-dva">
+        <div class="course-identity"><span class="track-code">DVA-C03</span><h4 id="course-dva">开发人员</h4></div>
+        <div class="course-detail"><p>从应用开发切入，练习事件处理、Lambda、云上权限、部署与调试。</p>
+          <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="dva">8 章</dd></div><div><dt>原创练习</dt><dd data-questions="dva">500 道</dd></div></dl>
+        </div>
+        <div class="track-actions"><a class="button outline" href="./track.html?course=dva" aria-label="阅读 DVA-C03 教程">读教程 <span aria-hidden="true">→</span></a><a class="text-link" href="./track-practice.html?course=dva" aria-label="打开 DVA-C03 题库">刷题</a></div>
       </article>
-      <article class="track-card tw:min-w-0" data-course="sap" aria-labelledby="course-sap">
-        <div class="track-top"><span class="track-code">SAP-C03</span><span class="level">专业级</span></div>
-        <svg class="course-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none"><path d="m20 5 15 8-15 8-15-8 15-8Z"/><path d="m5 20 15 8 15-8M5 27l15 8 15-8"/><path d="m15 13 3 2 7-4"/></svg>
-        <h3 id="course-sap">高级解决方案架构师</h3>
-        <p class="track-description">处理更复杂的架构决策：多账户治理、跨区灾备、大规模迁移和长期成本。</p>
-        <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="sap">9 章</dd></div><div><dt>原创练习</dt><dd data-questions="sap">500 道</dd></div></dl>
-        <div class="track-actions"><a class="button primary" href="./track.html?course=sap" aria-label="阅读 SAP-C03 教程">读教程 <span aria-hidden="true">→</span></a><a class="button outline" href="./track-practice.html?course=sap" aria-label="打开 SAP-C03 题库">刷题</a></div>
+    </div>
+    <div class="course-group" aria-labelledby="professional"><div class="group-heading"><h3 id="professional">专业级</h3><p>适合已有 AWS 基础，想处理更复杂场景的人</p></div>
+      <article class="track-card" data-course="sap" aria-labelledby="course-sap">
+        <div class="course-identity"><span class="track-code">SAP-C03</span><h4 id="course-sap">高级解决方案架构师</h4></div>
+        <div class="course-detail"><p>在架构基础之上，处理多账户治理、跨区容灾、迁移与复杂成本约束。</p>
+          <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="sap">9 章</dd></div><div><dt>原创练习</dt><dd data-questions="sap">500 道</dd></div></dl>
+        </div>
+        <div class="track-actions"><a class="button outline" href="./track.html?course=sap" aria-label="阅读 SAP-C03 教程">读教程 <span aria-hidden="true">→</span></a><a class="text-link" href="./track-practice.html?course=sap" aria-label="打开 SAP-C03 题库">刷题</a></div>
       </article>
-      <article class="track-card tw:min-w-0" data-course="dop" aria-labelledby="course-dop">
-        <div class="track-top"><span class="track-code">DOP-C02</span><span class="level">专业级</span></div>
-        <svg class="course-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none"><path d="M12 10h16a4 4 0 0 1 4 4v9m-4-4 4 4 4-4M28 30H12a4 4 0 0 1-4-4v-9m-4 4 4-4 4 4"/><path d="m16 20 3 3 6-6"/></svg>
-        <h3 id="course-dop">DevOps 工程师</h3>
-        <p class="track-description">把上线和运维做成可重复流程：流水线、监控、事件响应和故障回滚。</p>
-        <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="dop">8 章</dd></div><div><dt>原创练习</dt><dd data-questions="dop">500 道</dd></div></dl>
-        <div class="track-actions"><a class="button primary" href="./track.html?course=dop" aria-label="阅读 DOP-C02 教程">读教程 <span aria-hidden="true">→</span></a><a class="button outline" href="./track-practice.html?course=dop" aria-label="打开 DOP-C02 题库">刷题</a></div>
+      <article class="track-card" data-course="dop" aria-labelledby="course-dop">
+        <div class="course-identity"><span class="track-code">DOP-C02</span><h4 id="course-dop">DevOps 工程师</h4></div>
+        <div class="course-detail"><p>在开发或运维基础之上，练习发布流水线、可观测性、事件响应与回滚。</p>
+          <dl class="track-stats"><div><dt>教程</dt><dd data-chapters="dop">8 章</dd></div><div><dt>原创练习</dt><dd data-questions="dop">500 道</dd></div></dl>
+        </div>
+        <div class="track-actions"><a class="button outline" href="./track.html?course=dop" aria-label="阅读 DOP-C02 教程">读教程 <span aria-hidden="true">→</span></a><a class="text-link" href="./track-practice.html?course=dop" aria-label="打开 DOP-C02 题库">刷题</a></div>
       </article>
     </div>
   </section>
 
-  <section class="reference" id="reference" aria-labelledby="reference-title">
-    <div class="section-heading"><div><p class="eyebrow">02 / 配套资料</p><h2 id="reference-title">边学边查</h2></div></div>
+  <section id="reference" class="reference" aria-labelledby="reference-title">
+    <div class="section-heading"><div><p class="eyebrow"><span lang="en">02 / Reference</span></p><h2 id="reference-title">练习与查阅</h2></div></div>
+    <div class="tools-layout">
+      <a class="mock-feature" href="./mock.html" aria-label="开始 SAA-C03 限时模拟"><span class="eyebrow">SAA-C03</span><strong>限时模拟 <span aria-hidden="true">↗</span></strong><span>完成章节练习后，用整套试卷检查答题节奏。</span></a>
+      <div class="reference-list">
+        <h3>按课程查资料</h3>
     <div class="reference-grid">
       <div class="ref-course"><strong>SAA-C03</strong><div><a href="./saa.html#glossary" aria-label="SAA-C03 缩写速查">缩写速查</a><a href="./saa.html#resources" aria-label="SAA-C03 中文资料">中文资料</a></div></div>
       <div class="ref-course"><strong>DVA-C03</strong><div><a href="./track.html?course=dva#glossary" aria-label="DVA-C03 缩写速查">缩写速查</a><a href="./track.html?course=dva#resources" aria-label="DVA-C03 中文资料">中文资料</a></div></div>
       <div class="ref-course"><strong>SAP-C03</strong><div><a href="./track.html?course=sap#glossary" aria-label="SAP-C03 缩写速查">缩写速查</a><a href="./track.html?course=sap#resources" aria-label="SAP-C03 中文资料">中文资料</a></div></div>
       <div class="ref-course"><strong>DOP-C02</strong><div><a href="./track.html?course=dop#glossary" aria-label="DOP-C02 缩写速查">缩写速查</a><a href="./track.html?course=dop#resources" aria-label="DOP-C02 中文资料">中文资料</a></div></div>
     </div>
-    <div class="reference-tools">
-      <a class="ref-card" href="./tailwind.html"><span class="ref-flag" aria-hidden="true">&lt;/&gt;</span><div><strong>Tailwind CSS 入门</strong><p>用本站的真实样式，弄懂它和 Vue、Arco 各管什么。</p></div><span aria-hidden="true">↗</span></a>
+      </div>
     </div>
+    <a class="secondary-tool" href="./tailwind.html"><span><strong>Tailwind CSS 入门</strong><span>通过本站案例了解工具类的用法。</span></span><span aria-hidden="true">↗</span></a>
   </section>
 </main>
 <footer class="site-footer"><div class="frame footer-layout"><strong>学习实验室</strong><p>非 AWS 官方站点。站内题目为原创练习，不是正式考试原题。</p><a href="#content">回到顶部 ↑</a></div></footer>
