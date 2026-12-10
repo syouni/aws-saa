@@ -30,6 +30,8 @@ body.study-coverage[data-study-dark]{--cv-bg:var(--sd-bg,#201c19);--cv-panel:var
 .guide-link{display:inline-flex;align-items:center;min-height:44px}
 .weight{display:inline-flex;align-items:center;background:var(--cv-wash);color:var(--cv-accent);border-radius:5px;font-size:.75em;font-weight:750;font-variant-numeric:tabular-nums;padding:.1rem .38rem}
 .task{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:.85rem;border-top:1px solid var(--cv-line);padding:.7rem 0 .55rem;min-width:0}
+.task[id]{scroll-margin-block-start:calc(var(--sd-sticky-offset,0px) + .85rem)}
+.task:target{background:var(--cv-wash);box-shadow:inset 3px 0 var(--cv-accent);padding-inline:.7rem}
 .task h3,.task p{grid-column:1}
 .task p{font-size:.9rem;color:var(--cv-body)}
 .task p+p{color:var(--cv-muted);font-weight:650}

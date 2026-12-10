@@ -18,13 +18,25 @@
     domain.append(heading,source);
     for(const t of d.tasks){
       const row=node('article',null,'task');
-      const title=node('h3',`${t.id} ${t.title}`);
+      const taskKey='guide-'+t.id.replace('.','-');
+      row.id=taskKey;row.tabIndex=-1;
+      row.setAttribute('aria-labelledby',taskKey+'-title');
+      const title=node('h3',`${t.id} ${t.title}`);title.id=taskKey+'-title';
       const copy=node('p',t.skills);
       const button=node('a',`练 ${t.ids.length} 道代表题`,'practice-link');
-      button.href='./practice.html?set=guide-'+t.id.replace('.','-');
+      button.href='./practice.html?set='+taskKey+'&from='+taskKey;
       row.append(title,copy,button);
       domain.append(row);
     }
     root.append(domain);
+  }
+  const anchor = location.hash;
+  if (/^#guide-[1-9][0-9]*-[1-9][0-9]*$/.test(anchor)) {
+    requestAnimationFrame(() => {
+      if (location.hash !== anchor) return;
+      const task = document.getElementById(anchor.slice(1));
+      task?.focus({preventScroll:true});
+      task?.scrollIntoView({block:'start',behavior:'instant'});
+    });
   }
 })();

@@ -17,19 +17,31 @@
   const questionById=id=>byId.get(id)||archive.get(id);
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
-  const sourceChapter = !study ? window.StudySaaChapters?.lookup(new URLSearchParams(location.search).get('from')) : null;
+  const originKey = new URLSearchParams(location.search).get('from');
+  const sourceChapter = !study ? window.StudySaaChapters?.lookup(originKey) : null;
   const chapterBack = study?.chapterBack || sourceChapter;
+  const sourceTask = chapterBack ? null : guideGroups.get(originKey);
+  const taskBackHref = sourceTask?.ids.length ?
+    (study ? './track-coverage.html?course='+study.slug : './saa-coverage.html')+'#'+originKey : null;
   const sourceGuideIds = new Set(guideGroups.get(sourceChapter?.guide)?.ids || []);
   let useSourceGuide = false;
   if (sourceChapter && el('chapter-back')) {
     el('chapter-back').href = sourceChapter.href;
     el('chapter-back').textContent = '返回章节：' + sourceChapter.title;
   }
-  if (chapterBack) for (const id of ['answer-chapter-back','round-chapter-back']) {
+  if (taskBackHref && el('chapter-back')) {
+    el('chapter-back').href=taskBackHref;
+    el('chapter-back').textContent='返回考纲：'+sourceTask.id;
+    el('chapter-back').hidden=false;
+  }
+  if (chapterBack || taskBackHref) for (const id of ['answer-chapter-back','round-chapter-back']) {
     const link=el(id);
     if (!link) continue;
-    link.href=chapterBack.href;
-    link.setAttribute('aria-label','回到原章节：'+chapterBack.title);
+    link.href=taskBackHref || chapterBack.href;
+    if (taskBackHref) link.textContent='回到考纲任务';
+    link.setAttribute('aria-label',taskBackHref
+      ? '回到考纲任务：'+sourceTask.id+' '+sourceTask.title
+      : '回到原章节：'+chapterBack.title);
     link.hidden=false;
   }
   const modernPractice = document.body.classList.contains('saa-practice-page');
@@ -200,6 +212,9 @@
     el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
       : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
       : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
+      : n===0 && guideGroups.has(el('catalog-type').value) &&
+        !bank.some(q=>matchesGroup(q,el('catalog-type').value))
+        ? '本次未加载此考点的代表题，可以刷新重试或返回考纲。'
       : n===0 ? '当前筛选没有题目，试试切换题库或作答状态。'
       : n<roundSize ? `这个范围只有 ${n} 道符合条件的题，本轮按 ${n} 题计分。`
       : '每轮随机抽 20 题，不重复。做得少和常做错的题更容易抽到。';
@@ -974,9 +989,11 @@
       categorySelect.append(group);
     }
     for (const option of categorySelect.options) {
-      option.disabled = !bank.some(q => matchesGroup(q,option.value));
+      // When a guide task launched the page, retain that scope even if its questions are offline.
+      const fromGuide = taskBackHref && option.value === originKey;
+      option.disabled = !fromGuide && !bank.some(q => matchesGroup(q,option.value));
     }
-    categorySelect.disabled = !onlineCatalog && !study && !sourceChapter;
+    categorySelect.disabled = !onlineCatalog && !study && !sourceChapter && !taskBackHref;
     const catalogStatus=el('catalog-status');
     const offlineNotice=el('saa-offline-notice');
     if(!onlineCatalog && offlineNotice){

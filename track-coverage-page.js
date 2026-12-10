@@ -34,15 +34,27 @@
       section.append(heading);
       for(const t of d.tasks){
         const a=node('article',null,'task');
-        a.append(node('h3',t.id+' '+t.title),node('p',t.skills));
+        const taskKey='guide-'+t.id.replace('.','-');
+        const title=node('h3',t.id+' '+t.title);title.id=taskKey+'-title';
+        a.id=taskKey;a.tabIndex=-1;a.setAttribute('aria-labelledby',title.id);
+        a.append(title,node('p',t.skills));
         if(t.ids.length){
           const link=node('a','练 '+t.ids.length+' 道代表题','practice-link');
-          link.href=practice+'&set=guide-'+t.id.replace('.','-');
+          link.href=practice+'&set='+taskKey+'&from='+taskKey;
           a.append(link);
         }else a.append(node('p','代表题待复核'));
         section.append(a);
       }
       by('coverage-domains').append(section);
+    }
+    const anchor = location.hash;
+    if (/^#guide-[1-9][0-9]*-[1-9][0-9]*$/.test(anchor)) {
+      requestAnimationFrame(() => {
+        if (location.hash !== anchor) return;
+        const task = document.getElementById(anchor.slice(1));
+        task?.focus({preventScroll:true});
+        task?.scrollIntoView({block:'start',behavior:'instant'});
+      });
     }
   }catch{
     by('coverage-status').textContent='这门考试的考纲映射暂未发布或未载入。仍可打开官方指南和日常刷题。';
