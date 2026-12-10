@@ -98,10 +98,38 @@
     back.className = 'exam-nav-back';
     back.hidden = true;
     document.body.append(back);
+    const reader = document.getElementById('study-main');
+    const actionable = 'a[href],button:not([disabled]),summary,select:not([disabled]),input:not([disabled]),textarea:not([disabled])';
+    // The shortcut has lower priority than the chapter's actual controls.
+    const points = [[.5,.5],[.1,.1],[.9,.1],[.1,.9],[.9,.9],[.5,.1],[.5,.9],[.1,.5],[.9,.5]];
+    let collisionFrame = 0;
+    const checkCollision = () => {
+      if (collisionFrame || !reader || typeof document.elementsFromPoint !== 'function') return;
+      collisionFrame = requestAnimationFrame(() => {
+        collisionFrame = 0;
+        if (back.hidden || document.activeElement === back) {
+          back.removeAttribute('data-yield-to-reader');
+          return;
+        }
+        const box = back.getBoundingClientRect();
+        const coversControl = points.some(([x,y]) =>
+          document.elementsFromPoint(box.left + box.width*x,box.top + box.height*y).some(node => {
+            const control = node.closest(actionable);
+            return control && reader.contains(control);
+          })
+        );
+        back.toggleAttribute('data-yield-to-reader',coversControl);
+      });
+    };
     const observer = new IntersectionObserver(([entry]) => {
       back.hidden = entry.isIntersecting || entry.boundingClientRect.bottom >= 0;
+      checkCollision();
     });
     observer.observe(mount);
+    addEventListener('scroll', checkCollision, {passive:true});
+    addEventListener('resize', checkCollision);
+    addEventListener('hashchange', checkCollision);
+    back.addEventListener('blur', checkCollision);
     back.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();

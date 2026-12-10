@@ -45,6 +45,8 @@ body[data-study-dark] [data-exam-nav]{
   font:680 .86rem/1.3 system-ui,sans-serif;text-decoration:none
 }
 .exam-nav-back[hidden]{display:none}
+/* Keep its rectangle available for hit testing, but never take a covered tap. */
+.exam-nav-back[data-yield-to-reader]{visibility:hidden;pointer-events:none}
 .exam-nav-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 body[data-study-dark] .exam-nav-back{background:#253c61;color:#edf3ff!important}
 
