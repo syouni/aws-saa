@@ -50,9 +50,9 @@ node scripts/prepare-saa-plain.cjs current-saa.json saa-plain-explanations.json 
 
 核对内容和浏览器中的折叠，再用新文件替换 `saa-plain-explanations.json`。旧题快照与新题题干、选项、答案不同则不套用新白话；没有校订稿时仍显示专业解析。
 
-#### SAA 中文校订层
+#### 四科中文校订层
 
-只修中文表达、不改变题意的改动可作为展示层维护。先导出公开活动题（保留原题干、选项顺序与答案），再用 `node scripts/prepare-saa-zh.cjs 活动题库.json 现有说明.json 校订稿.jsonl [...] > 下个版本.json` 生成新版。源稿每行包含 `id, scene, why, trap`，可加校订后的 `prompt` 或完整 `choices`；有不确定技术问题的行用 `issue` 标记，当批不发布。原题精确指纹匹配才会在日常刷题、历史和模考使用校订文案，其他版本保持原样。展示文案不写入题库、改判分或替换旧试卷快照。涉及题意、正确答案或判分的修改继续按新题 ID 流程处理。
+只修中文表达、不改变题意的改动可作为展示层维护。先导出公开活动题（保留原题干、选项顺序与答案），再用 `node scripts/prepare-saa-zh.cjs 活动题库.json 现有说明.json 校订稿.jsonl [...] > 下个版本.json` 生成新版。DVA、SAP、DOP 用同一脚本并在参数列表开头加 `--track=dva`、`--track=sap` 或 `--track=dop`，防止改稿串科。源稿每行包含 `id, scene, why, trap`，可加校订后的 `prompt` 或完整 `choices`；有不确定技术问题的行用 `issue` 标记，当批不发布。原题精确指纹匹配才会在日常刷题、历史和模考使用校订文案，其他版本保持原样。展示文案不写入题库、改判分或替换旧试卷快照。涉及题意、正确答案或判分的修改继续按新题 ID 流程处理。
 
 ## 日常练习与固定模考
 

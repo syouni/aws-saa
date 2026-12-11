@@ -48,3 +48,25 @@ test('clearer SAA wording remains a view of the exact original revision',()=>{
   assert.equal(flagged.stats.applied,0);
   assert.equal(flagged.entries[q.id],previous.entries[q.id]);
 });
+
+test('non-SAA display copy cannot be applied to an equivalent question in another track',()=>{
+  const {displayFor,matches}=require('../saa-plain.js');
+  const {build}=require('../scripts/prepare-saa-zh.cjs');
+  const {id,correct,...text}=copy;
+  const dva={...q,id:'dva-v1-047',explanation:'专业解释'};
+  const sap={...dva,id:'sap-v1-047'};
+  const previous={version:1,track:'dva',entries:{[dva.id]:{revision:fingerprint(dva),...text}}};
+  const edit={...text,id:dva.id,prompt:'同一考点，更清楚的题干？',explanation:'同一专业解释，修正名词'};
+  const result=build([dva],previous,[edit],'dva');
+  const row=result.entries[dva.id];
+  assert.equal(result.track,'dva');
+  assert.equal(matches(dva,row,'dva'),true);
+  assert.equal(displayFor(dva,row,'dva').prompt,edit.prompt);
+  assert.equal(displayFor(dva,row,'dva').explanation,edit.explanation);
+  const later={...dva,explanation:'后来更新过的专业解释'};
+  assert.equal(displayFor(later,row,'dva').explanation,later.explanation);
+  assert.equal(displayFor(sap,row,'dva'),sap);
+  assert.deepEqual(displayFor(dva,row,'dva').correct,correct);
+  assert.throws(()=>build([sap],previous,[edit],'dva'),/different course/);
+  assert.throws(()=>build([dva],{...previous,track:'sap'},[edit],'dva'),/course mismatch/);
+});

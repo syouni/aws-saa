@@ -16,18 +16,17 @@
   const matches=(q,row,course)=>courseOf(q)===course&&!!course&&Array.isArray(q.choices)&&
     Array.isArray(q.correct)&&validCopy(row)&&row.revision===fingerprint(q);
   const isFor=(q,row)=>matches(q,row,'saa');
-  const pending=new Map(), targets=new WeakMap();
-  let saaEditorial=null;
+  const pending=new Map(), editorial=new Map(), targets=new WeakMap();
   let detailsId=0;
   function bank(course){
     if(!pending.has(course)){
-      const p=fetch('./'+course+'-plain-explanations.json'+(course==='saa'?'?v=20261211-zh':'?v=2'),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
+      const p=fetch('./'+course+'-plain-explanations.json'+(course==='saa'?'?v=20261211-zh':'?v=20261211-zh2'),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
         .then(r=>{if(!r.ok)throw Error('Plain explanations unavailable');return r.json();})
         .then(value=>{
           if(value?.version!==1||(course!=='saa'&&value.track!==course)||
              !value.entries||Array.isArray(value.entries)||typeof value.entries!=='object')
             throw Error('Invalid plain explanations');
-          if(course==='saa')saaEditorial=value.entries;
+          editorial.set(course,value.entries);
           return value.entries;
         })
         .catch(()=>{pending.delete(course);return null;});
@@ -35,8 +34,8 @@
     }
     return pending.get(course);
   }
-  function displayFor(q, row) {
-    if(!isFor(q,row))return q;
+  function displayFor(q, row, course='saa') {
+    if(!matches(q,row,course))return q;
     const prompt=clean(row.prompt,1800)?row.prompt:q.prompt;
     const choices=Array.isArray(row.choices)&&row.choices.length===q.choices.length&&
       new Set(row.choices).size===q.choices.length&&row.choices.every(c=>clean(c,900)) ? row.choices : q.choices;
@@ -45,7 +44,11 @@
     return prompt===q.prompt&&choices===q.choices&&explanation===q.explanation?q:{...q,prompt,choices,explanation};
   }
   // Presentation only. Keep the canonical question object for grades and snapshots.
-  const display=q=>displayFor(q,saaEditorial&&Object.hasOwn(saaEditorial,q?.id)?saaEditorial[q.id]:null);
+  function display(q) {
+    const course=courseOf(q), entries=editorial.get(course);
+    return entries&&Object.hasOwn(entries,q.id)?displayFor(q,entries[q.id],course):q;
+  }
+  const loadCourse=course=>['saa','dva','sap','dop'].includes(course)?bank(course):null;
   const loadSaa=()=>bank('saa');
   function add(target,q){
     const token={}, overview=target.firstElementChild;
@@ -83,7 +86,7 @@
       if(overview)overview.after(shortcut);
     });
   }
-  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,courseOf,matches,displayFor,display,loadSaa});
+  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,courseOf,matches,displayFor,display,loadSaa,loadCourse});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.StudySaaPlain=api;
 })(typeof window!=='undefined'?window:globalThis);

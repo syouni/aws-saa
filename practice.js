@@ -1010,7 +1010,7 @@
     const config=window.SAA_SUPABASE;
     const archiveReady=loadArchive();
     const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady,
-      study?null:window.StudySaaPlain?.loadSaa?.()]);
+      window.StudySaaPlain?.loadCourse?.(study?.slug??'saa')]);
     saaCatalogOnline = !study && onlineCatalog;
     useSourceGuide = saaCatalogOnline && bank.some(q=>sourceGuideIds.has(Number(q.id.slice(-3))));
     const categorySelect = el('catalog-type');
