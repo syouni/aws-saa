@@ -30,3 +30,37 @@ button.qa-plain-jump{
 }
 .qa-plain-jump:focus-visible{outline:2px solid var(--accent,currentColor);outline-offset:2px}
 .qa-plain>summary{scroll-margin-block-start:.8rem}
+
+/* The first thing a beginner sees after submitting an SAA answer. */
+.qa-beginner{margin:.6rem 0 1rem;line-height:1.72;overflow-wrap:anywhere;color:var(--text,inherit)}
+.qa-beginner>h3{font-size:1.2rem;line-height:1.4;margin:0 0 .85rem}
+.qa-beginner h4{font-size:1rem;line-height:1.45;margin:1.05rem 0 .35rem}
+.qa-beginner p{margin:.25rem 0 .65rem}
+.qa-beginner h5{font-size:1.02rem;margin:0 0 .38rem;line-height:1.45}
+.qa-beginner-concept,.qa-beginner-more,.qa-beginner-professional{
+  border:1px solid var(--line,#65738a);border-radius:8px;padding:.65rem .85rem;
+}
+.qa-beginner-concept,.qa-beginner-more{background:var(--chip,transparent)}
+.qa-beginner-more{margin:.45rem 0 .65rem}
+.qa-beginner-more>summary,.qa-beginner-professional>summary{
+  min-block-size:34px;align-content:center;cursor:pointer;font-weight:700;
+}
+.qa-beginner-more>summary:focus-visible,.qa-beginner-professional>summary:focus-visible{
+  outline:2px solid var(--accent,currentColor);outline-offset:4px
+}
+.qa-beginner-more[open]>summary,.qa-beginner-professional[open]>summary{margin-bottom:.5rem}
+.qa-beginner-label,.qa-beginner p>strong{font-size:.93em;font-weight:700}
+.qa-beginner p>strong{display:block;margin-bottom:.14rem}
+.qa-beginner-boundary{border-top:1px solid var(--line,#65738a);padding-top:.45rem}
+.qa-beginner .qa-beginner-boundary{margin-bottom:0}
+.qa-beginner-flow{margin:.25rem 0 .65rem;padding-inline-start:1.55rem}
+.qa-beginner-flow>li{padding-inline-start:.13rem;margin:.24rem 0}
+.qa-beginner-flow>li::marker{color:var(--accent,currentColor);font-weight:650}
+.qa-beginner .qa-beginner-answer{
+  padding:.5rem .72rem;border-inline-start:3px solid var(--accent,currentColor);
+  background:var(--chip,transparent);margin:.85rem 0;
+}
+@media(max-width:480px){
+ .qa-beginner-concept,.qa-beginner-more,.qa-beginner-professional{padding:.55rem .65rem}
+ .qa-beginner>h3{margin-bottom:.65rem}
+}

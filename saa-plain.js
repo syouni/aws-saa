@@ -48,8 +48,11 @@
     const course=courseOf(q), entries=editorial.get(course);
     return entries&&Object.hasOwn(entries,q.id)?displayFor(q,entries[q.id],course):q;
   }
-  const loadCourse=course=>['saa','dva','sap','dop'].includes(course)?bank(course):null;
-  const loadSaa=()=>bank('saa');
+  const loadSaa=()=>{
+    const editorial=bank('saa'), beginner=root.StudySaaBeginner?.load();
+    return beginner?Promise.all([editorial,beginner]).then(([data])=>data):editorial;
+  };
+  const loadCourse=course=>course==='saa'?loadSaa():['dva','sap','dop'].includes(course)?bank(course):null;
   function add(target,q){
     const token={}, overview=target.firstElementChild;
     targets.set(target,token);
@@ -58,6 +61,7 @@
     void bank(course).then(entries=>{
       const row=entries&&Object.hasOwn(entries,q.id)?entries[q.id]:null;
       if(targets.get(target)!==token||!target.isConnected||target.firstElementChild!==overview||!matches(q,row,course))return;
+      if(course==='saa'&&root.StudySaaBeginner?.render(target,q,row))return;
       const content=document.createElement('details');
       content.className='qa-plain';
       content.id='answer-plain-'+(++detailsId);

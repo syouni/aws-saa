@@ -49,8 +49,17 @@ def fallback_answers(track):
         )
         return {wording: answer for original, revised, answer in json.loads(raw)
                 for wording in (original, revised)}
-    questions = json.loads((ROOT / f"track-{track}.json").read_text(encoding="utf-8"))["questions"]
-    return {question["prompt"]: question["correct"] for question in questions}
+    raw = subprocess.check_output(
+        ["node", "-e", """
+           const track=process.argv[1], {displayFor}=require('./saa-plain.js');
+           const rows=require('./'+track+'-plain-explanations.json').entries;
+           const {questions}=require('./track-'+track+'.json');
+           console.log(JSON.stringify(questions.map(q=>[q.prompt,displayFor(q,rows[q.id],track).prompt,q.correct])));
+        """.strip(), track],
+        cwd=ROOT, encoding="utf-8",
+    )
+    return {wording: answer for original, revised, answer in json.loads(raw)
+            for wording in (original, revised)}
 
 
 def intercept(route, blocked):
@@ -187,7 +196,7 @@ def run_keyboard_feedback(browser, width):
     blocked = []
     with browser.new_context(viewport={"width": width, "height": 840}) as context:
         context.route("**/*", lambda route: intercept(route, blocked))
-        # This fallback question includes an inline explanation disclosure.
+        # The fallback question also has reviewed beginner material.
         context.add_init_script(GUEST_SDK + '\nMath.random=()=>0.824;')
         page = context.new_page()
         page.goto(ORIGIN + "/practice.html")
@@ -199,9 +208,10 @@ def run_keyboard_feedback(browser, width):
         expect(next_button).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("#saa-feedback-title")).to_be_focused()
-        expect(page.locator("#feedback .qa-plain-jump")).to_be_visible()
-        expect(page.locator("#feedback .qa-source")).to_be_visible()
-        controls = page.locator("#feedback").locator("a[href], summary, button")
+        expect(page.locator("#feedback .qa-beginner")).to_be_visible()
+        expect(page.locator("#feedback .qa-beginner-professional > summary")).to_be_visible()
+        expect(page.locator("#feedback .qa-source")).not_to_be_visible()
+        controls = page.locator("#feedback").locator("a[href]:visible, summary:visible, button:visible")
         for i in range(controls.count()):
             page.keyboard.press("Tab")
             expect(controls.nth(i)).to_be_focused()

@@ -1,0 +1,117 @@
+"""Replay the current public SAA catalog. No real logins or live writes."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from playwright.sync_api import expect, sync_playwright
+
+def load(filename):
+    spec = importlib.util.spec_from_file_location(filename, Path(__file__).with_name(filename+'.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+mock = load('mock-result-reload')
+base = mock.base
+records = json.loads(Path(os.environ['STUDY_SAA_CATALOG']).read_text(encoding='utf-8'))
+rows = {r['id']:dict(r, exam_style_reviewed=True, is_published=True,
+                    saa_catalog_options=[dict(position=i,label=c,is_correct=i in r['correct'])
+                    for i,c in enumerate(r['choices'])]) for r in records}
+plain = json.loads((base.ROOT/'saa-plain-explanations.json').read_text(encoding='utf-8'))['entries']
+book = json.loads((base.ROOT/'saa-beginner.json').read_text(encoding='utf-8'))
+
+def check_lesson(panel, row):
+    authored = book['entries'][row['id']]
+    module = panel.locator('.qa-beginner')
+    expect(module.get_by_role('heading',name='零基础解析')).to_be_visible()
+    expect(module.locator('h5')).to_have_text(book['cards'][authored['concepts'][0]]['title'])
+    expect(module.locator('.qa-beginner-concept')).to_contain_text('实际怎么做')
+    expect(module.locator('.qa-beginner-answer')).to_contain_text('正确答案：'+'、'.join(chr(65+i) for i in row['correct']))
+    expect(module.get_by_role('heading',name='4. 为什么另一个办法不行')).to_be_visible()
+    if 'walk' in authored:
+        expect(module.locator(':scope > ol > li')).to_have_count(3)
+    expert = panel.locator('.qa-beginner-professional')
+    expect(expert).not_to_have_attribute('open','')
+    expect(expert.locator('.qa-overview')).not_to_be_visible()
+    expert.locator('summary').press('Enter')
+    expect(expert.locator('.qa-choices > li')).to_have_count(len(row['choices']))
+    if row.get('review_source'):
+        expect(expert.locator('a.qa-source')).to_have_attribute('href',row['review_source'])
+    expert.locator('summary').click()
+    expect(expert.locator('.qa-overview')).not_to_be_visible()
+
+def run(browser,width,mode,failure=False):
+    blocked,errors=[],[]
+    with browser.new_context(viewport={'width':width,'height':850}, color_scheme=mode) as ctx:
+        def hook(route):
+            u=urlsplit(route.request.url)
+            if failure and u.path=='/saa-beginner.json':
+                return route.fulfill(status=503)
+            if u.hostname and u.hostname.endswith('.supabase.co') and u.path=='/rest/v1/saa_catalog_questions':
+                cors={**mock.CORS,'Access-Control-Allow-Headers':'apikey,content-type,authorization'}
+                if route.request.method=='OPTIONS':
+                    return route.fulfill(status=204,headers=cors)
+                if route.request.method=='GET':
+                    q=parse_qs(u.query)
+                    ids=q['id'][0][4:-1].split(',') if 'id' in q else [i for i in sorted(rows) if 525<=int(i[-3:])<=544]+['saa-v1-545']
+                    return route.fulfill(json=[rows[i] for i in ids],headers=cors)
+            return base.intercept(route,blocked)
+        ctx.route('**/*',hook)
+        ctx.add_init_script(base.GUEST_SDK)
+        page=ctx.new_page()
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(base.ORIGIN+'/practice.html?set=guide-3-3&from=guide-3-3')
+        page.locator('#round-start').click()
+        target=rows['saa-v1-545']
+        expect(page.locator('#question-title')).to_have_text(plain[target['id']].get('prompt',target['prompt']))
+        expect(page.locator('.qa-beginner')).to_have_count(0)
+        for i in target['correct']:
+            page.locator('input[name="choice"]').nth(i).check()
+        page.locator('#next').click()
+        expect(page.locator('#qa-answer-status')).to_have_text('答对了。')
+        if failure:
+            expect(page.locator('.qa-overview')).to_be_visible()
+            expect(page.locator('.qa-plain')).to_be_visible()
+            expect(page.locator('.qa-beginner')).to_have_count(0)
+        else:
+            check_lesson(page.locator('#qa-answer-content'),target)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.locator('#next').click()
+            expect(page.locator('#round-score-value')).to_contain_text('100%')
+            page.reload()
+            expect(page.locator('#round-score-value')).to_contain_text('100%')
+            page.locator('#round-result-history').click()
+            item=page.locator('.qa-history-item').first
+            item.locator(':scope > summary').click()
+            check_lesson(item,target)
+            page.goto(mock.URL)
+            page.locator('#paper-start-1').click()
+            ids=mock.PLAN['papers'][0]['ids']
+            first=rows[ids[0]]
+            expect(page.locator('.qa-beginner')).to_have_count(0)
+            for i in first['correct']:
+                page.locator('#option-list input').nth(i).check()
+            before=page.evaluate("""key=>{
+              const q=JSON.parse(localStorage.getItem(key)).current.questions[0];
+              return [q.prompt,q.choices,q.correct];
+            }""",mock.STORAGE)
+            assert before==[first['prompt'],first['choices'],first['correct']]
+            page.locator('#open-submit').click()
+            page.get_by_role('button',name='确认交卷').click()
+            expect(page.locator('#result-title')).to_contain_text('答对 1 / 65')
+            page.reload()
+            expect(page.locator('#result-title')).to_contain_text('答对 1 / 65')
+            page.locator('#toggle-review').click()
+            page.locator('#review summary').first.click()
+            check_lesson(page.locator('.mock-review-explanation').first,first)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not blocked,blocked
+    assert not errors,errors
+    print(f'SAA {width}px {mode}: '+('fallback preserved' if failure else 'beginner visible after answering, moved professional copy, drills/history/mock stable'))
+
+if __name__=='__main__':
+    with sync_playwright() as p, p.chromium.launch(executable_path=os.environ.get('BROWSER_EXECUTABLE')) as browser:
+        run(browser,390,'dark')
+        run(browser,1280,'light')
+        run(browser,390,'light',True)
