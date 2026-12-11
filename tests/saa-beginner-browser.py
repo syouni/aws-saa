@@ -85,6 +85,25 @@ def run(browser,width,mode,failure=False):
             item=page.locator('.qa-history-item').first
             item.locator(':scope > summary').click()
             check_lesson(item,target)
+            for n, heading, example in (
+                (638, 'Spot、按需实例和 S3 进度', '25 分钟内'),
+                (930, 'Spark：把一份大活分给多台机器', '20＋20＋20＋10'),
+                (953, 'EMR 负责准备环境，Spark 负责算', '100 份店铺日志'),
+            ):
+                sample=rows[f'saa-v1-{n}']
+                page.evaluate("""q=>{
+                  document.querySelector('#example-review')?.remove();
+                  const div=document.createElement('div');
+                  div.id='example-review';document.querySelector('main').append(div);
+                  window.StudyQaExplanation.render(div,q,q.correct);
+                }""",sample)
+                example_panel=page.locator('#example-review')
+                check_lesson(example_panel,sample)
+                expect(example_panel.locator('h5')).to_have_text(heading)
+                expect(example_panel.locator('.qa-beginner')).to_contain_text(example)
+                if n==638:
+                    expect(example_panel.locator('.qa-beginner')).not_to_contain_text('Spark')
+                    expect(example_panel.locator('.qa-beginner-more')).to_have_count(0)
             page.goto(mock.URL)
             page.locator('#paper-start-1').click()
             ids=mock.PLAN['papers'][0]['ids']

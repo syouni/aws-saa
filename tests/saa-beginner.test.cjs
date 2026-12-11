@@ -12,7 +12,7 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.deepEqual(Object.keys(book.entries).sort(),Object.keys(plain).sort());
   assert.equal(Object.keys(book.entries).length,513);
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
-  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,87);
+  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,95);
   for(const [id,row] of Object.entries(plain)){
     const custom=select({id},row,book);
     assert(custom?.cards.length,id);
@@ -44,4 +44,23 @@ test('browser loads safe text-only data and refuses invalid or cross-course note
   const i=invalid.entries[q.id].concepts[0];
   invalid.cards[i].steps=['missing detail'];
   assert.equal(select(q,row,invalid),null);
+});
+
+test('screenshot example teaches Spot only; actual Spark questions teach the engine and workload',()=>{
+  const lesson=n=>{
+    const id='saa-v1-'+n;
+    return select({id},plain[id],book);
+  };
+  const spot=lesson(638);
+  assert.match(spot.cards[0].title,/Spot.*按需/);
+  assert.doesNotMatch(JSON.stringify(spot),/EMR|Spark|AWS Batch/);
+  assert.match(spot.walk.join(' '),/25 分钟.*Spot 不保证/);
+  assert.match(lesson(930).walk.join(' '),/20＋20＋20＋10.*70/);
+  assert.match(lesson(953).cards[0].what,/Spark 是处理数据的软件.*EMR 是 AWS/);
+  assert.match(lesson(953).cards[0].steps.join(' '),/S3.*Spark.*S3/);
+  assert.match(lesson(927).cards[0].title,/AWS Batch/);
+  assert.match(lesson(515).cards[0].title,/小消息打包/);
+  assert.match(lesson(608).walk.join(' '),/40 条连接.*20 个.*10 个位置/);
+  assert.match(lesson(940).cards[0].steps.join(' '),/CloudFront 用 OAC.*S3/);
+  assert.match(lesson('030').cards[0].title,/私有内容和签名/);
 });
