@@ -368,11 +368,12 @@
     el('next').disabled=false;
     el('next').textContent=nextLabel(round);
     el('counter').textContent=`第 ${index+1} / ${round.ids.length} 题 · ${q.topic}`;
-    el('question-title').textContent=q.prompt;
+    const display=window.StudySaaPlain?.display?.(q)??q;
+    el('question-title').textContent=display.prompt;
     const progress=el('round-progress');
     if(progress){progress.max=round.ids.length;progress.value=round.answers.length;}
     el('choice-legend').textContent=q.correct.length>1 ? `多选题（选 ${q.correct.length} 项）` : '单选题';
-    q.choices.forEach((answer,i)=>{
+    display.choices.forEach((answer,i)=>{
       const label=document.createElement('label'); label.className='answer';
       const input=document.createElement('input');
       input.type=q.correct.length>1?'checkbox':'radio';
@@ -494,7 +495,7 @@
       }
       const item=document.createElement('details');item.className='qa-history-item';
       const heading=document.createElement('summary');
-      heading.textContent=label+' · '+q.prompt;
+      heading.textContent=label+' · '+(window.StudySaaPlain?.display?.(q)??q).prompt;
       item.append(heading);
       item.addEventListener('toggle',()=>{
         if(!item.open || item.querySelector('.qa-explanation'))return;
@@ -1008,7 +1009,8 @@
     state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
     const archiveReady=loadArchive();
-    const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady]);
+    const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady,
+      study?null:window.StudySaaPlain?.loadSaa?.()]);
     saaCatalogOnline = !study && onlineCatalog;
     useSourceGuide = saaCatalogOnline && bank.some(q=>sourceGuideIds.has(Number(q.id.slice(-3))));
     const categorySelect = el('catalog-type');

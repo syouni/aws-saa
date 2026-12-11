@@ -37,10 +37,18 @@ def fallback_answers(track):
     if track == "saa":
         raw = subprocess.check_output(
             ["node", "-e",
-             "global.window={};require('./practice-bank.js');console.log(JSON.stringify(window.BANK))"],
+             """global.window={};require('./practice-bank.js');
+             const {displayFor}=require('./saa-plain.js');
+             const rows=require('./saa-plain-explanations.json').entries;
+             console.log(JSON.stringify(window.BANK.map((entry,i)=>{
+               const q={id:entry[6]?.id||'saa-v1-'+String(i+1).padStart(3,'0'),
+                 prompt:entry[2],choices:entry[3],correct:entry[4]};
+               return [q.prompt,displayFor(q,rows[q.id]).prompt,q.correct];
+             })))"""],
             cwd=ROOT, encoding="utf-8",
         )
-        return {question[2]: question[4] for question in json.loads(raw)}
+        return {wording: answer for original, revised, answer in json.loads(raw)
+                for wording in (original, revised)}
     questions = json.loads((ROOT / f"track-{track}.json").read_text(encoding="utf-8"))["questions"]
     return {question["prompt"]: question["correct"] for question in questions}
 

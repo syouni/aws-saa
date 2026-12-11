@@ -22,12 +22,13 @@
   // q has the exact options that the learner saw; do not mistake answer labels for reasons.
   function render(target,q,selected=[]) {
     target.replaceChildren();
+    const display=window.StudySaaPlain?.display?.(q)??q;
     const correctText=q.correct.map(i=>optionLabel(i)).join('、');
-    const summary=node('p',`正确答案：${correctText}。 ${q.explanation}`,'qa-overview');
+    const summary=node('p',`正确答案：${correctText}。 ${display.explanation}`,'qa-overview');
     const detailed=validReasons(q);
     const heading=node('h3',detailed?'逐项解析':'选项对错','qa-heading');
     const list=node('ol',null,'qa-choices');
-    q.choices.forEach((text,i)=>{
+    display.choices.forEach((text,i)=>{
       const valid=q.correct.includes(i);
       const item=node('li',null,'qa-choice');
       const label=node('strong',`${optionLabel(i)} · ${valid?'正确':'不选'}`,'qa-badge');
@@ -46,7 +47,7 @@
       target.append(source);
     }
     const terms=window.StudyQaGlossary?.find([
-      q.topic,q.prompt,...q.choices,q.explanation,...(detailed?q.option_reasons:[])
+      q.topic,display.prompt,...display.choices,display.explanation,...(detailed?q.option_reasons:[])
     ].filter(Boolean).join(' ')) || [];
     if(terms.length) {
       const glossary=node('dl',null,'qa-terms');

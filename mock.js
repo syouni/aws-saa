@@ -188,10 +188,11 @@ function focusExamItem(id){
 function renderQuestion(focus){
   if(!timer())return;
   const a=data.current,q=a.questions[a.pos],box=by('option-list'),answer=a.answers[q.id]||[];
+  const display=window.StudySaaPlain?.display?.(q)??q;
   by('position').textContent='第 '+(a.pos+1)+' / 65 题 · '+NAMES[q.domain-1];
-  by('question').textContent=q.prompt;
+  by('question').textContent=display.prompt;
   by('rule').textContent='请选择 '+q.correct.length+' 项。';
-  box.replaceChildren(...q.choices.map((choice,i)=>{
+  box.replaceChildren(...display.choices.map((choice,i)=>{
     const control=element('label',undefined,'option'),input=element('input');
     input.type=q.correct.length===1?'radio':'checkbox';
     input.name='answer'; input.value=String(i); input.checked=answer.includes(i);
@@ -245,14 +246,15 @@ function renderReview(){
   if(!a)return;
   a.questions.forEach((q,i)=>{
     const mine=a.answers[q.id]||[],ok=exact(mine,q.correct);
+    const display=window.StudySaaPlain?.display?.(q)??q;
     if(ok&&!reviewAll)return;
     const li=element('li'),detail=element('details'),summary=element('summary');
-    summary.textContent=(i+1)+'. '+(ok?'答对':mine.length?(mine.length===q.correct.length?'答错':'未选满'):'未答')+' · '+q.prompt;
+    summary.textContent=(i+1)+'. '+(ok?'答对':mine.length?(mine.length===q.correct.length?'答错':'未选满'):'未答')+' · '+display.prompt;
     detail.append(summary);
     detail.addEventListener('toggle',()=>{
       if(!detail.open||detail.querySelector('.mock-review-explanation'))return;
       const text=element('div',undefined,'mock-review-explanation');
-      const chosen=mine.map(n=>'ABCDEFG'[n]+'. '+q.choices[n]).join('；')||'未选择';
+      const chosen=mine.map(n=>'ABCDEFG'[n]+'. '+display.choices[n]).join('；')||'未选择';
       text.append(element('p','你的答案：'+chosen));
       const explanation=element('div');
       text.append(explanation);
@@ -332,6 +334,7 @@ async function prepare(paper){
     const questions=ids.map(id=>mapped.get(id));
     if(selected.length!==65||mapped.size!==65||!questions.every(validQuestion)||!matchesQuota(questions))
       throw new Error('套卷题目未全部加载或领域题数不匹配，未开始计时。');
+    await window.StudySaaPlain?.loadSaa?.();
     const commit=()=>activate(paper,questions);
     if(navigator.locks?.request)await navigator.locks.request(STORAGE+'-start',commit);
     else commit();
@@ -381,5 +384,11 @@ function bind(){
   else if(savedResult)showResult(savedResult,false);
   else showIntro();
 }
-bind();
+if(data.current?.state==='active'||savedResultFromUrl()) {
+  // For saved runs, load display copy without restarting the original clock.
+  Promise.resolve(window.StudySaaPlain?.loadSaa?.()).then(bind);
+} else {
+  void window.StudySaaPlain?.loadSaa?.();
+  bind();
+}
 })();

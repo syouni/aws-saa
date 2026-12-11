@@ -113,7 +113,7 @@ def published_catalog_flow(browser):
         page.locator('#round-start').click()
         expect(page.locator('#question-title')).to_be_visible()
         prompt=page.locator('#question-title').text_content()
-        assert '网络考纲匹配' in prompt or '正反向流量' in prompt,prompt
+        assert any(clue in prompt for clue in ('网络考纲匹配','正反向流量','请求和回复走对称路径')),prompt
     with browser.new_context(viewport={'width':390,'height':840}) as ctx:
         hook(ctx,[],fixture(False))
         page=ctx.new_page()

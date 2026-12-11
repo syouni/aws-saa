@@ -23,3 +23,28 @@ test('publishing rejects bad keys, duplicate content, or missing paragraphs',()=
   const other={...q,id:'saa-v1-048'};
   assert.throws(()=>merge([q,other],base,[copy,{...copy,id:other.id}]),/Identical/);
 });
+
+test('clearer SAA wording remains a view of the exact original revision',()=>{
+  const {displayFor}=require('../saa-plain.js');
+  const {build}=require('../scripts/prepare-saa-zh.cjs');
+  const previous=merge([q],{version:1,entries:{}},[copy]);
+  const {correct,...text}=copy;
+  const edit={...text,prompt:'怎样减少常用服务的花费？',choices:['改甲','改乙','改丙','改丁']};
+  const {entries,stats}=build([q],previous,[edit]);
+  const row=entries[q.id], display=displayFor(q,row);
+  assert.equal(stats.displayChanges,1);
+  assert.equal(display.prompt,edit.prompt);
+  assert.deepEqual(display.choices,edit.choices);
+  assert.deepEqual(display.correct,correct);
+  assert.equal(q.prompt,'怎样少花钱？');
+  assert.deepEqual(q.choices,['甲','乙','丙','丁']);
+  const stale={...q,choices:[...q.choices].reverse()};
+  assert.equal(displayFor(stale,row),stale);
+  const nonSaa={...q,id:'dva-v1-047'};
+  assert.equal(displayFor(nonSaa,row),nonSaa);
+  assert.equal(displayFor(q,{...row,choices:['同一项','同一项','同一项','同一项']}).choices,q.choices);
+  assert.throws(()=>build([q],previous,[{...edit,correct:[0]}]),/Unexpected editorial fields/);
+  const flagged=build([q],previous,[{...edit,issue:'原题缺少条件，需要复核'}]);
+  assert.equal(flagged.stats.applied,0);
+  assert.equal(flagged.entries[q.id],previous.entries[q.id]);
+});
