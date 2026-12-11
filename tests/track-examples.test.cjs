@@ -20,11 +20,20 @@ test('worked examples are attached to exact questions, without rewriting the ori
   assert.equal(validExample({...example,steps:['Input','Different']}),false);
 });
 test('published worked examples cover the chosen scopes without dropping other explanations',()=>{
-  for(const [slug,count,id,pattern] of [['dva',18,998,/SNS.*SQS/],['sap',19,954,/PrivateLink.*私有入口/],['dop',24,992,/Fargate.*Step Functions/]]){
+  for(const [slug,count,id,pattern] of [["dva",30,998,/SNS.*SQS/],["sap",28,954,/PrivateLink.*私有入口/],["dop",39,992,/Fargate.*Step Functions/]]){
     const {entries}=require('../'+slug+'-plain-explanations.json');
     assert.equal(Object.keys(entries).length,500);
     assert.equal(Object.values(entries).filter(q=>q.example).length,count);
     assert(Object.values(entries).filter(q=>q.example).every(q=>validExample(q.example)));
     assert.match(entries[slug+'-v1-'+id].example.roles,pattern);
   }
+});
+
+test('new queue examples distinguish duplicate delivery from duplicate side effects',()=>{
+  const dva=require('../dva-plain-explanations.json').entries;
+  const sap=require('../sap-plain-explanations.json').entries;
+  const dop=require('../dop-plain-explanations.json').entries;
+  assert.match(dva['dva-v1-923'].example.steps.join(' '),/FIFO.*sequencer/);
+  assert.match(sap['sap-v1-991'].example.steps.join(' '),/同一事务.*事件 ID.*不扣第二次/);
+  assert.match(dop['dop-v1-733'].example.steps[2],/投递失败队列.*处理失败队列/);
 });

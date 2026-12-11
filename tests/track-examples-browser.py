@@ -83,7 +83,7 @@ def run(browser,track,suffix,width,mode,history=False,failure=False):
 
 if __name__=='__main__':
     with sync_playwright() as p,p.chromium.launch(executable_path=os.environ['BROWSER_EXECUTABLE']) as browser:
-        for track,suffix in [('dva',998),('sap',954),('dop',992)]:
+        for track,suffix in [('dva',645),('sap',991),('dop',733)]:
             run(browser,track,suffix,390,'dark',history=True)
             run(browser,track,suffix,1280,'light')
         run(browser,'dva',998,390,'light',failure=True)

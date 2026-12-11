@@ -12,7 +12,7 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.deepEqual(Object.keys(book.entries).sort(),Object.keys(plain).sort());
   assert.equal(Object.keys(book.entries).length,513);
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
-  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,109);
+  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,119);
   for(const [id,row] of Object.entries(plain)){
     const custom=select({id},row,book);
     assert(custom?.cards.length,id);
@@ -84,4 +84,18 @@ test('reviewed lessons open with the service that solves the stated problem',()=
     assert.match(entry.cards[0].title,concept);
     assert.match(entry.walk.join(' '),detail);
   }
+});
+
+test('async lessons distinguish acceptance, storage, execution and replay',()=>{
+  const card=n=>{
+    const id='saa-v1-'+n,lesson=select({id},plain[id],book);
+    assert.equal(lesson.cards.length,1);
+    return lesson.cards[0];
+  };
+  assert.match(card(534).what,/SQS.*Polly.*S3/);
+  assert.match(card(534).boundary,/入队成功.*还没生成音频/);
+  assert.match(card(625).steps[2],/密钥策略/);
+  assert.match(card(681).boundary,/死信队列.*原事件.*完整执行记录/);
+  assert.match(card(709).boundary,/每批.*并发/);
+  assert.match(card(833).boundary,/已收到.*新事件/);
 });
