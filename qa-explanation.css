@@ -64,3 +64,9 @@ button.qa-plain-jump{
  .qa-beginner-concept,.qa-beginner-more,.qa-beginner-professional{padding:.55rem .65rem}
  .qa-beginner>h3{margin-bottom:.65rem}
 }
+
+.qa-worked-example{margin:.75rem 0;line-height:1.65;overflow-wrap:anywhere}
+.qa-worked-example h4{font-size:1rem;margin:0 0 .45rem}
+.qa-worked-example p{margin:.35rem 0}
+.qa-worked-example p>strong{display:block;font-size:.9em}
+.qa-worked-example .qa-beginner-boundary{margin-bottom:0}

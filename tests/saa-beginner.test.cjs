@@ -12,7 +12,7 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.deepEqual(Object.keys(book.entries).sort(),Object.keys(plain).sort());
   assert.equal(Object.keys(book.entries).length,513);
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
-  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,95);
+  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,109);
   for(const [id,row] of Object.entries(plain)){
     const custom=select({id},row,book);
     assert(custom?.cards.length,id);
@@ -63,4 +63,25 @@ test('screenshot example teaches Spot only; actual Spark questions teach the eng
   assert.match(lesson(608).walk.join(' '),/40 条连接.*20 个.*10 个位置/);
   assert.match(lesson(940).cards[0].steps.join(' '),/CloudFront 用 OAC.*S3/);
   assert.match(lesson('030').cards[0].title,/私有内容和签名/);
+});
+
+test('reviewed lessons open with the service that solves the stated problem',()=>{
+  const lesson=n=>{
+    const id='saa-v1-'+n;
+    return select({id},plain[id],book);
+  };
+  for(const [id,concept,detail] of [
+    ['057',/JWT 授权器/,/没有报表权限/],
+    ['517',/S3 网关端点/,/上网仍走原来的路/],
+    ['787',/S3 CORS/,/签名/],
+    ['749',/CloudFront 看图/,/限定文件位置/],
+    ['539',/Quick Sight/,/已有的 Athena 数据/],
+    ['806',/Athena 查旧日志/,/原日志继续放在原桶/],
+    ['764',/Network Firewall/,/回复也走同一检查路径/],
+  ]){
+    const entry=lesson(id);
+    assert.equal(entry.cards.length,1,id);
+    assert.match(entry.cards[0].title,concept);
+    assert.match(entry.walk.join(' '),detail);
+  }
 });

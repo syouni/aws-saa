@@ -7,6 +7,11 @@
   const labels=['这题在问什么？','为什么这么选？','最容易选错的地方'];
   const clean=(s,max)=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=max;
   const validCopy=x=>x&&fields.every((f,i)=>clean(x[f],[110,175,120][i]));
+  function validExample(x){
+    return !!x&&clean(x.title,45)&&clean(x.roles,180)&&
+      Array.isArray(x.steps)&&x.steps.length===3&&new Set(x.steps).size===3&&
+      x.steps.every(step=>clean(step,150))&&clean(x.limit,150);
+  }
   function fingerprint(q){
     const text=JSON.stringify([q.prompt,q.choices,q.correct]);
     let code=2166136261;
@@ -20,7 +25,7 @@
   let detailsId=0;
   function bank(course){
     if(!pending.has(course)){
-      const p=fetch('./'+course+'-plain-explanations.json'+(course==='saa'?'?v=20261211-zh':'?v=20261211-zh2'),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
+      const p=fetch('./'+course+'-plain-explanations.json'+(course==='saa'?'?v=20261211-zh':'?v=20261211-examples'),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
         .then(r=>{if(!r.ok)throw Error('Plain explanations unavailable');return r.json();})
         .then(value=>{
           if(value?.version!==1||(course!=='saa'&&value.track!==course)||
@@ -53,6 +58,27 @@
     return beginner?Promise.all([editorial,beginner]).then(([data])=>data):editorial;
   };
   const loadCourse=course=>course==='saa'?loadSaa():['dva','sap','dop'].includes(course)?bank(course):null;
+  function exampleCard(example){
+    const el=(tag,text,cls)=>{
+      const node=document.createElement(tag);
+      if(text)node.textContent=text;
+      if(cls)node.className=cls;
+      return node;
+    };
+    const c=el('section',null,'qa-beginner-concept qa-worked-example');
+    const roles=el('p');
+    roles.append(el('strong','谁来做'),document.createTextNode(example.roles));
+    const steps=el('ol',null,'qa-beginner-flow');
+    example.steps.forEach((step,i)=>{
+      const li=el('li');
+      li.append(el('b',['先有什么：','中间怎么做：','最后得到什么：'][i]),document.createTextNode(step));
+      steps.append(li);
+    });
+    const limit=el('p',null,'qa-beginner-boundary');
+    limit.append(el('strong','别搞混'),document.createTextNode(example.limit));
+    c.append(el('h4',example.title),roles,steps,limit);
+    return c;
+  }
   function add(target,q){
     const token={}, overview=target.firstElementChild;
     targets.set(target,token);
@@ -73,6 +99,7 @@
         title.textContent=labels[i];
         p.append(title,document.createTextNode(row[field]));
         content.append(p);
+        if(i===0&&course!=='saa'&&validExample(row.example))content.append(exampleCard(row.example));
       });
       target.append(content);
       const shortcut=document.createElement('button');
@@ -90,7 +117,7 @@
       if(overview)overview.after(shortcut);
     });
   }
-  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,courseOf,matches,displayFor,display,loadSaa,loadCourse});
+  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,validExample,courseOf,matches,displayFor,display,loadSaa,loadCourse});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.StudySaaPlain=api;
 })(typeof window!=='undefined'?window:globalThis);
