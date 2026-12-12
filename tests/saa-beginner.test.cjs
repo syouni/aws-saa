@@ -14,6 +14,7 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
   const source=require('node:fs').readFileSync(require.resolve('../scripts/editorial/saa-beginner-walkthroughs.txt'),'utf8');
   const authored=source.split(/\r?\n/).filter(line=>/^\d{3}\|/.test(line));
+  assert.equal(authored.length,513,'Every active question has a concrete worked example');
   assert.equal(Object.values(book.entries).filter(v=>v.walk).length,authored.length);
   for(const line of authored){
     const [n,walk]=line.split('|');

@@ -10,17 +10,32 @@ spec=importlib.util.spec_from_file_location('mock',Path(__file__).with_name('moc
 mock=importlib.util.module_from_spec(spec);spec.loader.exec_module(mock)
 base=mock.base
 catalog=Path(os.environ['STUDY_TRACK_CATALOGS'])
+saa_book=json.loads((base.ROOT/'saa-beginner.json').read_text(encoding='utf-8'))
+NEW_SAA_WALKS=(
+    602,667,669,677,678,704,705,707,708,710,714,729,733,
+    736,739,742,745,747,750,753,793,794,796,797,837,842,
+    844,846,858,865,896,901,910,921,923,926,928,942,962,
+)
 
 def data(track):
     return json.loads((catalog / ('public-saa.json' if track=='saa' else track+'-catalog.json')).read_text())
 
-def route_catalog(ctx,rows,track,blocked):
+def route_catalog(ctx,rows,track,blocked,without_walk=None):
     packed=[{**q,'is_published':True,'saa_catalog_options':[
         {'position':i,'label':text,'is_correct':i in q['correct']}
         for i,text in enumerate(q['choices'])]} if track=='saa' else q for q in rows]
     by_id={q['id']:q for q in packed}
     def handle(route):
         u=urlsplit(route.request.url)
+        if without_walk and u.netloc==urlsplit(base.ORIGIN).netloc and u.path=='/saa-beginner.json':
+            replacement={**saa_book['entries'][without_walk]}
+            assert replacement.pop('walk')
+            return route.fulfill(json={**saa_book,'entries':{**saa_book['entries'],without_walk:replacement}})
+        if without_walk and track!='saa' and u.netloc==urlsplit(base.ORIGIN).netloc and u.path==f'/{track}-plain-explanations.json':
+            book=json.loads((base.ROOT/f'{track}-plain-explanations.json').read_text(encoding='utf-8'))
+            replacement={**book['entries'][without_walk]}
+            assert replacement.pop('example')
+            return route.fulfill(json={**book,'entries':{**book['entries'],without_walk:replacement}})
         if u.hostname and u.hostname.endswith('.supabase.co') and u.path in base.CATALOG_PATHS:
             headers={**mock.CORS,'Access-Control-Allow-Headers':'apikey,content-type,authorization'}
             if route.request.method=='OPTIONS':
@@ -70,14 +85,14 @@ def jump_to_reasons(shortcut,detail):
     expect(shortcut).to_have_attribute('aria-expanded','false')
     expect(detail.locator('.qa-choices').first).not_to_be_visible()
 
-def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False):
+def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False,without_walk=False):
     rows=data(track)
     i=next(i for i,q in enumerate(rows) if q['id']==f'{track}-v1-{suffix}')
     q=rows[i]
     if stale:q['explanation']+='（历史原解）'
     blocked,errors=[],[]
     with browser.new_context(viewport={'width':width,'height':840},color_scheme=mode) as ctx:
-        route_catalog(ctx,rows,track,blocked)
+        route_catalog(ctx,rows,track,blocked,without_walk=q['id'] if without_walk else None)
         page=ctx.new_page()
         page.on('pageerror', lambda error:errors.append(str(error)))
         path='/practice.html' if track=='saa' else '/track-practice.html?course='+track
@@ -136,11 +151,59 @@ def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False):
     assert not blocked and not errors,(blocked,errors)
     print(track,suffix,width, 'default, key and shortcut' if phrase else 'original fallback',flush=True)
 
-def mock_review(browser,width,mode):
+def all_new_saa_walks(browser):
+    rows=data('saa')
+    ids=[f'saa-v1-{n}' for n in NEW_SAA_WALKS]
+    questions={q['id']:q for q in rows}
+    assert len(ids)==len(set(ids))==39
+    assert len(saa_book['entries'])==513 and all(row.get('walk') for row in saa_book['entries'].values())
+    blocked,errors=[],[]
+    with browser.new_context(viewport={'width':390,'height':840},color_scheme='dark') as ctx:
+        route_catalog(ctx,rows,'saa',blocked)
+        page=ctx.new_page()
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(base.ORIGIN+'/practice.html')
+        expect(page.locator('#catalog-status')).to_contain_text('513 道原创题')
+        old=questions['saa-v1-921']
+        stale_prompt={**old,'id':old['id'],'prompt':old['prompt']+'（历史题干）'}
+        stale_review={**old,'id':old['id'],'explanation':old['explanation']+'（历史原解）'}
+        page.evaluate("""data=>{
+          const container=document.createElement('div');
+          container.id='all-walk-fixture';
+          document.querySelector('main').append(container);
+          for(const [tag,q] of data){
+            const row=document.createElement('div');
+            row.id='fixture-' + tag;
+            container.append(row);
+            window.StudyQaExplanation.render(row,q,q.correct);
+          }
+        }""",[[i,questions[i]] for i in ids]+[['old-prompt',stale_prompt],['old-review',stale_review]])
+        rendered=page.locator('#all-walk-fixture .qa-learning')
+        expect(rendered).to_have_count(39)
+        for i in ids:
+            panel=page.locator('#fixture-'+i)
+            lesson=panel.locator('.qa-learning')
+            example=lesson.locator(':scope > .qa-worked-example')
+            expect(example).to_be_visible()
+            expect(example.locator('ol li')).to_have_text(saa_book['entries'][i]['walk'])
+            expect(lesson.locator('.qa-decision')).to_contain_text(
+                '正确答案：'+'、'.join(chr(65+j) for j in questions[i]['correct']))
+            expect(lesson.locator('.qa-service-reference')).not_to_have_attribute('open','')
+            expect(panel.locator('.qa-beginner-professional')).not_to_have_attribute('open','')
+        for suffix in ('old-prompt','old-review'):
+            panel=page.locator('#fixture-'+suffix)
+            expect(panel.locator('.qa-overview')).to_be_visible()
+            expect(panel.locator('.qa-learning')).to_have_count(0)
+        expect(page.locator('#fixture-old-review .qa-overview')).to_contain_text('（历史原解）')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not blocked and not errors,(blocked,errors)
+    print('SAA 390: all 39 new walks render three exact visible steps, 513/513 authored; old snapshots preserved',flush=True)
+
+def mock_review(browser,width,mode,suffix=953,phrase='100 份店铺日志'):
     rows=data('saa')
     lookup={q['id']:q for q in rows}
-    paper=next(p for p in mock.PLAN['papers'] if 'saa-v1-953' in p['ids'])
-    q=lookup['saa-v1-953']
+    q=lookup[f'saa-v1-{suffix}']
+    paper=next(p for p in mock.PLAN['papers'] if q['id'] in p['ids'])
     index=paper['ids'].index(q['id'])
     letters='、'.join(chr(65+j) for j in q['correct'])
     blocked,errors=[],[]
@@ -168,7 +231,7 @@ def mock_review(browser,width,mode):
         def verify():
             target.locator(':scope > details > summary').press('Enter')
             panel=target.locator('.mock-review-explanation')
-            detail=show_example(panel,'100 份店铺日志',letters,True)
+            detail=show_example(panel,phrase,letters,True)
             jump_to_reasons(panel.locator('.qa-learning-jump'),detail)
             return detail.get_attribute('id')
         initial=verify()
@@ -181,7 +244,7 @@ def mock_review(browser,width,mode):
         verify()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not blocked and not errors,(blocked,errors)
-    print('mock',width,'wrong-only, full view, native jump and saved score',flush=True)
+    print('mock',suffix,width,'wrong-only, full view, native jump and saved score',flush=True)
 
 if __name__=='__main__':
     with sync_playwright() as p,p.chromium.launch(executable_path=os.environ['BROWSER_EXECUTABLE']) as browser:
@@ -191,8 +254,11 @@ if __name__=='__main__':
             ('dva',518,'一万笔结算里，八十笔慢了',390,'dark'),
             ('dop',509,'能读镜像清单，为什么下载卡在第一层？',1280,'light'),
             ('sap',541,'快递没送到与拆包后办失败，是两类故障',390,'light'),
-            ('saa',602,None,390,'dark'),('dva',548,None,390,'light'),
+            ('saa',602,'查账服务',390,'dark'),
+            ('saa',602,None,390,'dark',False,False,True),('dva',548,None,390,'light',False,False,True),
             ('dop',509,None,390,'light',False,True),
         ]: practice(browser,*case)
         mock_review(browser,390,'dark')
         mock_review(browser,1280,'light')
+        mock_review(browser,390,'dark',602,'查账服务')
+        all_new_saa_walks(browser)
