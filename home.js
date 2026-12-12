@@ -3,21 +3,6 @@
   'use strict';
   const themeKey = 'study-lab-theme';
   const allowedThemes = new Set(['light', 'dark', 'system']);
-  const legacy = new Set([
-    'saa-course', 'map-title', 'network', 'compute', 'storage', 'database',
-    'security', 'resilience', 'cost', 'resources', 'glossary', 'check',
-  ]);
-  const here = new URL(window.location.href);
-  function redirectLegacy() {
-    const id = new URL(window.location.href).hash.slice(1);
-    if (!legacy.has(id) && !/^term-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return false;
-    const target = new URL('./saa.html', here);
-    target.hash = id;
-    window.location.replace(target.href);
-    return true;
-  }
-  if (redirectLegacy()) return;
-  window.addEventListener('hashchange', redirectLegacy);
   function readTheme() {
     try {
       const value = localStorage.getItem(themeKey);

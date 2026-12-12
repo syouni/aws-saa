@@ -6,14 +6,37 @@
 <meta name="description" content="用简体中文学习 SAA、DVA、SAP 和 DOP：分开读教程，分开刷场景题。">
 <meta name="color-scheme" content="light dark">
 <title>学习实验室 · AWS 认证专区</title>
+<script>
+// Resolve legacy SAA bookmarks and the first-paint theme without downloading controls.
+(function () {
+  const legacy = new Set([
+    'saa-course', 'map-title', 'network', 'compute', 'storage', 'database',
+    'security', 'resilience', 'cost', 'resources', 'glossary', 'check',
+  ]);
+  const here = new URL(window.location.href);
+  function redirectLegacy() {
+    const id = new URL(window.location.href).hash.slice(1);
+    if (!legacy.has(id) && !/^term-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return false;
+    const target = new URL('./saa.html', here);
+    target.hash = id;
+    window.location.replace(target.href);
+    return true;
+  }
+  if (redirectLegacy()) return;
+  window.addEventListener('hashchange', redirectLegacy);
+  try {
+    const savedTheme = localStorage.getItem('study-lab-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme;
+  } catch {}
+})();
+</script>
 <link rel="stylesheet" href="./study-design.css?v=3">
 <link rel="stylesheet" href="./home.css?v=9">
-<script src="./home.js?v=2"></script>
-<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script>
 <script defer src="./study-place.js?v=3"></script>
 <script defer src="./practice-config.js?v=2"></script>
 <script defer src="./study-account-nav.js?v=1"></script>
 <link rel="stylesheet" href="./study-workspace.css?v=1">
+<script defer src="./home.js?v=3"></script>
 </head>
 <body class="study-home study-shell">
 <a class="skip" href="#tracks">跳到学习路线</a>
