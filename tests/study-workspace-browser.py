@@ -73,6 +73,22 @@ def run(browser,width,mode):
         p.evaluate('location.hash="term-rpo"')
         expect(p.locator('#term-rpo')).to_be_visible()
         expect(box).to_have_value('')
+        expect(p.locator('#term-rpo')).to_be_in_viewport()
+
+        # Losing all matches used to pull the search box down by >300 px
+        # when the browser clamped the scroll position to the shorter page.
+        for slug,query in (('saa','RPO'),('dva','GSI'),('sap','RTO'),('dop','EMF')):
+            path='/saa.html' if slug=='saa' else '/track.html?course='+slug
+            p.goto(site+path+'#glossary')
+            search=p.get_by_role('searchbox')
+            expect(search).to_be_in_viewport()
+            search.focus()
+            y=search.bounding_box()['y']
+            for text in ('不存在的术语123',query,''):
+                search.fill(text)
+                expect(search).to_be_focused()
+                assert abs(search.bounding_box()['y']-y)<2, (slug,text)
+            assert p.url==site+path+'#glossary'
 
         p.goto(site+'/practice.html')
         assert navigation()==columns

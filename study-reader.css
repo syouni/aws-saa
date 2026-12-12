@@ -148,6 +148,11 @@ html body.study-reader:is(.saa-course-page,.lab-page) {
   padding-block: clamp(1.5rem,4vw,3rem);
   font-size: 1rem; line-height: 1.82;
 }
+/* The glossary is the last section. Keep its anchor and input stationary
+   as results load or shrink to zero, leaving room for the closing links. */
+.study-reader .reader-article > #glossary {
+  min-block-size: calc(100vh - 7rem);
+}
 .study-reader .reader-article :is(.lab-glossary-search,input[type="search"]) {
   border-radius: 0; box-shadow: none;
 }
