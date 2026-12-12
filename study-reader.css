@@ -372,3 +372,8 @@ body.study-reader {
 }
 .study-reader .reader-article .lab-glossary-card[id] { scroll-margin-block-start: calc(var(--sd-sticky-top,1rem) + .4rem); }
 .study-reader .reader-article .lab-glossary-card:target { background: var(--reader-wash); }
+
+.study-reader .reader-article h2[data-reader-focus]:focus-visible {
+  outline: 2px solid var(--reader-focus);
+  outline-offset: 4px;
+}

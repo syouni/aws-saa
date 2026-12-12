@@ -53,6 +53,29 @@
     } catch {}
   };
   const outlineLink = id => validId(id) ? document.querySelector('.reader-outline a[href="#' + id + '"]') : null;
+  // Native fragment navigation scrolls to a chapter but can leave focus on
+  // BODY. Give keyboard and assistive activation the title as context;
+  // pointer navigation and cold links keep their native behavior.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.detail !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('.reader-outline a[href^="#"],.reader-progress a[href^="#"]');
+    const fragment = link?.getAttribute('href');
+    const id = fragment?.slice(1);
+    if (!validId(id) || !outlineLink(id)) return;
+    const section = document.getElementById(id);
+    const heading = section?.matches('h2') ? section : section?.querySelector(':scope > h2');
+    if (!heading?.closest('.reader-article')) return;
+    const previous = document.activeElement;
+    requestAnimationFrame(() => {
+      const current = document.activeElement;
+      if (location.hash !== fragment || !heading.isConnected ||
+          ![previous,link,section,document.body].includes(current)) return;
+      heading.tabIndex = -1;
+      heading.dataset.readerFocus = '';
+      heading.focus({preventScroll:true});
+    });
+  });
   const markChapter = (chapter) => {
     const prior = document.querySelector('.reader-outline a[aria-current="location"]');
     const link = chapter && outlineLink(chapter.id);
