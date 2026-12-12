@@ -551,9 +551,9 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
 }
 .study-practice-page .practice button.review-link:hover { text-decoration: underline; text-underline-offset: .25em; }
 #back-to-answer { margin-inline-start: 1rem; }
-/* The beginner module replaces the overview asynchronously; other editions
-   already show individual reasons and the correct answer above the fold. */
-#feedback:not(:has(.qa-beginner-professional)) :is(#jump-to-reasons, #answer-comparison strong),
+/* The beginner module replaces the overview asynchronously. Original
+   explanations already identify the right answer in their opening sentence. */
+#feedback:not(:has(.qa-beginner-professional)) #answer-comparison strong,
 .saa-feedback-analysis:has(.qa-beginner) > h3 { display: none; }
 .study-practice-page .saa-feedback-analysis { padding: 1rem 0 0; }
 .study-practice-page .saa-feedback-analysis > h3 { font-size: 1.1rem; }
@@ -581,4 +581,28 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   .study-practice-page #feedback:not([hidden]):not(:has(:focus-visible)) + .daily-pager {
     position: sticky; bottom: 0; padding-bottom: max(.6rem, env(safe-area-inset-bottom));
   }
+}
+
+/* Keep the current scope readable without pushing the controls open mid-round. */
+.study-practice-page #practice-scope summary { max-inline-size: 100%; overflow-wrap: anywhere; }
+.study-practice-page .practice-filter-summary {
+  margin-inline-start: .42em; color: var(--dim); font-size: .84em; font-weight: 560;
+}
+.study-practice-page #active-choice-review-title {
+  scroll-margin-block-start: 1rem;
+  scroll-margin-block-end: 5rem;
+}
+.study-practice-page #active-choice-review-title:focus-visible {
+  outline: 2px solid var(--practice-focus); outline-offset: 2px;
+}
+@media (max-width: 660px) {
+  .study-practice-page .saa-setup-body { padding-block: .6rem .55rem; }
+  .study-practice-page .saa-setup .round-actions { padding-block: .55rem; }
+  .study-practice-page .saa-setup-body .saa-scope { margin-block-end: .35rem; padding-block: 0; }
+  .study-practice-page .saa-catalog-notice { margin-block-end: .4rem; padding: .42rem .58rem; }
+  .study-practice-page .saa-catalog-notice strong { margin-inline-end: .48em; }
+  .study-practice-page .saa-catalog-notice #catalog-status { display: inline; margin: 0; font-size: inherit; }
+}
+@media (max-width: 360px) {
+  .study-practice-page .saa-setup-body { padding-block-end: .35rem; }
 }

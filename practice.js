@@ -204,7 +204,7 @@
     return bank.filter(q => matchesGroup(q, category) &&
       (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q,l.get(q.id).selected))));
   }
-  function updateAvailability() {
+  function updateAvailability(revealScope=false) {
     if (!catalogReady || !authReady) return;
     renderStats();
     const eligible=filteredRange().length;
@@ -225,7 +225,16 @@
       option.hidden = !option.selected;
     }
     const scope=el('practice-scope');
-    if (scope && (categorySelect.value!=='all' || filterSelect.value!=='all') && !scope.open) scope.open=true;
+    const applied=[categorySelect,filterSelect].filter(select=>select.value!=='all')
+      .map(select=>select.selectedOptions[0]?.textContent.trim()).filter(Boolean);
+    const appliedSummary=el('practice-filter-summary');
+    if(appliedSummary){
+      appliedSummary.textContent=applied.join(' · ');
+      appliedSummary.hidden=!applied.length;
+    }
+    // Deep links and explicitly changed ranges reveal their controls. Normal
+    // question navigation must respect a manually closed disclosure.
+    if (scope && revealScope && applied.length && !scope.open) scope.open=true;
     const start=el('round-start');
     const unavailable=activeRound && activeRound.ids.some(id=>!questionById(id));
     start.disabled=activeRound ? !!unavailable : !n || !window.StudyPracticeSampler;
@@ -242,9 +251,9 @@
         ? '本次未加载此考点的代表题，可以刷新重试或返回考纲。'
       : n===0 ? '当前筛选没有题目，试试切换题库或作答状态。'
       : n<roundSize ? `这个范围只有 ${n} 道符合条件的题，本轮按 ${n} 题计分。`
-      : '每轮随机抽 20 题，不重复。做得少和常做错的题更容易抽到。';
+      : '每轮随机抽 20 题，不重复，优先抽常错和少做的题。';
   }
-  function restoreRange(restorePreferences=false) {
+  function restoreRange(restorePreferences=false,revealScope=restorePreferences) {
     if (!catalogReady || !authReady) return;
     if (restorePreferences) {
       const prefs=loadLocal('range',{});
@@ -262,7 +271,7 @@
     activeRound=validRound(old)?old:null;
     completed=null;
     el('round-result').hidden=true;
-    updateAvailability();
+    updateAvailability(revealScope);
     renderRoundQuestion(false);
     const last=restorePreferences && !activeRound && history.state?.[resultViewKey];
     // Only inspect the records already loaded for the current user or guest.
@@ -288,7 +297,7 @@
       history.replaceState(history.state,'',url);
       updateAccountReturn();
     }
-    restoreRange();
+    restoreRange(false,true);
   }
   function focusSection(id, scrollId=id) {
     el(id).focus({preventScroll:true});
@@ -322,13 +331,15 @@
   const reviewReturn=el('back-to-answer');
   reviewReturn?.addEventListener('click',()=>focusSection('saa-feedback-title','feedback'));
   el('back-to-question')?.addEventListener('click',focusCurrentQuestion);
-  el('jump-to-reasons')?.addEventListener('click',()=>{
-    const details=el('qa-answer-content').querySelector('.qa-beginner-professional');
-    if(!details)return;
-    details.open=true;
-    const summary=details.querySelector('summary');
-    summary.focus({preventScroll:true});
-    summary.scrollIntoView({block:'start'});
+  const reasonJump=el('jump-to-reasons');
+  reasonJump?.addEventListener('click',()=>{
+    const content=el('qa-answer-content');
+    const details=content.querySelector('.qa-beginner-professional');
+    if(details)details.open=true;
+    const destination=details?.querySelector('summary')||content.querySelector('#active-choice-review-title');
+    if(!destination)return;
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:'start'});
   });
   function renderAnswer(q,record) {
     el('answer-selection').hidden=true;
@@ -358,7 +369,22 @@
     });
     const progress=el('round-progress');
     if(progress && activeRound)progress.value=activeRound.answers.length;
-    window.StudyQaExplanation.render(el('qa-answer-content'),q,record.selected);
+    const content=el('qa-answer-content');
+    window.StudyQaExplanation.render(content,q,record.selected);
+    // Before a beginner lesson is attached, archived/backup answers already
+    // have an in-flow options list. Make the same shortcut useful there.
+    if(reasonJump){
+      const choices=content.querySelector('.qa-choices');
+      const title=choices?.previousElementSibling;
+      reasonJump.hidden=!title?.classList.contains('qa-heading');
+      if(!reasonJump.hidden){
+        choices.id='active-choice-review';
+        title.id='active-choice-review-title';
+        title.tabIndex=-1;
+        reasonJump.textContent=title.textContent+' ↓';
+        reasonJump.setAttribute('aria-controls',choices.id);
+      }
+    }
   }
   const selectedNow=()=>[...new FormData(el('quiz-form')).getAll('choice')].map(Number);
   const roundWarning=el('round-warning');
@@ -394,6 +420,11 @@
     el('choices').querySelectorAll('label').forEach(n=>n.remove());
     el('feedback').hidden=true;
     if(reviewReturn)reviewReturn.hidden=true;
+    if(reasonJump){
+      reasonJump.hidden=true;
+      reasonJump.removeAttribute('aria-controls');
+      reasonJump.removeAttribute('aria-expanded');
+    }
     delete el('feedback').dataset.outcome;
     el('qa-answer-content').replaceChildren();
     el('quiz-form').hidden=!q;
@@ -1079,7 +1110,7 @@
       offlineNotice.hidden=false;
     }
     catalogStatus.textContent = onlineCatalog ? ('已载入 '+bank.length+' 道原创题。 其中 '+bank.filter(q=>window.StudyQaExplanation?.validReasons(q)).length+' 道有逐项解析。') :
-      (study?'暂未连接在线题库。此页显示本站题库的备用题，数量按备用题计算。':'暂未连接完整题库。此页显示本地基础题，数量按备用题计算。');
+      (study?'暂用本站题库的备用题。':'暂用本地基础题。');
     el('qa-reviewed-note').hidden=!bank.some(q=>q.exam_style_reviewed===true);
     catalogReady=true;
     renderStats();

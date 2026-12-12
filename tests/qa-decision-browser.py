@@ -133,6 +133,9 @@ def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False,witho
                 page.locator('#next').click()
                 expect(page.locator('#feedback')).to_be_hidden()
                 expect(detail).to_have_count(0)
+                expect(jump).to_be_hidden()
+                assert jump.get_attribute('aria-controls') is None
+                assert jump.get_attribute('aria-expanded') is None
                 page.locator('#previous').click()
                 expect(page.locator('#back-to-answer')).to_be_visible()
                 page.locator('#back-to-answer').press('Enter')
@@ -145,7 +148,17 @@ def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False,witho
                 expect(panel.locator('.qa-beginner .qa-beginner-concept').first).to_be_visible()
             else:
                 expect(panel.locator('.qa-overview')).to_be_visible()
-                expect(jump).to_be_hidden()
+                options=panel.locator('#active-choice-review')
+                destination=panel.locator('#active-choice-review-title')
+                expect(jump).to_be_visible()
+                label='逐项解析' if options.locator('li > p').count() else '选项对错'
+                expect(jump).to_have_text(label+' ↓')
+                expect(jump).to_have_attribute('aria-controls','active-choice-review')
+                assert jump.get_attribute('aria-expanded') is None
+                jump.press('Enter')
+                expect(destination).to_be_focused()
+                expect(destination).to_be_in_viewport()
+                expect(options.locator('li')).to_have_count(len(q['choices']))
                 if stale: expect(panel.locator('.qa-overview')).to_contain_text('（历史原解）')
                 else: expect(panel.get_by_role('button',name='直接看大白话')).to_be_visible()
     assert not blocked and not errors,(blocked,errors)

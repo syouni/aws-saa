@@ -41,7 +41,10 @@ def run(browser, track, width, mode):
             expect(shortcut).to_be_visible()
             expect(page.locator("#answer-comparison strong")).to_have_text("正确答案 " + letters(correct))
         else:
-            expect(shortcut).to_be_hidden()
+            expect(shortcut).to_be_visible()
+            expect(shortcut).to_have_text("选项对错 ↓")
+            expect(shortcut).to_have_attribute("aria-controls", "active-choice-review")
+            assert shortcut.get_attribute("aria-expanded") is None
             expect(page.locator("#qa-answer-content .qa-overview")).to_contain_text("正确答案：" + letters(correct))
         for selector in ("#answer-comparison", "#next"):
             expect(page.locator(selector)).to_be_in_viewport(ratio=1)
@@ -61,6 +64,11 @@ def run(browser, track, width, mode):
             details = page.locator("#feedback .qa-beginner-professional")
             expect(details.locator("summary")).to_be_focused()
             expect(details.locator(".qa-choice").first).to_be_visible()
+        else:
+            shortcut.press("Enter")
+            expect(page.locator("#active-choice-review-title")).to_be_focused()
+            expect(page.locator("#active-choice-review-title")).to_be_in_viewport()
+            expect(page.locator("#active-choice-review > li")).to_have_count(choices.count())
         assert page.evaluate(state) == before
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#next").click()

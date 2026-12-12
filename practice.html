@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="./qa-explanation.css?v=6">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
   <link rel="stylesheet" href="./study-design.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=28">
+  <link rel="stylesheet" href="./saa-practice.css?v=29">
   <script defer src="./qa-glossary.js?v=9"></script>
-  <script defer src="./saa-beginner.js?v=16"></script>
+  <script defer src="./saa-beginner.js?v=17"></script>
   <script defer src="./saa-plain.js?v=23"></script>
   <script defer src="./qa-explanation.js?v=5"></script>
   <script defer src="./reading.js?v=2"></script>
@@ -21,7 +21,7 @@
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
   <script defer src="./saa-chapter-practice.js?v=1"></script>
-  <script defer src="./practice.js?v=47"></script>
+  <script defer src="./practice.js?v=48"></script>
   <script defer src="./exam-nav.js?v=7"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><link rel="stylesheet" href="./study-workspace.css?v=1">
 </head>
@@ -55,7 +55,7 @@
         <div class="study-practice-context">
           <div>
             <h1 id="title">场景练习</h1>
-            <p>每轮最多 20 题，不限时。每题提交后可看解析。</p>
+            <p>不限时，答完一题就能看解析。</p>
           </div>
           <div class="study-practice-context-links">
             <a id="chapter-back" href="./saa.html#chapters">按章节练</a>
@@ -67,21 +67,20 @@
           <section class="card saa-setup" aria-labelledby="progress-title">
             <header class="saa-section-header">
               <h2 id="progress-title" tabindex="-1">开始练习</h2>
-              <span class="saa-section-note">当前路线</span>
             </header>
             <div class="saa-setup-body">
-              <div id="saa-offline-notice" class="saa-catalog-notice" hidden><strong>本地基础题模式</strong></div>
-              <details class="saa-scope" id="practice-scope"><summary>筛选题目</summary><div class="practice-controls saa-selects">
+              <div id="saa-offline-notice" class="saa-catalog-notice" hidden><strong>题库连接异常</strong></div>
+              <details class="saa-scope" id="practice-scope"><summary>筛选题目 <span id="practice-filter-summary" class="practice-filter-summary" hidden></span></summary><div class="practice-controls saa-selects">
                 <label>题目范围 <select id="catalog-type" aria-describedby="saa-eligible-count" disabled><option value="all">全部题目</option><option value="exam-reviewed">校订场景题</option><option value="warmup">基础短场景</option><option value="review">章节短场景</option><option value="scenario">进阶场景题</option><option value="new" data-legacy hidden>历史场景题</option><optgroup label="按考纲领域"><option value="expansion" data-legacy hidden>扩充场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label>
                 <label>作答状态 <select id="filter" aria-describedby="saa-eligible-count" disabled><option value="all">不限状态</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
               </div>
+                <p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button><span>接近官方样题形式的原创练习。</span></p>
               </details>
               <p id="saa-guide-selection" class="saa-guide-selection" hidden><span>当前考纲任务</span><strong id="saa-guide-name"></strong></p>
               <div class="saa-range-summary">
                 <p id="round-range" class="muted" role="status">正在读取题库和练习进度…</p>
                 <p id="saa-eligible-count" hidden></p>
               </div>
-              <p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button><span>接近官方样题形式的原创练习。</span></p>
             </div>
             <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>准备中…</button><button id="practice-wrong" class="study-secondary-action" type="button" disabled>错题练习</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>
           </section>
@@ -109,7 +108,7 @@
                 </div>
                 <div class="review-links">
                   <button type="button" class="review-link" id="back-to-question">回看原题 ↑</button>
-                  <button type="button" class="review-link" id="jump-to-reasons">逐项解析 ↓</button>
+                  <button type="button" class="review-link" id="jump-to-reasons" hidden>逐项解析 ↓</button>
                 </div>
               </div>
               <div class="saa-feedback-analysis">

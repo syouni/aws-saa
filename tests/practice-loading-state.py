@@ -63,6 +63,7 @@ def run(browser, width, theme):
         expect(start).to_have_text("开始 20 题")
         expect(status).to_contain_text("每轮随机抽 20 题")
         expect(filter_select).to_be_enabled()
+        page.locator('#practice-scope > summary').click()
         filter_select.select_option("wrong")
         expect(status).to_contain_text("当前筛选没有题目")
         expect(start).to_have_text("开始练习")
