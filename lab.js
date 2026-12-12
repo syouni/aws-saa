@@ -92,12 +92,29 @@
       // when a late resource response makes the preceding section taller.
       const reference=byId('glossary');
       const focus=document.activeElement;
+      const fallback=byId('track-resource-fallback');
+      const bounds=fallback && focus===fallback ? fallback.getBoundingClientRect() : null;
+      // Replace the focused fallback with the same official destination, not
+      // with a new focus target or the compensated glossary below it.
+      const focusedResource=location.hash==='#resources' && !document.hidden && bounds &&
+        bounds.top>=0 && bounds.bottom<=innerHeight;
+      const keepResource=focusedResource && approved.some(row=>row.url===fallback.href);
       const target=termAnchor.test(location.hash) ? byId(location.hash.slice(1)) : null;
       const marker=reference?.contains(focus) ? focus : reference?.contains(target) ? target : reference;
       const before=marker?.getBoundingClientRect();
       const preserve=before && before.top<innerHeight && before.bottom>0;
       vm.resources=approved;
-      if (preserve) {
+      if (keepResource) {
+        await window.Vue.nextTick();
+        if (location.hash!=='#resources' || document.hidden || focus.isConnected || document.activeElement!==document.body) return;
+        const equivalent=[...byId('resources').querySelectorAll('.beginner-resource-list a[href]')]
+          .find(link=>link.href===fallback.href);
+        if (!equivalent) return;
+        equivalent.focus({preventScroll:true});
+        const delta=equivalent.getBoundingClientRect().top-bounds.top;
+        if (Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'});
+        return true;
+      } else if (preserve && !focusedResource) {
         await window.Vue.nextTick();
         const delta=marker.getBoundingClientRect().top-before.top;
         if (marker.isConnected && Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'});
@@ -300,9 +317,12 @@
         } else {
           requestAnimationFrame(reveal);
           const layoutReady=initialAnchor==='#glossary' ? Promise.all([glossaryReady,resourceReady]) : resourceReady;
-          void layoutReady.then(async()=>{
+          void layoutReady.then(async keptResourceFocus=>{
             await window.Vue.nextTick();
-            requestAnimationFrame(()=>{reveal();interaction.abort();});
+            requestAnimationFrame(()=>{
+              if (initialAnchor!=='#resources' || keptResourceFocus!==true) reveal();
+              interaction.abort();
+            });
           });
         }
       } else if(pendingReturn || initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
