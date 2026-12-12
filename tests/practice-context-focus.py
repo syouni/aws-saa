@@ -1,6 +1,7 @@
 """Practice setup and review regressions using only the frozen public catalog."""
 import importlib.util
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -134,8 +135,11 @@ def late_choices(browser):
         page.on("request", lambda request: engine_requests.append(request.url))
         page.goto(base.ORIGIN + "/track-practice.html?course=dva")
         expect(page.locator("#round-start")).to_be_enabled()
-        assert base.ORIGIN + "/practice.js?v=52" in engine_requests
-        assert base.ORIGIN + "/track-practice.js?v=36" in engine_requests
+        for entry, asset in (("practice.html", "practice.js"), ("track-practice.html", "track-practice.js")):
+            html = (base.ROOT / entry).read_text(encoding="utf-8")
+            versions = re.findall(r'src="\./' + re.escape(asset) + r'\?v=([1-9][0-9]*)"', html)
+            assert len(versions) == 1, (entry, asset, versions)
+            assert engine_requests.count(f"{base.ORIGIN}/{asset}?v={versions[0]}") == 1, engine_requests
         page.evaluate("i=>{let n=0;Math.random=()=>n++===i?0.0001:0.95}", target)
         page.locator("#round-start").click()
         for index in rows[target]["correct"]:

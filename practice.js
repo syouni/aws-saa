@@ -17,21 +17,26 @@
   const questionById=id=>byId.get(id)||archive.get(id);
   let byId = new Map(bank.map(q => [q.id, q]));
   const el = id => document.getElementById(id);
-  const originKey = new URLSearchParams(location.search).get('from');
+  const originParams = new URLSearchParams(location.search);
+  const originKey = originParams.get('from');
   const sourceChapter = !study ? window.StudySaaChapters?.lookup(originKey) : null;
   const chapterBack = study?.chapterBack || sourceChapter;
   const sourceTask = chapterBack ? null : guideGroups.get(originKey);
-  const taskBackHref = sourceTask?.ids.length ?
-    (study ? './track-coverage.html?course='+study.slug : './saa-coverage.html')+'#'+originKey : null;
+  const coveragePage = study ? './track-coverage.html?course='+study.slug : './saa-coverage.html';
+  const taskBackHref = sourceTask?.ids.length ? coveragePage+'#'+originKey : null;
+  // A temporary map failure must not present a general round as representative practice.
+  const guideEntry = /^guide-([1-9])-[1-9]$/.exec(originKey || '');
+  const missingSourceTask = !chapterBack && guideGroups.size===0 && guideEntry &&
+    Number(guideEntry[1]) <= (study?.domainIds.length || 4) && originParams.get('set')===originKey;
   const sourceGuideIds = new Set(guideGroups.get(sourceChapter?.guide)?.ids || []);
   let useSourceGuide = false;
   if (sourceChapter && el('chapter-back')) {
     el('chapter-back').href = sourceChapter.href;
     el('chapter-back').textContent = '返回章节：' + sourceChapter.title;
   }
-  if (taskBackHref && el('chapter-back')) {
-    el('chapter-back').href=taskBackHref;
-    el('chapter-back').textContent='返回考纲：'+sourceTask.id;
+  if ((taskBackHref || missingSourceTask) && el('chapter-back')) {
+    el('chapter-back').href=taskBackHref || coveragePage+'#'+originKey;
+    el('chapter-back').textContent='返回考纲：'+(sourceTask?.id || originKey.slice(6).replace('-','.'));
     el('chapter-back').hidden=false;
   }
   if (chapterBack || taskBackHref) for (const id of ['answer-chapter-back','round-chapter-back']) {
@@ -248,7 +253,11 @@
     const retryWrong=el('round-retry-wrong');
     if (retryWrong) retryWrong.hidden=!(completed && window.StudyPracticeSampler &&
       el('filter').value!=='wrong' && filteredRange('wrong').length);
+    const scopeMissing=missingSourceTask && new URLSearchParams(location.search).get('set')===originKey;
+    if (scopeMissing) start.setAttribute('aria-describedby','round-range');
+    else start.removeAttribute('aria-describedby');
     el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
+      : scopeMissing ? '原考纲任务未载入。当前是普通练习，不限定在原任务；可刷新重试或返回考纲。'
       : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
       : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
       : n===0 && guideGroups.has(el('catalog-type').value) &&

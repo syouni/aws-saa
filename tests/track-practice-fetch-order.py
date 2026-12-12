@@ -130,8 +130,10 @@ def run(browser, slug, width, theme, outcome):
             expect(start).to_be_enabled()
             assert len(observed["engine"]) == 1
             if outcome in ("mapping-fails-first", "mapping-invalid", "mapping-times-out"):
-                # Without a validated map, preserve the ordinary practice fallback.
-                expect(page.locator("#chapter-back")).not_to_contain_text("返回考纲")
+                # Ordinary practice stays available; the loss of the task scope is now explicit.
+                expect(page.locator("#chapter-back")).to_have_attribute(
+                    "href", f"./track-coverage.html?course={slug}#{task_key}")
+                expect(page.locator("#round-range")).to_contain_text("当前是普通练习")
                 expect(page.locator("#catalog-type")).to_have_value("all")
                 expect(page.locator("#saa-guide-selection")).to_be_hidden()
             else:
