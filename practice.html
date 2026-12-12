@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="./qa-explanation.css?v=6">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
   <link rel="stylesheet" href="./study-design.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=31">
+  <link rel="stylesheet" href="./saa-practice.css?v=32">
   <script defer src="./qa-glossary.js?v=9"></script>
-  <script defer src="./saa-beginner.js?v=23"></script>
+  <script defer src="./saa-beginner.js?v=24"></script>
   <script defer src="./saa-plain.js?v=23"></script>
   <script defer src="./qa-explanation.js?v=5"></script>
   <script defer src="./reading.js?v=2"></script>
@@ -21,7 +21,7 @@
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
   <script defer src="./saa-chapter-practice.js?v=1"></script>
-  <script defer src="./practice.js?v=51"></script>
+  <script defer src="./practice.js?v=52"></script>
   <script defer src="./exam-nav.js?v=7"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><link rel="stylesheet" href="./study-workspace.css?v=1">
 </head>
@@ -70,6 +70,7 @@
             </header>
             <div class="saa-setup-body">
               <div id="saa-offline-notice" class="saa-catalog-notice" hidden><strong>题库连接异常</strong></div>
+              <div id="practice-account-notice" class="saa-account-notice" hidden><span role="status">登录状态未确认。练习只保存在当前浏览器，不会自动同步。</span> <a id="practice-account-check" href="./account.html">检查账号</a></div>
               <details class="saa-scope" id="practice-scope"><summary>筛选题目 <span id="practice-filter-summary" class="practice-filter-summary" hidden></span></summary><div class="practice-controls saa-selects">
                 <label>题目范围 <select id="catalog-type" aria-describedby="saa-eligible-count" disabled><option value="all">全部题目</option><option value="exam-reviewed">校订场景题</option><option value="warmup">基础短场景</option><option value="review">章节短场景</option><option value="scenario">进阶场景题</option><option value="new" data-legacy hidden>历史场景题</option><optgroup label="按考纲领域"><option value="expansion" data-legacy hidden>扩充场景题</option><option value="exp-1">01 安全架构</option><option value="exp-2">02 弹性与容灾</option><option value="exp-3">03 高性能架构</option><option value="exp-4">04 成本优化</option></optgroup></select></label>
                 <label>作答状态 <select id="filter" aria-describedby="saa-eligible-count" disabled><option value="all">不限状态</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>

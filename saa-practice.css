@@ -636,3 +636,17 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   font-size: .85rem;
   text-underline-offset: .2em;
 }
+
+.study-practice-page .saa-account-notice {
+  margin-block: .2rem .5rem;
+  padding-inline-start: .58rem;
+  border-inline-start: 2px solid var(--notice-edge);
+  color: var(--practice-prose);
+  font-size: .86rem;
+}
+.study-practice-page .saa-account-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}

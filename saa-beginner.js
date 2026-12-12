@@ -1,6 +1,6 @@
 'use strict';
 (function(root){
-  const revision='dd7ea154f95f';
+  const revision='6e69a36eabe8';
   let pending, book;
   const clean=(s,max)=>typeof s==='string'&&s.length>0&&s.length<=max&&s.trim()===s;
   const steps=v=>Array.isArray(v)&&v.length>=2&&v.length<=5&&v.every(s=>clean(s,155));

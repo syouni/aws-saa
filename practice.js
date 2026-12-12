@@ -57,16 +57,20 @@
     accountPanel.open = true;
   }
   const accountPageLink = el('account-page-link');
+  const accountCheckLink = el('practice-account-check');
+  const accountNotice = el('practice-account-notice');
   const updateAccountReturn = () => {
-    if (!accountPageLink) return;
+    if (!accountPageLink && !accountCheckLink) return;
     const currentPage = new URL(location.href);
     currentPage.searchParams.delete('account');
     const accountPage = new URL('./account.html', currentPage);
     accountPage.searchParams.set('return', currentPage.pathname + currentPage.search);
-    accountPageLink.href = accountPage.href;
+    if(accountPageLink)accountPageLink.href=accountPage.href;
+    if(accountCheckLink)accountCheckLink.href=accountPage.href;
   };
   updateAccountReturn();
   accountPageLink?.addEventListener('click', updateAccountReturn);
+  accountCheckLink?.addEventListener('click', updateAccountReturn);
   const revealLegacyAccount = () => {
     if (location.hash === '#account-panel') {
       accountPanel.hidden = false;
@@ -1195,6 +1199,7 @@
           location.replace(new URL('./account.html?verified=1', location.href));
           return;
         }
+        if(accountNotice)accountNotice.hidden=true;
         acceptUser(session?.user || null);
         el('filter').disabled=false;
         if (verifiedSignup) {
@@ -1207,6 +1212,7 @@
       acceptUser(null);
       el('filter').disabled=false;
       el('auth-message').textContent='账号服务暂时无法加载。仍可在本机练习。';
+      if(accountNotice)accountNotice.hidden=false;
     }
   }
   void init();
