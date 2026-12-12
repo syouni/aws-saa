@@ -261,8 +261,8 @@
   .saa-practice-page #feedback :is(a[href], summary, button) {
     scroll-margin-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
-  /* A docked action must not obscure the analysis a keyboard user is reading. */
-  .saa-practice-page .saa-question:has(#feedback :focus-visible) .daily-pager { position: static; }
+  /* Leave interactive controls unobscured; a focused verdict or heading can keep the dock. */
+  .saa-practice-page .saa-question:has(#feedback :is(a[href], summary, button):focus-visible) .daily-pager { position: static; }
 }
 /* On very short windows, a large-font alert can otherwise cover the whole question. */
 @media (max-height: 23rem) {
@@ -578,7 +578,7 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
 /* The review can be several screens tall on desktop too. Pin only while
    reading, not while picking or tabbing through focused disclosures. */
 @media (min-width: 611px) and (min-height: 32rem) {
-  .study-practice-page #feedback:not([hidden]):not(:has(:focus-visible)) + .daily-pager {
+  .study-practice-page #feedback:not([hidden]):not(:has(:is(a[href], summary, button):focus-visible)) + .daily-pager {
     position: sticky; bottom: 0; padding-bottom: max(.6rem, env(safe-area-inset-bottom));
   }
 }
