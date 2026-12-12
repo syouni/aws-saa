@@ -19,12 +19,12 @@ body.study-coverage[data-study-dark]{--cv-bg:var(--sd-bg,#201c19);--cv-panel:var
 .study-coverage .kicker{letter-spacing:.04em}
 #coverage-status{font-size:.87rem}
 .coverage-workspace{display:grid;grid-template-columns:minmax(12.5rem,15rem) minmax(0,1fr);align-items:start;gap:1.25rem 1.5rem;padding-top:1.35rem}
-.coverage-sidebar{min-width:0;position:sticky;top:calc(var(--sd-sticky-offset,0px) + 1rem);padding:1rem;background:var(--cv-wash);border:1px solid var(--cv-line);border-radius:.55rem}
+.coverage-sidebar{grid-column:1;grid-row:1;min-width:0;position:sticky;top:calc(var(--sd-sticky-offset,0px) + 1rem);padding:1rem;background:var(--cv-wash);border:1px solid var(--cv-line);border-radius:.55rem}
 .coverage-sidebar h2{font-size:1rem}
 .coverage-sidebar ol{margin:.65rem 0;padding-inline-start:1.35rem;color:var(--cv-muted);font-size:.88rem}
 .coverage-sidebar li{padding:.25rem 0}
 .coverage-secondary{font-size:.86rem}
-.coverage-content{min-width:0}
+.coverage-content{grid-column:2;grid-row:1;min-width:0}
 .domain,.study-coverage .note{margin-bottom:.95rem;padding:clamp(.85rem,2.8vw,1.35rem);background:var(--cv-panel);border:1px solid var(--cv-line);border-radius:.55rem}
 .domain h2{margin:0 0 .55rem;display:flex;align-items:baseline;flex-wrap:wrap;gap:.45rem .65rem}
 .guide-link{display:inline-flex;align-items:center;min-height:44px}
@@ -40,6 +40,7 @@ body.study-coverage[data-study-dark]{--cv-bg:var(--sd-bg,#201c19);--cv-panel:var
 .study-coverage .note{margin-top:.9rem;margin-left:16.5rem}
 @media(max-width:46rem){
   .coverage-workspace{grid-template-columns:1fr}
+  .coverage-content,.coverage-sidebar{grid-column:auto;grid-row:auto}
   .coverage-sidebar{position:static}
   .study-coverage .note{margin-left:0}
 }
@@ -48,3 +49,21 @@ body.study-coverage[data-study-dark]{--cv-bg:var(--sd-bg,#201c19);--cv-panel:var
   .task{grid-template-columns:1fr}
   .practice-link{grid-column:1;grid-row:auto;justify-self:start}
 }
+
+/* Find a task above the list; the instructions remain secondary on phones. */
+.coverage-find{max-inline-size:34rem;margin-block:0 1rem}
+.coverage-find label{display:block;font-weight:700;font-size:.9rem;margin-block-end:.24rem}
+.coverage-find-controls{display:flex;align-items:center;gap:.55rem}
+.coverage-find-controls input,.coverage-find-controls button{
+  color:var(--cv-ink);background:var(--cv-panel);border:1px solid var(--cv-line);
+  border-radius:.38rem;min-block-size:44px;font:inherit;padding-inline:.65rem
+}
+.coverage-find-controls input{flex:1 1 0;min-inline-size:0;font-size:16px}
+.coverage-find-controls input::placeholder{color:var(--cv-muted);opacity:1}
+.coverage-find-controls input::-webkit-search-cancel-button{display:none}
+.coverage-find-controls button{white-space:nowrap;color:var(--cv-accent);cursor:pointer}
+.coverage-find-controls button:disabled{color:var(--cv-muted);opacity:.72;cursor:default}
+.study-coverage :is(.coverage-find input,.coverage-find button,.task):focus-visible{
+  outline:2px solid var(--cv-focus);outline-offset:2px
+}
+.study-coverage #coverage-find-count{font-size:.82rem;margin-block:.28rem 0}

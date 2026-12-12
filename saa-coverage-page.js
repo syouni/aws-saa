@@ -30,6 +30,7 @@
     }
     root.append(domain);
   }
+  window.StudyCoverageFind?.mount(root);
   const anchor = location.hash;
   if (/^#guide-[1-9][0-9]*-[1-9][0-9]*$/.test(anchor)) {
     requestAnimationFrame(() => {

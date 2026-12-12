@@ -47,6 +47,7 @@
       }
       by('coverage-domains').append(section);
     }
+    window.StudyCoverageFind?.mount(by('coverage-domains'));
     const anchor = location.hash;
     if (/^#guide-[1-9][0-9]*-[1-9][0-9]*$/.test(anchor)) {
       requestAnimationFrame(() => {
