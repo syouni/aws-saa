@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <title>学习实验室 · AWS 认证专区</title>
 <link rel="stylesheet" href="./study-design.css?v=3">
-<link rel="stylesheet" href="./home.css?v=8">
+<link rel="stylesheet" href="./home.css?v=9">
 <script src="./home.js?v=2"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script>
 <script defer src="./study-place.js?v=3"></script>
@@ -54,19 +54,20 @@
     </div>
   </section>
   <div class="workspace-library">
-  <section id="tracks" class="tracks" aria-labelledby="tracks-title">
-    <div class="section-heading">
-      <div><h2 id="tracks-title">课程目录</h2></div>
-      <p>按目标选课，教程和题库各自进入。</p>
-    </div>
+  <div class="workspace-catalog">
     <nav class="home-first-steps" aria-labelledby="first-steps-title">
-      <h3 id="first-steps-title">第一次学 AWS？从这三步开始</h3>
+      <h2 id="first-steps-title">第一次学 AWS？从这三步开始</h2>
       <ol>
         <li><a href="./saa.html#network">跟着一条网页请求走</a><span>先读 SAA 的网络第一章。</span></li>
         <li><a href="./saa.html#glossary">查不认识的词</a><span>先看它用来做什么。</span></li>
         <li><a href="./practice.html?set=chapter-network&amp;from=network">练网络题</a><span>答完看每个选项为什么对或错。</span></li>
       </ol>
     </nav>
+  <section id="tracks" tabindex="-1" class="tracks" aria-labelledby="tracks-title">
+    <div class="section-heading">
+      <div><h2 id="tracks-title">课程目录</h2></div>
+      <p>按目标选课，教程和题库各自进入。</p>
+    </div>
     <div class="course-group" aria-labelledby="associate"><div class="group-heading"><h3 id="associate">助理级</h3><p>建立架构或应用开发基础</p></div>
       <article class="track-card" data-course="saa" aria-labelledby="course-saa">
         <div class="course-identity"><span class="track-code">SAA-C03</span><h4 id="course-saa">解决方案架构师</h4></div>
@@ -100,6 +101,7 @@
       </article>
     </div>
   </section>
+  </div>
 
   <section id="reference" class="reference" aria-labelledby="reference-title">
     <div class="section-heading"><div><h2 id="reference-title">速查与模考</h2></div></div>

@@ -140,13 +140,15 @@ html{scroll-padding-top:1rem}
 }
 @media(max-width:360px){.reference-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* First-time route: three chapter-related links next to, not in place of, the catalog. */
+/* Jump links enter the catalog after the optional first-time walkthrough. */
+.tracks:focus { outline: none; }
+.tracks:focus-visible #tracks-title { outline: 2px solid var(--sd-focus,#ae532a); outline-offset: 4px; }
 .home-first-steps {
-  margin-block: .35rem 1.1rem;
+  margin-block: clamp(1.85rem,3.6vw,3rem) 0;
   padding-block: .7rem .8rem;
   border-block: 1px solid var(--hp-line);
 }
-.home-first-steps h3 { margin: 0 0 .42rem; font-size: .92rem; }
+.home-first-steps h2 { margin: 0 0 .42rem; font-size: .92rem; }
 .home-first-steps ol {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
