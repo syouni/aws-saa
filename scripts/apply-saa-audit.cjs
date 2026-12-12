@@ -16,6 +16,7 @@ function normalize(record,manifest,baseBook){
     return baseBook.cards[i].title;
   });
   if(!record.exact_corrections)return {...record,
+    card:record.card||record.newCard,
     conceptTitles:record.conceptTitles||conceptTitles(record.concepts),
     answer:typeof record.answer==='string'?record.answer.split(''):record.answer};
 
@@ -122,7 +123,9 @@ if(require.main===module){
   const prefix='scripts/editorial/saa-beginner';
   const paths={concepts:prefix+'.txt',priority:prefix+'-priority.txt',walk:prefix+'-walkthroughs.txt'};
   const destination='saa-plain-explanations.json';
-  const next=prepare(json(catalog),json(file(destination)),(json(input).rows||json(input)),Object.fromEntries(Object.entries(paths).map(([k,p])=>[k,text(p)])),json(book||file('saa-beginner.json')));
+  const bundle=json(input), records=Array.isArray(bundle)?bundle:bundle.rows||bundle.entries;
+  assert(Array.isArray(records),'Audit JSON must contain an array of records');
+  const next=prepare(json(catalog),json(file(destination)),records,Object.fromEntries(Object.entries(paths).map(([k,p])=>[k,text(p)])),json(book||file('saa-beginner.json')));
   if(process.argv.includes('--write')){
     const blob='{"version":1,"entries":{\n'+Object.entries(next.manifest.entries).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n';
     persist(destination,blob);

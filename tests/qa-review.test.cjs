@@ -40,7 +40,7 @@ test('DMS preserves the destination; ALB and Aurora teach the actually relevant 
     ['504',/AWS DMS/,/新 RDS 不需要|不需要动新库/],
     ['507',/Aurora Serverless v2/,/仍|暂停|关闭/],
     ['520',/估算 AWS 成本/,/150 GB/],
-    ['524',/ALB 怎样计费/,/最高的 8 个 LCU/],
+    ['524',/ALB 怎样计费/,/(?:最高的|按) 8 个 LCU|按复算.*8 个 LCU/],
   ]){
     const id='saa-v1-'+n, entry=select({id},plain.saa[id],book);
     assert.equal(entry.cards.length,1,id);

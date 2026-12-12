@@ -41,8 +41,12 @@ def fallback_answers(track):
              const {displayFor}=require('./saa-plain.js');
              const rows=require('./saa-plain-explanations.json').entries;
              console.log(JSON.stringify(window.BANK.map((entry,i)=>{
+               // Mirror the bundled question snapshot in practice.js: displayFor
+               // also checks the original technical explanation, reasons and source.
                const q={id:entry[6]?.id||'saa-v1-'+String(i+1).padStart(3,'0'),
-                 prompt:entry[2],choices:entry[3],correct:entry[4]};
+                 topic:entry[1],category:'warmup',prompt:entry[2],choices:entry[3],correct:entry[4],
+                 explanation:entry[5],domain:entry[0],option_reasons:entry[6]?.option_reasons,
+                 review_source:entry[6]?.review_source,exam_style_reviewed:entry[6]?.exam_style_reviewed===true};
                return [q.prompt,displayFor(q,rows[q.id]).prompt,q.correct];
              })))"""],
             cwd=ROOT, encoding="utf-8",

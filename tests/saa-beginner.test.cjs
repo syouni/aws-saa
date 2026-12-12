@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {select}=require('../saa-beginner.js');
-const {isFor}=require('../saa-plain.js');
+const {isFor,fingerprint,reviewFingerprint,displayFor}=require('../saa-plain.js');
 const plain=require('../saa-plain-explanations.json').entries;
 const book=require('../saa-beginner.json');
 
@@ -12,7 +12,13 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.deepEqual(Object.keys(book.entries).sort(),Object.keys(plain).sort());
   assert.equal(Object.keys(book.entries).length,513);
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
-  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,128);
+  const source=require('node:fs').readFileSync(require.resolve('../scripts/editorial/saa-beginner-walkthroughs.txt'),'utf8');
+  const authored=source.split(/\r?\n/).filter(line=>/^\d{3}\|/.test(line));
+  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,authored.length);
+  for(const line of authored){
+    const [n,walk]=line.split('|');
+    assert.deepEqual(book.entries['saa-v1-'+n].walk,walk.split('→').map(step=>step.trim()),n);
+  }
   for(const [id,row] of Object.entries(plain)){
     const custom=select({id},row,book);
     assert(custom?.cards.length,id);
@@ -22,11 +28,15 @@ test('each approved active SAA explanation has valid beginner foundations and re
 test('exact-question check preserves old versions, options, keys and offline question support',()=>{
   global.window={};require('../practice-bank.js');
   for(const [i,q] of window.BANK.entries()){
-    const actual={id:q[6]?.id||'saa-v1-'+String(i+1).padStart(3,'0'),prompt:q[2],choices:q[3],correct:q[4]};
+    const actual={id:q[6]?.id||'saa-v1-'+String(i+1).padStart(3,'0'),prompt:q[2],choices:q[3],correct:q[4],
+      explanation:q[5],option_reasons:q[6]?.option_reasons,review_source:q[6]?.review_source};
     const original=JSON.stringify(actual);
     const row=plain[actual.id];
-    assert(isFor(actual,row));
-    assert(select(actual,row,book));
+    assert.equal(fingerprint(actual),row.revision,actual.id);
+    const current=row.reviewRevision===undefined||reviewFingerprint(actual)===row.reviewRevision;
+    assert.equal(isFor(actual,row),current,actual.id);
+    if(current)assert(select(actual,row,book));
+    else assert.strictEqual(displayFor(actual,row),actual,actual.id+' must keep the fallback wording');
     assert.equal(JSON.stringify(actual),original);
     assert.equal(select(actual,{...row,revision:'different'},book),null);
     assert(!isFor({...actual,choices:[...actual.choices].reverse()},row));
@@ -75,7 +85,7 @@ test('reviewed lessons open with the service that solves the stated problem',()=
     ['517',/S3 网关端点/,/上网仍走原来的路/],
     ['787',/S3 CORS/,/签名/],
     ['749',/CloudFront 看图/,/限定文件位置/],
-    ['539',/Quick Sight/,/已有的 Athena 数据/],
+    ['539',/Athena.*Quick Sight/,/东京店.*折线图.*图表随之更新/],
     ['806',/Athena 查旧日志/,/原日志继续放在原桶/],
     ['764',/Network Firewall/,/回复也走同一检查路径/],
   ]){
