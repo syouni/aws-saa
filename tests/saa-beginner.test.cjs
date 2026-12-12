@@ -12,7 +12,7 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.deepEqual(Object.keys(book.entries).sort(),Object.keys(plain).sort());
   assert.equal(Object.keys(book.entries).length,513);
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
-  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,123);
+  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,128);
   for(const [id,row] of Object.entries(plain)){
     const custom=select({id},row,book);
     assert(custom?.cards.length,id);
@@ -71,7 +71,7 @@ test('reviewed lessons open with the service that solves the stated problem',()=
     return select({id},plain[id],book);
   };
   for(const [id,concept,detail] of [
-    ['057',/JWT 授权器/,/没有报表权限/],
+    ['057',/JWT 授权器/,/reports:read.*不能读取报表/],
     ['517',/S3 网关端点/,/上网仍走原来的路/],
     ['787',/S3 CORS/,/签名/],
     ['749',/CloudFront 看图/,/限定文件位置/],
