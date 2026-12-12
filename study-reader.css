@@ -372,6 +372,14 @@ body.study-reader {
 .study-reader .reader-article .reader-term-controls button:disabled {
   color: var(--reader-muted); opacity: .72; cursor: default;
 }
+/* In SAA's genuinely narrow enlarged glossary, reserve a full line for typing. */
+.saa-course-page .saa-term-search { container: saa-glossary-search / inline-size; }
+@container saa-glossary-search (max-width: 10rem) {
+  .saa-course-page .reader-article .reader-term-controls {
+    display: grid; grid-template-columns: minmax(0,1fr); justify-items: start; gap: .35rem;
+  }
+  .saa-course-page .reader-article .reader-term-controls input { inline-size: 100%; }
+}
 .study-reader .reader-article .lab-glossary-card[id] { scroll-margin-block-start: calc(var(--sd-sticky-top,1rem) + .4rem); }
 .study-reader .reader-article .lab-glossary-card:target { background: var(--reader-wash); }
 
