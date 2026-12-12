@@ -26,7 +26,7 @@
   const isFor=(q,row)=>matches(q,row,'saa');
   const pending=new Map(), editorial=new Map(), targets=new WeakMap();
   let detailsId=0;
-  const editions=Object.freeze({saa:'-saa-009',dva:'-dva-010',sap:'-sap-010',dop:'-dop-010'});
+  const editions=Object.freeze({saa:'-saa-009',dva:'-dva-011',sap:'-sap-011',dop:'-dop-011'});
   function bank(course){
     if(!pending.has(course)){
       const p=fetch('./'+course+'-plain-explanations.json?v=20261212-review'+(editions[course]||''),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
