@@ -213,6 +213,44 @@
     Number.isInteger(r.index) && r.index>=0 && r.index<r.ids.length &&
     Array.isArray(r.answers) && r.answers.length<=r.ids.length && r.index<=r.answers.length &&
     r.answers.every((a,i)=>validAnswer(a) && a.question_id===r.ids[i]);
+  const chapterResumeLink=el('saa-chapter-resume');
+  function recoverableSaaChapter() {
+    if (study || location.search || !catalogReady || !authReady || !state.client ||
+        !accountNotice?.hidden || activeRound || completed ||
+        el('catalog-type').value!=='all' || el('filter').value!=='all') return null;
+    const saved=loadLocal('range',{});
+    if (typeof saved?.category!=='string' || !saved.category.startsWith('chapter-') ||
+        !Object.hasOwn(rangeNames,saved.filter)) return null;
+    const chapter=window.StudySaaChapters?.lookup(saved.category.slice('chapter-'.length));
+    if (!chapter || chapter.group!==saved.category || !chapter.examples.some(id=>byId.has(id))) return null;
+    // Only advertise a known selectable chapter with a real current-bank draft.
+    // The original practice entry retains responsibility for loading that draft.
+    const round=loadLocal('active:'+chapter.group+':'+saved.filter,null);
+    if (!validRound(round) || round.category!==chapter.group || round.filter_mode!==saved.filter ||
+        !round.answers.length || !round.ids.every(id=>byId.has(id))) return null;
+    return {chapter,round};
+  }
+  function renderSaaChapterResume() {
+    if (!chapterResumeLink) return;
+    const resume=recoverableSaaChapter();
+    if (!resume) {
+      chapterResumeLink.hidden=true;
+      chapterResumeLink.removeAttribute('href');
+      return;
+    }
+    const {chapter,round}=resume;
+    const params=new URLSearchParams({set:chapter.group,from:chapter.id});
+    if(round.filter_mode!=='all') params.set('range',round.filter_mode);
+    const label=`「${chapter.title}」还有未完成的章节练习，继续第 ${round.index+1} 题`;
+    const href='./practice.html?'+params;
+    if(chapterResumeLink.getAttribute('href')!==href) chapterResumeLink.setAttribute('href',href);
+    if(chapterResumeLink.textContent!==label) chapterResumeLink.textContent=label;
+    chapterResumeLink.hidden=false;
+  }
+  if(chapterResumeLink) addEventListener('storage',event=>{
+    if (authReady && (event.key===null || event.key===hold('range') || event.key?.startsWith(hold('active:chapter-'))))
+      renderSaaChapterResume();
+  });
   function filteredRange(f = el('filter').value) {
     const category = el('catalog-type').value, l = latest();
     return bank.filter(q => matchesGroup(q, category) &&
@@ -278,6 +316,8 @@
       : n===0 ? '当前筛选没有题目，试试切换题库或作答状态。'
       : n<roundSize ? `这个范围只有 ${n} 道符合条件的题，本轮按 ${n} 题计分。`
       : '每轮随机抽 20 题，不重复，优先抽常错和少做的题。';
+    // The existing account notice may settle later in this same browser task.
+    if(chapterResumeLink) queueMicrotask(renderSaaChapterResume);
   }
   function restoreRange(restorePreferences=false,revealScope=restorePreferences) {
     if (!catalogReady || !authReady) return;
