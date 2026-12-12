@@ -24,7 +24,8 @@
   if (name) name.textContent = exam.name;
   async function init() {
     try {
-      const response = await fetch('./track-' + slug + '.json?v=5');
+      // This route shows a chapter title too, so use the same manifest edition as lab.js.
+      const response = await fetch('./track-' + slug + '.json?v=6');
       if (!response.ok) throw Error('Unable to open catalog.');
       const course = await response.json();
       if (course?.slug !== slug || !Array.isArray(course.domains) || !course.domains.length ||

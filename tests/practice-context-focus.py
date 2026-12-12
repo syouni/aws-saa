@@ -135,7 +135,7 @@ def late_choices(browser):
         page.goto(base.ORIGIN + "/track-practice.html?course=dva")
         expect(page.locator("#round-start")).to_be_enabled()
         assert base.ORIGIN + "/practice.js?v=52" in engine_requests
-        assert base.ORIGIN + "/track-practice.js?v=34" in engine_requests
+        assert base.ORIGIN + "/track-practice.js?v=35" in engine_requests
         page.evaluate("i=>{let n=0;Math.random=()=>n++===i?0.0001:0.95}", target)
         page.locator("#round-start").click()
         for index in rows[target]["correct"]:
