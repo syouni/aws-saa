@@ -106,9 +106,78 @@
       // The direct AWS exam guide remains available if the supplementary list fails.
     }
   }
+  // Same-tab native Back can run before Vue has made the original link tall
+  // enough for browser scroll restoration. Keep this presentation hint on that
+  // one history entry, not in learning progress, storage or the URL.
+  const practiceReturnKey='studyLabChapterPracticeReturn';
+  const chapterPractice='.lab-chapter-actions > a[href]';
+  const chapterHash=hash=>!hash || hash==='#chapters' || /^#section-[a-z][a-z0-9-]{0,45}$/.test(hash);
+  function practiceChapter(href) {
+    if (!href) return null;
+    const url=new URL(href,location.href);
+    const practice=new URL('./track-practice.html',location.href);
+    return url.origin===practice.origin && url.pathname===practice.pathname &&
+      url.searchParams.get('course')===slug ? url.searchParams.get('from') : null;
+  }
+  function setPracticeReturn(place=null) {
+    try {
+      const current=history.state;
+      if (current!==null && (typeof current!=='object' || Array.isArray(current))) return;
+      if (!place && !Object.hasOwn(current||{},practiceReturnKey)) return;
+      const state={...current};
+      if (place) state[practiceReturnKey]=place;
+      else delete state[practiceReturnKey];
+      history.replaceState(state,'');
+    } catch {/* Let the browser navigate normally if history is unavailable. */}
+  }
+  function notePracticeReturn(event) {
+    if (!event.isTrusted || event.defaultPrevented || event.button!==0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey || !chapterHash(location.hash)) return;
+    const link=event.target.closest?.(chapterPractice);
+    if (!link || link.hasAttribute('download') || (link.target && link.target!=='_self')) return;
+    const id=practiceChapter(link.href);
+    const key=window.navigation?.currentEntry?.key;
+    const {top,bottom}=link.getBoundingClientRect();
+    if (!key || !domainId.test(id||'') || !link.closest('#section-'+id) || bottom<=0 || top>=innerHeight) return;
+    setPracticeReturn({id,key,hash:location.hash,top,keyboard:event.detail===0});
+  }
+  function pendingPracticeReturn() {
+    const place=history.state?.[practiceReturnKey];
+    if (!place) return null;
+    // Without a provable source and direction, keep the native fragment fallback.
+    const act=window.navigation?.activation;
+    const entry=window.navigation?.currentEntry;
+    const fromPractice=performance.getEntriesByType('navigation')[0]?.type==='back_forward' &&
+      act?.navigationType==='traverse' && entry?.index>=0 && act.from?.index>entry.index &&
+      place.key===entry.key && place.hash===location.hash && chapterHash(place.hash) &&
+      domainId.test(place.id||'') && practiceChapter(act.from.url)===place.id && Number.isFinite(place.top);
+    setPracticeReturn();
+    if (!fromPractice) return null;
+    const interaction=new AbortController();
+    let moved=false;
+    for (const event of ['wheel','touchmove','pointerdown','keydown','hashchange']) {
+      addEventListener(event,()=>{moved=true;interaction.abort();},{passive:true,signal:interaction.signal});
+    }
+    return {
+      cancel:()=>interaction.abort(),
+      restore:()=>{
+        interaction.abort();
+        if (moved || location.hash!==place.hash) return true;
+        const link=byId('section-'+place.id)?.querySelector(chapterPractice);
+        if (!link || practiceChapter(link.href)!==place.id) return false;
+        const {top,height}=link.getBoundingClientRect();
+        const offset=Math.min(Math.max(8,innerHeight-height-12),Math.max(8,place.top));
+        if (place.keyboard===true && document.activeElement===document.body)
+          link.focus({preventScroll:true});
+        window.scrollBy({top:top-offset,behavior:'instant'});
+        return true;
+      }
+    };
+  }
   async function init(){
     if(!Object.hasOwn(official,slug)){loading.textContent='没有这条学习路线。请从「全部路线」重新选择。';return;}
     if(!window.Vue){loading.textContent='学习页面暂时没加载成功。刷新页面试试，或回首页继续刷 SAA。';return;}
+    const pendingReturn=pendingPracticeReturn();
     try{
       const response=await fetch('./track-'+slug+'.json?v=6');
       if(!response.ok)throw Error('Unable to fetch course.');
@@ -151,6 +220,10 @@
       if(components?.install)app.use(components);
       else app.component('a-tag',{template:'<span class="lab-inline-tag"><slot></slot></span>'});
       const vm = app.mount('#lab-app');
+      byId('lab-app').addEventListener('click',notePracticeReturn);
+      addEventListener('pageshow',event=>{
+        if(event.persisted) setPracticeReturn();
+      });
       reading = window.studyReadingProgress?.start({
         track:slug, chapterIds:course.chapters.map(c=>c.id), mount:byId('reading-sync'),
         loginHref:'./account.html?mode=login&return='+encodeURIComponent(location.pathname+location.search+location.hash),
@@ -232,10 +305,13 @@
             requestAnimationFrame(()=>{reveal();interaction.abort();});
           });
         }
-      } else if(initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
-        requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});
+      } else if(pendingReturn || initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
+        requestAnimationFrame(()=>{
+          if(pendingReturn?.restore()) return;
+          if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();
+        });
       }
-    }catch{loading.hidden=false;loading.textContent='这条学习路线暂时打不开。请刷新页面，或者回首页。';}
+    }catch{pendingReturn?.cancel();loading.hidden=false;loading.textContent='这条学习路线暂时打不开。请刷新页面，或者回首页。';}
   }
   void init();
 })();
