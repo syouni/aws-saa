@@ -6,6 +6,11 @@ body.study-coverage[data-study-dark]{--cv-bg:var(--sd-bg,#201c19);--cv-panel:var
 .study-coverage a{color:var(--cv-accent);text-underline-offset:.2em}
 .study-coverage a:focus-visible{outline:2px solid var(--cv-focus);outline-offset:3px}
 .study-coverage nav{display:flex;flex-wrap:wrap;gap:.15rem 1.1rem;margin:0 0 .75rem}
+/* The native links remain if either the route navigation or the task list has not loaded.
+   Do not remove a fallback link while a learner already has keyboard focus on it. */
+.study-coverage:has(#coverage-domains > .domain)
+  [data-exam-nav]:not([hidden]):has([data-view="practice"][href])
+  + .coverage-route-fallback:not(:focus-within){display:none}
 .study-coverage nav a,.coverage-mast a,.coverage-secondary,.practice-link{display:inline-flex;align-items:center;min-height:44px}
 .coverage-mast{padding:clamp(1rem,3vw,2.25rem) 0 clamp(1rem,2.5vw,1.6rem);border-block-end:1px solid var(--cv-line)}
 .coverage-mast p{max-width:58ch}

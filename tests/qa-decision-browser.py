@@ -111,6 +111,10 @@ def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False,witho
         letters='、'.join(chr(65+j) for j in q['correct'])
         if phrase:
             detail=show_example(panel,phrase,letters,track=='saa')
+            if track=='dva' and suffix==518:
+                worked=panel.locator('.qa-worked-example')
+                expect(worked).to_contain_text('整数最多 99 笔慢单')
+                expect(worked).to_contain_text('99 减 80，等于 19')
             expect(page.locator('#answer-comparison strong')).to_contain_text(letters)
             jump_to_reasons(jump,detail)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -264,7 +268,7 @@ if __name__=='__main__':
         for case in [
             ('saa',953,'100 份店铺日志',320,'dark',True),
             ('saa',982,'覆盖率却是 100%',1280,'light'),
-            ('dva',518,'一万笔结算里，八十笔慢了',390,'dark'),
+            ('dva',518,'99.5 笔预算不能真的容许 100 笔慢单',390,'dark'),
             ('dop',509,'一本镜像目录拿到了，三包文件还没拿到',1280,'light'),
             ('sap',541,'快递没送到与拆包后办失败，是两类故障',390,'light'),
             ('saa',602,'查账服务',390,'dark'),
