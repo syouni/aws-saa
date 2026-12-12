@@ -1117,6 +1117,9 @@
   async function init(){
     state.data=read(null); describeAccount();
     const config=window.SAA_SUPABASE;
+    // Download the SDK beside the study assets. Client creation and auth
+    // still wait for the catalog, archive and editorial readiness barrier.
+    const sdkReady=configValid(config)?loadSDK().catch(()=>null):null;
     const archiveReady=loadArchive();
     const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady,
       window.StudySaaPlain?.loadCourse?.(study?.slug??'saa')]);
@@ -1155,7 +1158,8 @@
       return;
     }
     try{
-      const sdk=await loadSDK();
+      const sdk=await sdkReady;
+      if(!sdk)throw Error('SDK unavailable');
       const authLink = new URLSearchParams(location.hash.slice(1));
       state.client=sdk.createClient(config.url,config.publishableKey,{auth:{storageKey:'aws-saa-site-auth-v1'}});
       describeAccount();
