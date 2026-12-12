@@ -318,12 +318,35 @@
     renderRoundQuestion(true);
     if(!saved) el('round-warning').textContent='浏览器无法保存这轮进度；刷新前请先做完。';
   }
+  // Review navigation is local to this answer. Do not change round state or browser history.
+  const reviewReturn=el('back-to-answer');
+  reviewReturn?.addEventListener('click',()=>focusSection('saa-feedback-title','feedback'));
+  el('back-to-question')?.addEventListener('click',focusCurrentQuestion);
+  el('jump-to-reasons')?.addEventListener('click',()=>{
+    const details=el('qa-answer-content').querySelector('.qa-beginner-professional');
+    if(!details)return;
+    details.open=true;
+    const summary=details.querySelector('summary');
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'start'});
+  });
   function renderAnswer(q,record) {
     el('answer-selection').hidden=true;
     const feedback=el('feedback');
     feedback.dataset.outcome=record.correct?'right':'wrong';
     feedback.hidden=false;
     el('qa-answer-status').textContent=record.correct?'答对了。':'答错了。';
+    if(reviewReturn){
+      reviewReturn.hidden=false;
+      const letters=indices=>indices.map(i=>String.fromCharCode(65+i)).join('、');
+      const comparison=el('answer-comparison');
+      comparison.textContent='你选了 '+letters(record.selected);
+      if(!record.correct){
+        const correction=document.createElement('strong');
+        correction.textContent='正确答案 '+letters(q.correct);
+        comparison.append(' ',correction);
+      }
+    }
     el('choices').querySelectorAll('label.answer').forEach((label,i)=>{
       const selected=record.selected.includes(i);
       const correct=q.correct.includes(i);
@@ -370,6 +393,7 @@
     resetRoundWarning();
     el('choices').querySelectorAll('label').forEach(n=>n.remove());
     el('feedback').hidden=true;
+    if(reviewReturn)reviewReturn.hidden=true;
     delete el('feedback').dataset.outcome;
     el('qa-answer-content').replaceChildren();
     el('quiz-form').hidden=!q;

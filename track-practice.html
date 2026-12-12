@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./qa-explanation.css?v=5">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
   <link rel="stylesheet" href="./study-design.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=27">
+  <link rel="stylesheet" href="./saa-practice.css?v=28">
   <script defer src="./qa-glossary.js?v=10"></script>
   <script defer src="./saa-plain.js?v=10"></script>
   <script defer src="./qa-explanation.js?v=4"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-sampler.js?v=1"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./track-coverage.js?v=7"></script>
-  <script defer src="./track-practice.js?v=28"></script>
+  <script defer src="./track-practice.js?v=29"></script>
   <script defer src="./exam-nav.js?v=7"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><link rel="stylesheet" href="./study-workspace.css?v=1">
 </head>
@@ -100,11 +100,17 @@
           <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>
             <div class="saa-question-top"><div class="study-practice-question-heading"><span>当前一轮</span><p id="counter" class="muted"></p></div><progress id="round-progress" max="20" value="0" aria-label="本轮已作答进度"></progress></div>
             <h2 id="question-title" tabindex="-1"></h2>
-            <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend id="choice-legend"></legend></fieldset></form>
+            <form id="quiz-form" novalidate hidden><fieldset id="choices"><legend><span id="choice-legend"></span><button type="button" class="review-link" id="back-to-answer" hidden>返回解析 ↓</button></legend></fieldset></form>
             <div id="feedback" class="feedback" hidden>
               <div class="saa-feedback-summary">
-                <h3 id="saa-feedback-title" class="saa-feedback-caption" tabindex="-1">答题结果</h3>
-                <p id="qa-answer-status" class="qa-answer-status" role="status"></p>
+                <div class="review-verdict">
+                  <h3 id="saa-feedback-title" class="saa-feedback-caption" tabindex="-1" aria-describedby="answer-comparison"><span id="qa-answer-status" class="qa-answer-status" role="status"></span></h3>
+                  <p id="answer-comparison"></p>
+                </div>
+                <div class="review-links">
+                  <button type="button" class="review-link" id="back-to-question">回看原题 ↑</button>
+                  <button type="button" class="review-link" id="jump-to-reasons">逐项解析 ↓</button>
+                </div>
               </div>
               <div class="saa-feedback-analysis">
                 <h3>解题思路</h3>

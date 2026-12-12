@@ -181,7 +181,7 @@
 .saa-question-top progress::-webkit-progress-value { border-radius: 0; background: var(--progress-fill); }
 .saa-question-top progress::-moz-progress-bar { border-radius: 0; background: var(--progress-fill); }
 .saa-practice-page .practice #question-title { margin: 0 0 15px; font-size: clamp(1.18rem, 3.5vw, 1.5rem); line-height: 1.55; font-weight: 650; }
-.saa-practice-page #choice-legend { margin-bottom: 6px; padding: 0; font-size: .89rem; }
+.saa-practice-page #choices legend { margin-bottom: 6px; padding: 0; font-size: .89rem; }
 .saa-practice-page .practice .answer {
   display: grid; grid-template-columns: 18px 23px minmax(0, 1fr); align-items: start; gap: 9px;
   min-height: 50px; padding: 11px 12px; margin: 0;
@@ -478,8 +478,14 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   border-color: var(--accent); background: var(--chip); box-shadow: inset 2px 0 var(--accent);
 }
 .study-practice-page .practice .answer:has(input:focus-visible) { outline-offset: 2px; }
+/* The completed question is a comparison list rather than a disabled form.
+   Retain native checked state for assistive technology and the visible grade. */
 .study-practice-page .practice .answer[data-grade]:has(input:disabled) {
-  background: var(--panel); border-color: var(--line);
+  grid-template-columns: 1.25rem minmax(0, 1fr); padding-inline: 0;
+  margin: 0; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+}
+.study-practice-page .answer[data-grade] input:disabled {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
 }
 .study-practice-page .answer .saa-option-key { border: 0; background: transparent; font-variant-numeric: tabular-nums; }
 .study-practice-page .answer input { accent-color: var(--accent); }
@@ -524,3 +530,55 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   border: 1px solid var(--edge); color: var(--accent); background: var(--panel);
 }
 .study-practice-page .practice #round-retry-wrong:hover { background: var(--subtle); }
+
+/* Review sits on the same page as the question. Keep the verdict in view
+   when focus moves past the choices, without adding another nested card. */
+.study-practice-page .practice .feedback {
+  border: 0; border-top: 1px solid var(--edge); border-radius: 0;
+}
+.study-practice-page .saa-feedback-summary {
+  background: transparent; padding: .42rem 0; border-radius: 0;
+  justify-content: space-between; align-items: center; gap: 0 1rem;
+}
+.review-verdict, .review-links, #answer-comparison {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .14rem .86rem;
+}
+.study-practice-page #answer-comparison { margin: 0; font-size: .93rem; color: var(--practice-prose); }
+#answer-comparison strong { color: var(--good); }
+.study-practice-page .practice button.review-link {
+  border: 0; background: transparent; color: var(--accent); padding: 0;
+  font-size: .875rem; font-weight: 600; min-height: 44px; border-radius: 0;
+}
+.study-practice-page .practice button.review-link:hover { text-decoration: underline; text-underline-offset: .25em; }
+#back-to-answer { margin-inline-start: 1rem; }
+/* The beginner module replaces the overview asynchronously; other editions
+   already show individual reasons and the correct answer above the fold. */
+#feedback:not(:has(.qa-beginner-professional)) :is(#jump-to-reasons, #answer-comparison strong),
+.saa-feedback-analysis:has(.qa-beginner) > h3 { display: none; }
+.study-practice-page .saa-feedback-analysis { padding: 1rem 0 0; }
+.study-practice-page .saa-feedback-analysis > h3 { font-size: 1.1rem; }
+.study-practice-page #qa-answer-content { max-width: 44rem; line-height: 1.72; }
+.study-practice-page #qa-answer-content p { color: var(--practice-prose); }
+#qa-answer-content .qa-beginner { margin-top: 0; }
+#qa-answer-content .qa-beginner h4 { margin-top: 1.25rem; }
+#qa-answer-content .qa-beginner-concept {
+  padding: .25rem 0 .25rem .95rem; border: 0; border-inline-start: 2px solid var(--edge);
+  border-radius: 0; background: none;
+}
+#qa-answer-content .qa-beginner-concept h5 { color: var(--accent); }
+#qa-answer-content .qa-beginner-concept strong { color: var(--text); }
+#qa-answer-content :is(.qa-plain,.qa-beginner-more,.qa-beginner-professional) {
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent;
+  padding: .35rem 0; scroll-margin-block-start: .8rem;
+}
+#qa-answer-content summary { min-height: 44px; align-content: center; color: var(--accent); scroll-margin-top: 1rem; }
+#qa-answer-content .qa-choice p { margin-top: .4rem; }
+.study-practice-page #qa-answer-content .qa-choice .qa-option { color: var(--text); font-weight: 600; }
+.study-practice-page #qa-answer-content .qa-choice .qa-mine { color: var(--accent); border: none; padding: 0; font-weight: 650; }
+/* The review can be several screens tall on desktop too. Pin only while
+   reading, not while picking or tabbing through focused disclosures. */
+@media (min-width: 611px) and (min-height: 32rem) {
+  .study-practice-page #feedback:not([hidden]):not(:has(:focus-visible)) + .daily-pager {
+    position: sticky; bottom: 0; padding-bottom: max(.6rem, env(safe-area-inset-bottom));
+  }
+}
