@@ -1,0 +1,218 @@
+[
+  {
+    "id": "saa-v1-081",
+    "prompt": "应用已有跨可用区持续运行的生产环境。业务要求保留最近 14 天的细粒度 EBS 备份和每月一份长期备份。现有每小时的所有备份无限保留，费用持续增长。哪项可自动治理且保留规定恢复点？",
+    "choices": [
+      "把历史快照都保留，只停止给新卷设置备份",
+      "关掉快照，仅依赖 Multi-AZ",
+      "增加所有快照创建频率但只保留 7 天",
+      "在 AWS Backup 按所需频率和保留期设置不同备份规则，分别管理小时和月度恢复点，并核查旧快照依赖"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "备份计划可给规则配置不同频率、生命周期与保留期。单独维护小时和月度恢复点避免无限保留全部备份；多可用区运行不能替代可回到过去的备份。",
+    "option_reasons": [
+      "保留旧快照无限增长，同时停止给新卷设置备份，会让新数据不符合小时恢复点的要求。",
+      "Multi-AZ 有助持续运行，但不能提供选定过去时间的备份，也不能防止逻辑误写同步到备用环境。",
+      "七天生命周期会丢掉题设需要的第八到第十四天小时恢复点，并缺失每月长期留存规则。",
+      "为小时和月度分别定义调度与生命周期，即可保留两种所需粒度；核对 AWS Backup 对重叠备份窗口的规则选择，再检查旧快照依赖后逐步收敛。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+  },
+  {
+    "id": "saa-v1-504",
+    "prompt": "订单已切到新 RDS，两次结算与对账通过，回退期结束。DMS 这个专用复制实例和任务仅维护不再接写的旧库。要节省迁移费而不影响新主库。选什么？",
+    "choices": [
+      "给复制实例购买一年折扣，续跑全部 CDC 以延长已经结束的回退期。",
+      "只把 DMS 任务状态记录为退休，继续保留正在运行的复制实例以便审计查看。",
+      "确认最终检查点、业务签收和无共享依赖，停任务并释放闲置复制实例。",
+      "只暂停目标表的写入，保留旧 DMS 任务和复制计算运行。"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "清理专用迁移资源才会停止其计算计费；迁移目标不需随任务删除。",
+    "option_reasons": [
+      "承诺为没有使用价值的复制持续付费，不符合退役目标。",
+      "审计证据可独立保留；命名或记录状态不会释放实际实例。",
+      "清理专用迁移资源才会停止其计算计费；迁移目标不需随任务删除。",
+      "未释放迁移容量，还会影响已经投入业务的新库。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.html"
+  },
+  {
+    "id": "saa-v1-507",
+    "prompt": "团队对 RDS MySQL 与兼容应用方案 Aurora Serverless v2 做迁移比较。夜间应用连接池常驻，虽然很少请求，生产还要求达到现有延迟和可用性。应怎样验证下一周期是否节省？",
+    "choices": [
+      "用代表作息压测，核对最低及活跃计算容量、连接对暂停的影响和存储、I/O 总价。",
+      "沿用连接池并假设任何支持暂停的集群只要没有 SQL 运行就必然停到 0。",
+      "只比较最快压测瞬间的最大 ACU 对应费用与目前实例单价。",
+      "只在测试创建一个无连接的空库测待机价，据此承诺无需更改生产底座。"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "要同时比较峰谷计算与持续收费项，并验证故障和性能目标；低请求不等于零运行容量。",
+    "option_reasons": [
+      "要同时比较峰谷计算与持续收费项，并验证故障和性能目标；低请求不等于零运行容量。",
+      "打开的业务连接或产品配置可能阻止暂停，不能以文档最低容量当实际成本。",
+      "单个峰值不足以代表整天计费时间和其他成本，忽略真实工作分布。",
+      "无连接空库没有复现生产连接、活动量和可用性要求，结论不能外推。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+  },
+  {
+    "id": "saa-v1-520",
+    "prompt": "待评估架构由单台 EC2 改为多区扩缩、托管数据库及跨区备份。业务峰谷和外发比率不确定，管理层要知道最可能结论和上下波动，不能把未来折扣算成必得。选两项。",
+    "choices": [
+      "用现有真实使用量和压测校准主要参数，再比较低、典型、高三种情景。",
+      "把最近一个峰值月单点放大以后每月费用，不保留峰谷边界。",
+      "将无合同保证的潜在优惠计入所有情景，隐藏优惠前结果。",
+      "只比较买入一台实例的目录价，其余费用由未来优化消除。",
+      "按计算、存储、请求、备份和传输分别建估算，将关键假设留在模型中。"
+    ],
+    "correct": [
+      0,
+      4
+    ],
+    "explanation": "多项架构收益和费用必须用一致的时间和单位计入，便于复算。 对主要不确定项做敏感性分析，能识别最影响净成本的假设。",
+    "option_reasons": [
+      "对主要不确定项做敏感性分析，能识别最影响净成本的假设。",
+      "单一月份没有反映未来不同负载轨迹，也无法解释结论敏感性。",
+      "会系统性低估成本；优惠应独立注明适用条件而非默认收入。",
+      "忽略新架构的主要固定费和跨区可变费，不能用于预算。",
+      "多项架构收益和费用必须用一致的时间和单位计入，便于复算。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html"
+  },
+  {
+    "id": "saa-v1-524",
+    "prompt": "订单站用 ALB 提供 Server-Sent Events。晚上每次建立少量新连接，但会在高峰有数万活动长连接，传输字节和规则数较稳定。团队想估计迁移前后 ALB 费用，什么证据最直接？",
+    "choices": [
+      "用后端 CPU 75% 峰值乘 EC2 小时费估算所有 ALB 费用。",
+      "用平均新连接速率算全天费用，假定其他三个维度一定更小。",
+      "只取 HTTP 请求响应字节数，对活动长连接不记录。",
+      "按 ALB 的新连接、活跃连接、处理字节和规则评估四维观察最大占用，再结合基础小时费。"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "ALB 容量单位按相应计费周期各维度的最高项计；按真实指标估算可看出长连的支出影响。",
+    "option_reasons": [
+      "CPU 是计算节点指标，不是应用负载均衡器的容量计量维度。",
+      "长连接期间的新建速率虽低，活跃连接数仍可能超出其他维度。",
+      "处理字节是一个维度，长连接场景活动连接数可能决定实际用量。",
+      "ALB 容量单位按相应计费周期各维度的最高项计；按真实指标估算可看出长连的支出影响。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html"
+  },
+  {
+    "id": "dva-v1-566",
+    "prompt": "Fargate Linux 新任务在无公网出口的 VPC 拉 ECR 镜像。ecr.api/ecr.dkr 私有端点、DNS、执行角色已验证，授权能成功但镜像层下载超时。该区域镜像层由 S3 承载。缺什么？",
+    "choices": [
+      "只增大 ECR 登录令牌有效期，保持下载路径不变",
+      "给 ECR 控制面端点改端口 22，使用它传镜像层",
+      "给镜像层的 S3 路径补网关端点与受限访问",
+      "尝试给同一任务打开 CloudWatch Logs 接口端点取回镜像层"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "镜像验证与层内容下载使用不同服务端点。",
+    "option_reasons": [
+      "鉴权已经成功，延长令牌不会建立 S3 访问路径。",
+      "ECR API 私有端点不是 SSH 层传输服务。",
+      "为 S3 层数据提供网络路径，并检查端点策略不阻挡该 S3 桶。",
+      "CloudWatch 是日志目标，不提供镜像层。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+  },
+  {
+    "id": "sap-v1-569",
+    "prompt": "监管要求每月从多 AWS 账号收集，审核人还会审阅应用团队人工撰写的证明。团队要保留条目标识及证据时期，避免把工具自动收集当作已经通过审核。怎么做？",
+    "choices": [
+      "配置适用的 Audit Manager 评估范围及自动证据来源，另提交人工控制证据",
+      "只下载一份 AWS 供应商的证明报告就宣布企业网络及应用全部通过",
+      "让每个账号每月手工截图，但不保留资源和控制关联",
+      "把 CloudWatch 指标当前数值写成签署结论，认为真实控制已被独立审计"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "证据采集便利不等于合规结论，区分可核验材料和正式审查。",
+    "option_reasons": [
+      "评估将证据与控制、期间和范围联系起来；审核人员仍判断符合性。",
+      "供应商证明不是企业应用自身证据。",
+      "无法维持高质量追溯和跨期核查。",
+      "工具或数据不能替代独立审阅和审核判断。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html"
+  },
+  {
+    "id": "sap-v1-707",
+    "prompt": "客户订单主区失效后要在 12 分钟内恢复接单。演练从持续复制数据的引航灯起完整部署应用要 25 分钟；常驻一套缩小但可服务的备用环境只需 6 分钟扩到峰值，公司不想为双活支付双峰值。哪项符合？",
+    "choices": [
+      "继续选 pilot light，隔月追加一次备份，预计复制延迟下降就可解决应用启动慢",
+      "买全年双活满规模并让两区都接同一订单写，不做业务冲突规范",
+      "只用按日备份恢复，窗口到点再准备各依赖服务",
+      "采用温备保留最小可服务栈，继续持续复制并重复升容演练"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "RTO 来自业务恢复，设计必须通过演练测量而不能由灾备标签自动承诺。",
+    "option_reasons": [
+      "瓶颈是复原应用容量，追加备份不能缩减已知的 25 分钟。",
+      "会超过预算并引入双写约束；已有较经济路径满足 RTO。",
+      "数据与环境恢复周期都不满足该 RTO 与连续复制条件。",
+      "实测可达且不需要备用常年满容量，应继续验证写路由。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_disaster_recovery.html"
+  },
+  {
+    "id": "dop-v1-008",
+    "prompt": "RDS 堆栈更新可能触发重建，值班人员只有获批才能执行，且需要保护旧物理库以便回收。选两项。",
+    "choices": [
+      "直接执行更新，事后再看事件",
+      "按资源需求配置 UpdateReplacePolicy: Retain 或 Snapshot 并核对备份",
+      "先创建 CloudFormation Change Set 核查 Replacement，再经审批实施",
+      "只给数据库添加标签就保证无法替换",
+      "仅开启 Stack policy 后认为任何人为误操作都不可能"
+    ],
+    "correct": [
+      1,
+      2
+    ],
+    "explanation": "变更集先提供预览但不实际更新；UpdateReplacePolicy 控制替换时旧物理资源的处理，不同于整栈删除场景。",
+    "option_reasons": [
+      "直接更新会在审批之前启动创建或替换，违反预检门禁。",
+      "UpdateReplacePolicy 可决定替换后旧物理资源保留、快照或删除；要确认资源支持所用设置及备份可恢复。",
+      "变更集暴露需审查的 Replacement 字段，让审批聚焦是否可能替换。",
+      "标签是分类信息，不能令 CloudFormation 禁止替换。",
+      "栈策略可限制对指定资源的更新操作，但仅说开启，不等于查看此次影响和保全旧资源。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-updatereplacepolicy.html"
+  },
+  {
+    "id": "dop-v1-924",
+    "prompt": "REST API 的浏览器告警显示 CORS，但 CloudWatch 指出 Lambda proxy 集成返回 502。无浏览器的简单请求也得到 502。最有帮助的首查项？",
+    "choices": [
+      "只给 API 增加 OPTIONS 资源和允许来源",
+      "放宽 WAF 规则后不看集成日志",
+      "只在浏览器清空缓存后重试",
+      "先校验函数代理集成响应格式，包括 statusCode 和字符串 body"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "非浏览器也复现 502 时，不能把浏览器提示当底层原因；代理响应格式错误可致 502。",
+    "option_reasons": [
+      "预检配置可能仍要改，但不能修复代理 502。",
+      "未经归因放宽防护不能证明修复。",
+      "缓存清理不能解释服务对简单请求返回 502。",
+      "核对代理响应契约且看函数是否异常，有助定位网关生成的错误。"
+    ],
+    "review_source": "https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html"
+  }
+]

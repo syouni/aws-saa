@@ -9,18 +9,19 @@
   <link rel="stylesheet" href="./practice.css?v=5">
   <link rel="stylesheet" href="./qa-explanation.css?v=5">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
-  <link rel="stylesheet" href="./study-design.css?v=2">
-  <link rel="stylesheet" href="./saa-practice.css?v=26">
+  <link rel="stylesheet" href="./study-design.css?v=3">
+  <link rel="stylesheet" href="./saa-practice.css?v=27">
   <script defer src="./qa-glossary.js?v=10"></script>
-  <script defer src="./saa-plain.js?v=9"></script>
-  <script defer src="./qa-explanation.js?v=3"></script>
+  <script defer src="./saa-plain.js?v=10"></script>
+  <script defer src="./qa-explanation.js?v=4"></script>
   <script defer src="./reading.js?v=2"></script>
   <script defer src="./practice-sampler.js?v=1"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./track-coverage.js?v=7"></script>
-  <script defer src="./track-practice.js?v=27"></script>
-  <script defer src="./exam-nav.js?v=5"></script>
-<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script></head>
+  <script defer src="./track-practice.js?v=28"></script>
+  <script defer src="./exam-nav.js?v=7"></script>
+<script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><link rel="stylesheet" href="./study-workspace.css?v=1">
+</head>
 <body class="saa-practice-page study-practice-page study-shell">
   <script>
     // Match the saved theme before painting; reading.js handles later changes.
@@ -42,20 +43,19 @@
     </div>
   </header>
   <main class="wrap practice saa-workbench">
-    <aside class="saa-rail" aria-label="考试和学习导航">
+    <div class="study-course-bar" aria-label="考试和学习导航">
       <div data-exam-nav="track-practice" hidden></div>
-    </aside>
+    </div>
     <div class="saa-workspace" id="practice-main" tabindex="-1">
       <header class="saa-page-heading">
         <p class="saa-practice-kicker"><strong id="practice-course-code">AWS</strong><span id="practice-course-name">认证路线</span></p>
         <div class="study-practice-context">
           <div>
             <h1 id="title">场景练习</h1>
-            <p>按考纲选题，作答后查看逐项解析。每轮进度和结果分开保存。</p>
+            <p>每轮最多 20 题，不限时。每题提交后可看解析。</p>
           </div>
           <div class="study-practice-context-links">
-            <a id="chapter-back" hidden>返回课程</a>
-            <a id="track-coverage-link" hidden>考纲覆盖</a>
+            <a id="chapter-back" hidden>按章节练</a>
           </div>
         </div>
       </header>
@@ -66,15 +66,16 @@
         <div class="saa-primary">
           <section class="card saa-setup" aria-labelledby="progress-title">
             <header class="saa-section-header">
-              <h2 id="progress-title" tabindex="-1">选择练习范围</h2>
-              <span class="saa-section-note">每轮最多 20 题 · 不限时</span>
+              <h2 id="progress-title" tabindex="-1">开始练习</h2>
+              <span class="saa-section-note">当前路线</span>
             </header>
             <div class="saa-setup-body">
               <div id="saa-offline-notice" class="saa-catalog-notice" hidden><strong>本站题库模式</strong></div>
-              <div class="practice-controls saa-selects">
-                <label>考试领域 <select id="catalog-type" aria-describedby="saa-eligible-count" disabled><option value="all">全部领域</option><option value="exam-reviewed">校订场景题</option></select></label>
+              <details class="saa-scope" id="practice-scope"><summary>筛选题目</summary><div class="practice-controls saa-selects">
+                <label>题目范围 <select id="catalog-type" aria-describedby="saa-eligible-count" disabled><option value="all">全部领域</option><option value="exam-reviewed">校订场景题</option></select></label>
                 <label>作答状态 <select id="filter" aria-describedby="saa-eligible-count" disabled><option value="all">全部题目</option><option value="unanswered">未做</option><option value="wrong">错题</option></select></label>
               </div>
+              </details>
               <p id="saa-guide-selection" class="saa-guide-selection" hidden><span>当前考纲任务</span><strong id="saa-guide-name"></strong></p>
               <div class="saa-range-summary">
                 <p id="round-range" class="muted" role="status">正在读取题库和练习进度…</p>
@@ -82,7 +83,7 @@
               </div>
               <p id="qa-reviewed-note" hidden><button id="qa-reviewed-start" type="button">只练校订场景题</button><span>接近官方样题形式的原创练习。</span></p>
             </div>
-            <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>准备中…</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>
+            <div class="practice-controls round-actions"><button id="round-start" type="button" disabled>准备中…</button><button id="practice-wrong" class="study-secondary-action" type="button" disabled>错题练习</button><a href="#round-history" id="round-history-link">查看每轮成绩</a></div>
           </section>
           <section class="card round-result" id="round-result" aria-labelledby="round-result-title" hidden>
             <h2 id="round-result-title" tabindex="-1">本轮成绩</h2>

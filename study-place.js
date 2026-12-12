@@ -53,20 +53,24 @@
     } catch {}
   };
   const outlineLink = id => validId(id) ? document.querySelector('.reader-outline a[href="#' + id + '"]') : null;
+  const markChapter = (chapter) => {
+    const prior = document.querySelector('.reader-outline a[aria-current="location"]');
+    const link = chapter && outlineLink(chapter.id);
+    if (prior !== link) {
+      prior?.removeAttribute('aria-current');
+      document.querySelector('.reader-article [data-study-selected]')?.removeAttribute('data-study-selected');
+      link?.setAttribute('aria-current', 'location');
+      chapter?.setAttribute('data-study-selected', '');
+      dispatchEvent(new CustomEvent('study:reading-place', { detail: link ? chapter.id : null }));
+    }
+    if (link) rememberChapter(chapter);
+  };
   const updateChapter = () => {
     const id = location.hash.slice(1);
-    document.querySelector('.reader-outline a[aria-current="location"]')?.removeAttribute('aria-current');
-    document.querySelector('.reader-article [data-study-selected]')?.removeAttribute('data-study-selected');
-    if (!validId(id)) return false;
-    const chapter = document.getElementById(id);
-    const link = outlineLink(id);
-    if (!chapter || !link) return false;
-    link.setAttribute('aria-current', 'location');
-    chapter.setAttribute('data-study-selected', '');
+    const chapter = outlineLink(id) && document.getElementById(id);
     clearTimeout(scrollTimer);
-    // The optional non-chapter course overview is highlighted, but not saved as progress.
-    rememberChapter(chapter);
-    return true;
+    markChapter(chapter || null);
+    return Boolean(chapter);
   };
   addEventListener('hashchange', updateChapter);
   // Scrolling through the article without using the outline should also leave a
@@ -84,7 +88,7 @@
       const visible = Math.min(rect.bottom, bottom) - Math.max(rect.top, top);
       if (visible > coverage) { best = section; coverage = visible; }
     }
-    if (best) rememberChapter(best);
+    markChapter(best || null);
   };
   addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) lastRecorded = undefined;

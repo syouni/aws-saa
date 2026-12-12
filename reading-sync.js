@@ -51,11 +51,14 @@
     if (target.origin === accountPage.origin && target.pathname === accountPage.pathname && target.searchParams.has('return')) {
       // The outline can change the fragment without remounting this login control.
       const updateReturn = () => {
-        target.searchParams.set('return', location.pathname + location.search + location.hash);
+        const readingPlace = document.querySelector('.reader-outline a[aria-current="location"]');
+        const hash = readingPlace?.getAttribute('href') || location.hash;
+        target.searchParams.set('return', location.pathname + location.search + hash);
         login.href = target.href;
       };
       updateReturn();
       addEventListener('hashchange', updateReturn);
+      addEventListener('study:reading-place', updateReturn);
       addEventListener('pageshow', updateReturn);
       login.addEventListener('click', updateReturn);
     }

@@ -157,7 +157,7 @@ html body.study-reader:is(.saa-course-page,.lab-page) {
 }
 .study-reader .reader-article a:is(.reader-primary,.learn-cta):hover { color: var(--reader-on-action); }
 .study-reader .reader-article > section + section { border-top: 1px solid var(--reader-line); }
-.study-reader .reader-article :is(.unit,.lab-chapter):target { border-top-color: var(--reader-accent); }
+.study-reader .reader-article :is(.unit,.lab-chapter)[data-study-selected] { border-top-color: var(--reader-accent); }
 .study-reader .reader-article :is(h2,h3) { color: var(--reader-ink); line-height: 1.29; text-wrap: balance; }
 .study-reader .reader-article h2 {
   font-size: clamp(1.38rem,2.5vw,1.9rem); margin: .16rem 0 .65rem; letter-spacing: -.02em; font-weight: 760;
@@ -319,7 +319,7 @@ body.study-reader {
   background: var(--reader-wash); border-inline-start-width: 3px; border-radius: 0 6px 6px 0;
   padding: .78rem 1rem;
 }
-.study-reader .reader-article :is(.unit,.lab-chapter):is(:target,[data-study-selected]) > h2 {
+.study-reader .reader-article :is(.unit,.lab-chapter)[data-study-selected] > h2 {
   box-shadow: -9px 0 0 -6px var(--reader-accent);
 }
 .study-reader :is(a,button,summary,input):focus-visible { outline-color: var(--reader-focus); }

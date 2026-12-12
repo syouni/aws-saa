@@ -1,0 +1,109 @@
+/* Shared study chrome. Different tasks keep their own layout below the same course bar. */
+.study-shell :is(main.wrap,main.lab-shell,main.study-wide-route) {
+  width:min(calc(100% - 2 * var(--sd-gutter)),var(--sd-shell));
+}
+.study-shell:is(.study-reader,.study-practice-page,.study-mock,.study-coverage) main {
+  padding-block-start:0;
+}
+.study-shell [data-exam-nav] {
+  display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.75rem 1.15rem;
+  align-items:center;padding:.2rem 0;margin:0 0 1.35rem;border:0;
+  border-block-end:1px solid var(--sd-line);border-radius:0;background:transparent;
+}
+.study-shell [data-exam-nav] :is(.exam-nav__exams,.exam-nav__views) {
+  margin:0;padding:0;border:0;min-width:0;
+}
+.study-shell [data-exam-nav] .exam-nav__grid {
+  display:flex;flex-wrap:wrap;gap:.15rem;
+}
+.study-shell [data-exam-nav] .exam-nav__exam {
+  display:flex;align-items:center;justify-content:center;min-height:44px;
+  padding:.18rem .55rem;background:transparent;border:1px solid transparent;border-radius:5px;color:var(--sd-muted);
+}
+.study-shell [data-exam-nav] .exam-nav__exam strong {
+  font:680 .8rem/1.2 var(--sd-font);font-variant-numeric:tabular-nums;
+}
+.study-shell [data-exam-nav] .exam-nav__exam span {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.study-shell [data-exam-nav] .exam-nav__exam[aria-current] {
+  background:var(--sd-picked);color:var(--sd-accent-strong);border-color:transparent;
+}
+.study-shell [data-exam-nav] .exam-nav__views {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:.75rem;
+  padding-inline-start:1rem;border-inline-start:1px solid var(--sd-line);
+}
+.study-shell [data-exam-nav] .exam-nav__tabs {
+  display:flex;flex-wrap:wrap;gap:0;
+}
+.study-shell [data-exam-nav] .exam-nav__references {
+  margin:0;padding:0;border:none;
+}
+.study-shell [data-exam-nav] .exam-nav__tabs a {
+  min-height:44px;padding:.22rem .57rem;border:0;border-radius:0;font-size:.87rem;white-space:nowrap;
+}
+.study-shell [data-exam-nav] .exam-nav__tabs a[aria-current] {
+  background:transparent;color:var(--sd-accent-strong);box-shadow:inset 0 -2px var(--sd-accent);
+}
+.study-shell [data-exam-nav] a:hover { color:var(--sd-accent-strong);background:var(--sd-picked); }
+.study-shell .exam-nav-back { box-shadow:none; }
+.study-shell #exam-navigation { scroll-margin-top:0; }
+.study-shell.study-practice-page .saa-workbench { display:block;padding-top:0; }
+.study-practice-page .saa-workspace { max-width:70rem;margin-inline:auto; }
+.study-practice-page .saa-setup-body .saa-range-summary { margin-block:.45rem 0; }
+.saa-scope { margin:0 0 .8rem; }
+.saa-scope summary {
+  display:list-item;min-height:44px;width:fit-content;padding:.62rem 0;
+  cursor:pointer;color:var(--sd-ink);font-size:.9rem;font-weight:660;
+}
+.saa-scope .saa-selects { padding-block:.25rem .45rem; }
+.saa-scope[open] { border-bottom:1px solid var(--sd-line); }
+.study-practice-page .practice button.study-secondary-action {
+  min-height:44px;color:var(--sd-ink);background:var(--sd-surface);border:1px solid var(--sd-edge);
+}
+.study-practice-page .practice button.study-secondary-action:not(:disabled):hover { background:var(--sd-picked); }
+.study-practice-page .practice button.study-secondary-action:disabled {
+  color:var(--sd-muted);border-color:var(--sd-line);opacity:1;
+}
+.study-practice-page .saa-summary { background:transparent;border-radius:0;border:0;border-inline-start:1px solid var(--sd-line); }
+.study-reader .reader-hero { padding-block:.5rem 1rem; }
+.study-reader .reader-article > :is(.lesson-map,.reader-overview) {
+  border:0;border-block-end:1px solid var(--sd-line);border-radius:0;background:transparent;
+}
+.study-reader :is(.saa-aside,.lab-side).reader-aside {
+  background:transparent;border-radius:0;border:0;border-inline-end:1px solid var(--sd-line);
+}
+.study-reader .reader-article .saa-term-search { margin:1rem 0 1.35rem; }
+.study-reader .saa-term-search label { display:block;margin:0 0 .34rem;font-size:.88rem;font-weight:650; }
+.study-reader .saa-term-search input { width:min(100%,29rem);min-height:44px;font:inherit; }
+.study-reader .saa-term-search #saa-term-count { font-size:.85rem;color:var(--sd-muted); }
+.saa-term-search [hidden],#glossary [hidden],.saa-term-search[hidden] { display:none!important; }
+.study-mock .mock-mast { padding-block:.55rem 1.05rem; }
+.study-mock .mock-mast h1,.study-coverage .coverage-mast h1 { font-size:clamp(1.7rem,3.2vw,2.25rem); }
+.study-mock .mock-rules summary {
+  min-height:44px;padding-block:.54rem;cursor:pointer;color:var(--sd-accent-strong);font-weight:650;font-size:.87rem;
+}
+.study-home .workspace-next {
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:.55rem .9rem;align-items:center;
+  padding:.4rem 0 .4rem 1.15rem;background:transparent;border:0;border-inline-start:2px solid var(--sd-line);border-radius:0;
+}
+.study-home .workspace-next .button { min-height:44px; }
+.study-home .mock-feature,.study-home .reference-list {
+  background:transparent;border:0;border-block-start:1px solid var(--sd-line);border-radius:0;padding-inline:0;
+}
+.account-page .account-wrap { max-width:30rem; }
+.account-page .account-card {
+  background:transparent;border:0;border-block-start:1px solid var(--sd-line);border-radius:0;padding-inline:0;
+}
+.account-page .account-intro h1 { font-size:clamp(1.7rem,3.2vw,2rem); }
+@media(max-width:52rem) {
+  .study-shell [data-exam-nav] { grid-template-columns:minmax(0,1fr);gap:0;margin-block-end:.88rem; }
+  .study-shell [data-exam-nav] .exam-nav__views { padding:0;border-inline:0;border-block-start:1px solid var(--sd-line); }
+  .study-shell [data-exam-nav] .exam-nav__exam,.study-shell [data-exam-nav] .exam-nav__tabs a { padding-inline:.45rem; }
+  .study-reader :is(.saa-aside,.lab-side).reader-aside { border:1px solid var(--sd-line); }
+  .study-practice-page .saa-summary { border:0;border-block-start:1px solid var(--sd-line); }
+}
+@media(max-width:25rem) {
+  .study-shell [data-exam-nav] .exam-nav__tabs a { padding-inline:.36rem;font-size:.8rem; }
+  .study-home .workspace-next { padding-inline-start:.8rem; }
+}

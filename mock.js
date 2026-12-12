@@ -106,9 +106,9 @@ function renderPapers(){
     const title=element('h3',paperName(paper));
     const score=element('p',last?'最近：'+stats(last).right+' / 65':'尚未完成','paper-preview-score');
     const actions=element('div',undefined,'paper-preview-actions');
-    const start=element('button',last?'重做':'开始','primary paper-start');
+    const start=element('button',last?'重做并计时':'开始计时','primary paper-start');
     start.id='paper-start-'+paper;start.type='button';start.disabled=fetching;
-    start.setAttribute('aria-label',(last?'重做':'开始')+paperName(paper));
+    start.setAttribute('aria-label',(last?'重做并计时 ':'开始计时 ')+paperName(paper));
     if(loadingPaper===paper)start.textContent='加载中…';
     start.addEventListener('click',()=>prepare(paper));
     actions.append(start);

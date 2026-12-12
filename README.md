@@ -121,6 +121,7 @@ node -e 'const p=require("./mock-paper-plan.json"); const c=require(process.argv
 
 ## 数据迁移、上线及回滚
 
+- **同考点的展示修订不改原题记录。** 题干、选项顺序和正确索引完全匹配才套用文案。涉及逐项理由或来源的联动修订也验证原专业总解、逐项理由和来源的版本（`reviewRevision`）。任何一处不匹配即读原题，不用新文案套旧快照。
 - **先校对再改库。** 已使用的题目 ID、选项顺序与已有作答记录属于历史契约。改题干、选项或题意时分配新 ID，旧题只下架不删除，按考试保留 `qa-archive-*.json`，供历史回看、续答及复核。纯补解析可保持 ID，但理由与答案顺序不得错位。若发现旧键错误，单独记录受影响题与修正方式，不迁移或重算用户旧成绩。变更前先检查题目是否进入固定卷，本地备用题是否仍能在活动题库找到。
 - **按依赖增量执行 SQL。** 空库先建 `supabase-schema.sql` / `supabase-study-tracks.sql`，再依次应用 SAA 的 `supabase-catalog.sql`、`supabase-catalog-extra.sql`、`supabase-catalog-expansion.sql` 和 `supabase-saa-archive-duplicates.sql`；其余考试先应用 `supabase-study-tracks-seed.sql`、`supabase-study-tracks-plus.sql`。以生产发布记录和获批准的完整题库导出补齐基线：这两份种子不是其余三门完整 500 题的离线快照。确认四门初始各 500 题，才依历史顺序应用 `supabase-study-question-quality.sql`、`supabase-saa-editorial-wave3.sql`、`supabase-saa-editorial-complete.sql`、`supabase-saa-short-scenarios.sql`、`supabase-saa-blueprint-extra.sql`。同步功能还依赖 `supabase-study-practice-rounds.sql` 和 `supabase-study-reading-progress.sql`；章号变更同时检查已读表允许名单。生产只跑尚未应用且基线匹配的迁移，不整套重跑。每批在事务中断言活动题数、唯一 ID、选项序号、正确键、逐项理由和覆盖映射；异常即停止。
 - **安全边界。** `practice-config.js` 只能有 Supabase URL 和公开客户端 key，不可放数据库密码、`service_role`、管理令牌或 SMTP 密钥。不用浏览器过滤代替数据库 RLS。未登录只能读发布题；练习历史和已读仅本人有对应权限，交叉验证两个测试用户和游客。开启邮件注册时在 Supabase 配验证邮件、自有 SMTP 与精确回跳 URL，并保留邮件确认；线上回跳至 `https://syouni.github.io/aws-saa/practice.html`。公开题库数据包含答案，本站不是防作弊的考试平台。

@@ -37,7 +37,7 @@
       const from = (course.chapters || []).find(c => c.id === params.get('from') && safeId.test(c.id));
       const back = byId('chapter-back');
       back.href = './track.html?course=' + slug + (from ? '#section-' + from.id : '#chapters');
-      back.textContent = from ? '返回章节：' + from.title : '返回课程';
+      back.textContent = from ? '返回章节：' + from.title : '按章节练';
       back.hidden = false;
       const resources = byId('practice-course-resources');
       if (resources) {
@@ -67,7 +67,7 @@
       });
       // The same engine, session and progress keys are used at both legacy and new URLs.
       const engine = document.createElement('script');
-      engine.src = './practice.js?v=45';
+      engine.src = './practice.js?v=46';
       engine.onerror = () => {
         byId('catalog-status').textContent = '练习组件没载入。请刷新页面重试。';
       };

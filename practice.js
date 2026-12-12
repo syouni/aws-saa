@@ -9,7 +9,7 @@
     option_reasons:entry[6]?.option_reasons,review_source:entry[6]?.review_source,exam_style_reviewed:entry[6]?.exam_style_reviewed===true
   }));
   let bank = fallbackBank;
-  let saaCatalogOnline = false;
+  let saaCatalogOnline = false, onlinePracticeBank = false;
   const guideGroups=new Map((study ? study.coverage || [] : Array.isArray(window.SAA_COVERAGE) ? window.SAA_COVERAGE : [])
     .flatMap(d=>d.tasks.map(t=>['guide-'+t.id.replace('.','-'),t])));
   const archivedSaaIds = new Set(['saa-v1-053','saa-v1-054','saa-v1-055']);
@@ -89,6 +89,12 @@
   function renderStats() {
     const current = latest();
     const correct = [...current].filter(([id,a]) => isCorrect(byId.get(id), a.selected)).length;
+    const wrongAction=el('practice-wrong');
+    if (wrongAction && catalogReady && authReady) {
+      const wrongCount=current.size-correct;
+      wrongAction.disabled=!wrongCount;
+      wrongAction.textContent=wrongCount ? '错题练习（'+wrongCount+'）' : '暂无错题';
+    }
     const archived = new Set(state.data.map(a=>a.question_id).filter(id=>
       !byId.has(id) && (archive.has(id) || (!study && saaCatalogOnline && archivedSaaIds.has(id))))).size;
     el('stats').textContent = `已做 ${current.size} / ${bank.length} · 最近答对 ${correct} · 错题 ${current.size - correct}`
@@ -200,12 +206,13 @@
   }
   function updateAvailability() {
     if (!catalogReady || !authReady) return;
+    renderStats();
     const eligible=filteredRange().length;
     const n=Math.min(roundSize,eligible);
     const count=el('saa-eligible-count');
     if(count){
       count.hidden=false;
-      count.textContent='符合条件 '+eligible+' 题';
+      count.textContent=(onlinePracticeBank ? '符合条件 ' : '备用题中符合条件 ')+eligible+' 题';
     }
     const guideSelection=el('saa-guide-selection');
     if(guideSelection){
@@ -213,6 +220,12 @@
       guideSelection.hidden=!task;
       el('saa-guide-name').textContent=task?task.id+' '+task.title:'';
     }
+    const categorySelect=el('catalog-type'), filterSelect=el('filter');
+    for (const option of categorySelect.querySelectorAll('[data-legacy]')) {
+      option.hidden = !option.selected;
+    }
+    const scope=el('practice-scope');
+    if (scope && (categorySelect.value!=='all' || filterSelect.value!=='all') && !scope.open) scope.open=true;
     const start=el('round-start');
     const unavailable=activeRound && activeRound.ids.some(id=>!questionById(id));
     start.disabled=activeRound ? !!unavailable : !n || !window.StudyPracticeSampler;
@@ -779,6 +792,13 @@
   el('catalog-type').addEventListener('change',selectRange);
   el('filter').addEventListener('change',selectRange);
   el('round-start').addEventListener('click',startRound);
+  el('practice-wrong')?.addEventListener('click',()=>{
+    el('catalog-type').value='all';
+    el('filter').value='wrong';
+    selectRange();
+    if(!el('round-start').disabled) startRound();
+    else focusSection('progress-title');
+  });
   el('round-again').addEventListener('click',startRound);
   el('round-retry-wrong')?.addEventListener('click',()=>{
     if (!completed || !authReady || !filteredRange('wrong').length) { updateAvailability(); return; }
@@ -1011,6 +1031,7 @@
     const archiveReady=loadArchive();
     const [onlineCatalog]=await Promise.all([loadCatalog(config,archiveReady),archiveReady,
       window.StudySaaPlain?.loadCourse?.(study?.slug??'saa')]);
+    onlinePracticeBank = onlineCatalog;
     saaCatalogOnline = !study && onlineCatalog;
     useSourceGuide = saaCatalogOnline && bank.some(q=>sourceGuideIds.has(Number(q.id.slice(-3))));
     const categorySelect = el('catalog-type');
@@ -1034,7 +1055,7 @@
       offlineNotice.hidden=false;
     }
     catalogStatus.textContent = onlineCatalog ? ('已载入 '+bank.length+' 道原创题。 其中 '+bank.filter(q=>window.StudyQaExplanation?.validReasons(q)).length+' 道有逐项解析。') :
-      (study?'数据库题库暂时连不上，正在使用这条路线的本站题库。':'完整题库暂时连不上，先练本地基础题。刷新页面可重试。');
+      (study?'暂未连接在线题库。此页显示本站题库的备用题，数量按备用题计算。':'暂未连接完整题库。此页显示本地基础题，数量按备用题计算。');
     el('qa-reviewed-note').hidden=!bank.some(q=>q.exam_style_reviewed===true);
     catalogReady=true;
     renderStats();

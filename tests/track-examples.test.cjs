@@ -20,7 +20,7 @@ test('worked examples are attached to exact questions, without rewriting the ori
   assert.equal(validExample({...example,steps:['Input','Different']}),false);
 });
 test('published worked examples cover the chosen scopes without dropping other explanations',()=>{
-  for(const [slug,count,id,pattern] of [["dva",30,998,/SNS.*SQS/],["sap",28,954,/PrivateLink.*私有入口/],["dop",39,992,/Fargate.*Step Functions/]]){
+  for(const [slug,count,id,pattern] of [["dva",31,998,/SNS.*SQS/],["sap",28,954,/PrivateLink.*私有入口/],["dop",40,992,/Fargate.*Step Functions/]]){
     const {entries}=require('../'+slug+'-plain-explanations.json');
     assert.equal(Object.keys(entries).length,500);
     assert.equal(Object.values(entries).filter(q=>q.example).length,count);

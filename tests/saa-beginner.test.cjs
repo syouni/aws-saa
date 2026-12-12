@@ -12,7 +12,7 @@ test('each approved active SAA explanation has valid beginner foundations and re
   assert.deepEqual(Object.keys(book.entries).sort(),Object.keys(plain).sort());
   assert.equal(Object.keys(book.entries).length,513);
   assert.equal(new Set(book.cards.map(c=>c.title)).size,book.cards.length);
-  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,119);
+  assert.equal(Object.values(book.entries).filter(v=>v.walk).length,123);
   for(const [id,row] of Object.entries(plain)){
     const custom=select({id},row,book);
     assert(custom?.cards.length,id);

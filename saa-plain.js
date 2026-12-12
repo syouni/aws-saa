@@ -12,20 +12,23 @@
       Array.isArray(x.steps)&&x.steps.length===3&&new Set(x.steps).size===3&&
       x.steps.every(step=>clean(step,150))&&clean(x.limit,150);
   }
-  function fingerprint(q){
-    const text=JSON.stringify([q.prompt,q.choices,q.correct]);
+  function digest(text){
     let code=2166136261;
     for(let i=0;i<text.length;i++)code=Math.imul(code^text.charCodeAt(i),16777619);
     return (code>>>0).toString(16).padStart(8,'0');
   }
+  const fingerprint=q=>digest(JSON.stringify([q.prompt,q.choices,q.correct]));
+  const reviewFingerprint=q=>digest(JSON.stringify([q.explanation,q.option_reasons,q.review_source]));
+  // Tie coordinated display-only corrections to the exact technical copy as well.
   const matches=(q,row,course)=>courseOf(q)===course&&!!course&&Array.isArray(q.choices)&&
-    Array.isArray(q.correct)&&validCopy(row)&&row.revision===fingerprint(q);
+    Array.isArray(q.correct)&&validCopy(row)&&row.revision===fingerprint(q)&&
+    (row.reviewRevision===undefined||row.reviewRevision===reviewFingerprint(q));
   const isFor=(q,row)=>matches(q,row,'saa');
   const pending=new Map(), editorial=new Map(), targets=new WeakMap();
   let detailsId=0;
   function bank(course){
     if(!pending.has(course)){
-      const p=fetch('./'+course+'-plain-explanations.json'+(course==='saa'?'?v=20261211-zh':'?v=20261211-async'),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
+      const p=fetch('./'+course+'-plain-explanations.json?v=20261212-review',{cache:'no-cache',signal:AbortSignal.timeout(6000)})
         .then(r=>{if(!r.ok)throw Error('Plain explanations unavailable');return r.json();})
         .then(value=>{
           if(value?.version!==1||(course!=='saa'&&value.track!==course)||
@@ -46,7 +49,12 @@
       new Set(row.choices).size===q.choices.length&&row.choices.every(c=>clean(c,900)) ? row.choices : q.choices;
     const explanation=row.professional?.previous===q.explanation&&clean(row.professional?.text,3000)
       ?row.professional.text:q.explanation;
-    return prompt===q.prompt&&choices===q.choices&&explanation===q.explanation?q:{...q,prompt,choices,explanation};
+    const option_reasons=row.reviewRevision&&Array.isArray(row.optionReasons)&&
+      row.optionReasons.length===q.choices.length&&row.optionReasons.every(r=>clean(r,1000)) ? row.optionReasons : q.option_reasons;
+    const review_source=row.reviewRevision&&clean(row.reviewSource,3000) ? row.reviewSource : q.review_source;
+    return prompt===q.prompt&&choices===q.choices&&explanation===q.explanation&&
+      option_reasons===q.option_reasons&&review_source===q.review_source
+      ?q:{...q,prompt,choices,explanation,option_reasons,review_source};
   }
   // Presentation only. Keep the canonical question object for grades and snapshots.
   function display(q) {
@@ -117,7 +125,7 @@
       if(overview)overview.after(shortcut);
     });
   }
-  const api=Object.freeze({add,fingerprint,isSaa,isFor,validCopy,validExample,courseOf,matches,displayFor,display,loadSaa,loadCourse});
+  const api=Object.freeze({add,fingerprint,reviewFingerprint,isSaa,isFor,validCopy,validExample,courseOf,matches,displayFor,display,loadSaa,loadCourse});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.StudySaaPlain=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -44,12 +44,10 @@
     node.append(make('strong', '', exam.code), make('span', '', exam.name));
     exams.append(node);
   }
-  examNav.append(make('p','exam-nav__label','切换考试'), exams);
+  examNav.append(exams);
 
   const viewNav = make('nav', 'exam-nav__views');
   viewNav.setAttribute('aria-label', route.code + ' 内容导航');
-  const modeName = {learn:'教程', practice:'刷题', mock:'限时模拟', coverage:'考纲导览'};
-  viewNav.append(make('p','exam-nav__label','当前：' + route.code + ' · ' + modeName[mode]));
   const views = make('div','exam-nav__tabs');
   const references = make('div','exam-nav__tabs exam-nav__references');
   references.setAttribute('role', 'group');
@@ -57,7 +55,7 @@
   const accountQuery = params.get('account') === 'register' ? (slug === 'saa' ? '?' : '&') + 'account=register' : '';
   const intra = id => (mode === 'learn' ? '' : route.learn) + '#' + id;
   const options = [
-    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice + accountQuery], ['coverage','考纲导览',route.coverage],
+    ['learn','教程',intra('chapters')], ['practice','刷题',route.practice + accountQuery], ['coverage','考纲',route.coverage],
     ['glossary','缩写速查',intra('glossary')], ['resources','中文资料',intra('resources')]
   ];
   if (route.mock) options.splice(2, 0, ['mock','限时模拟',route.mock]);

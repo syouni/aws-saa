@@ -201,33 +201,3 @@ body.study-shell {
   border-color: var(--sd-edge);
   box-shadow: none;
 }
-.study-shell .study-wide-route [data-exam-nav] .exam-nav__exams,
-.study-shell .study-wide-route [data-exam-nav] .exam-nav__views { min-width: 0; }
-@media (min-width: 980px) {
-  .study-shell .study-wide-route [data-exam-nav] {
-    display: grid;
-    grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 1.25rem;
-    padding: .9rem 1rem;
-  }
-  .study-shell .study-wide-route [data-exam-nav] .exam-nav__views {
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    border-inline-start: 1px solid var(--sd-line);
-  }
-}
-@media (max-width: 640px) {
-  .study-shell .study-wide-route [data-exam-nav] .exam-nav__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .study-shell .study-wide-route [data-exam-nav] .exam-nav__exam {
-    justify-items: center;
-    align-content: center;
-    padding-inline: 1px;
-  }
-  .study-shell .study-wide-route [data-exam-nav] .exam-nav__exam strong {
-    font-size: clamp(.68rem, 2.7vw, .84rem);
-  }
-  .study-shell .study-wide-route [data-exam-nav] .exam-nav__exam span { display: none; }
-}

@@ -28,9 +28,10 @@ main.wrap{padding:1.25rem 0 3rem}
 .mock-metrics dt{color:var(--muted);font-size:.82rem}
 .mock-metrics dd{margin:0;color:var(--blue);font-size:clamp(1.2rem,4vw,1.8rem);font-weight:750;font-variant-numeric:tabular-nums}
 .mock-metrics small{font-size:.65em;color:var(--muted);font-weight:600}
-.mock-prep{display:grid;grid-template-columns:minmax(0,1fr) minmax(14rem,22rem);gap:1.2rem 1.5rem;align-items:start;margin-top:1.4rem}
+.mock-prep{display:grid;grid-template-columns:minmax(0,1fr) minmax(14rem,22rem);gap:1.2rem 1.5rem;align-items:start;margin-top:1.4rem;grid-template-areas:"papers rules" "history history"}
 .paper-picker,.mock-brief,.card,#history-panel{background:var(--paper);border:1px solid var(--stroke);border-radius:10px;min-width:0}
-.paper-picker{padding:0 .9rem}
+.paper-picker{grid-area:papers;padding:0 .9rem}
+#history-panel{grid-area:history}
 .paper-picker-head{padding:1rem .12rem .6rem}
 .paper-picker-head h2,.mock-brief h2,#history-panel h2{font-size:1.13rem}
 .paper-picker-head p{color:var(--muted);font-size:.9rem}
@@ -42,7 +43,7 @@ main.wrap{padding:1.25rem 0 3rem}
 .paper-preview-actions button{font-size:.85rem;padding-inline:.65rem}
 #resume-result{margin:.65rem 0}
 .mock-brief,#history-panel{padding:.9rem}
-.mock-brief{padding-inline:1rem;background:var(--wash)}
+.mock-brief{grid-area:rules;padding-inline:1rem;background:var(--wash)}
 .mock-brief h3{font-size:.91rem;margin-top:1rem}
 .dimensions{list-style:none;padding:0;margin:.55rem 0}
 .mock-brief .dimensions li{padding:.35rem 0;border-top:1px solid var(--stroke)}
@@ -102,7 +103,8 @@ main.wrap{padding:1.25rem 0 3rem}
   .mock-mast,.mock-prep,.exam-grid{grid-template-columns:1fr}
   .mock-mast{gap:.9rem}
   .mock-metrics{width:min(100%,24rem)}
-  .mock-brief{grid-column:1}
+  .mock-prep{grid-template-areas:"rules" "papers" "history"}
+  .mock-brief p{margin:.35rem 0}
   .numbers{grid-template-columns:repeat(auto-fit,minmax(2.7rem,1fr))}
 }
 @media(max-width:28rem){

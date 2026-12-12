@@ -25,7 +25,7 @@
     const display=window.StudySaaPlain?.display?.(q)??q;
     const correctText=q.correct.map(i=>optionLabel(i)).join('、');
     const summary=node('p',`正确答案：${correctText}。 ${display.explanation}`,'qa-overview');
-    const detailed=validReasons(q);
+    const detailed=validReasons(display);
     const heading=node('h3',detailed?'逐项解析':'选项对错','qa-heading');
     const list=node('ol',null,'qa-choices');
     display.choices.forEach((text,i)=>{
@@ -35,19 +35,19 @@
       label.dataset.correct=String(valid);
       item.append(label,node('span',text,'qa-option'));
       if(selected.includes(i)) item.append(node('span','你的选择','qa-mine'));
-      if(detailed) item.append(node('p',q.option_reasons[i]));
+      if(detailed) item.append(node('p',display.option_reasons[i]));
       list.append(item);
     });
     target.append(summary,heading,list);
     if(!detailed) target.append(node('p','这道旧题已有总体讲解，逐项理由尚未校订。','qa-note'));
-    const link=officialLink(q.review_source);
+    const link=officialLink(display.review_source);
     if(link) {
       const source=node('a','核对考点：AWS 官方文档','qa-source');
       source.href=link.href; source.target='_blank'; source.rel='noopener noreferrer';
       target.append(source);
     }
     const terms=window.StudyQaGlossary?.find([
-      q.topic,display.prompt,...display.choices,display.explanation,...(detailed?q.option_reasons:[])
+      q.topic,display.prompt,...display.choices,display.explanation,...(detailed?display.option_reasons:[])
     ].filter(Boolean).join(' ')) || [];
     if(terms.length) {
       const glossary=node('dl',null,'qa-terms');
