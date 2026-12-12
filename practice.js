@@ -342,6 +342,21 @@
     destination.focus({preventScroll:true});
     destination.scrollIntoView({block:'start'});
   });
+  function renderPracticeExplanation(target,q,selected) {
+    window.StudyQaExplanation.render(target,q,selected);
+    const terms=target.querySelector(':scope > .qa-terms');
+    if(!modernPractice || !terms)return;
+    // A separate tab leaves this answer, and any other draft or open review,
+    // where it is. Not every detected acronym has a matching course term ID.
+    const link=document.createElement('a');
+    link.className='qa-course-glossary';
+    link.href=study ? './track.html?course='+study.slug+'#glossary' : './saa.html#glossary';
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent='查本考试缩写 · 新标签页';
+    link.setAttribute('aria-label','查本考试缩写（新标签页，关闭后回到当前解析）');
+    terms.after(link);
+  }
   function renderAnswer(q,record) {
     el('answer-selection').hidden=true;
     const feedback=el('feedback');
@@ -371,7 +386,7 @@
     const progress=el('round-progress');
     if(progress && activeRound)progress.value=activeRound.answers.length;
     const content=el('qa-answer-content');
-    window.StudyQaExplanation.render(content,q,record.selected);
+    renderPracticeExplanation(content,q,record.selected);
     // Before a beginner lesson is attached, archived/backup answers already
     // have an in-flow options list. Make the same shortcut useful there.
     if(reasonJump){
@@ -577,7 +592,7 @@
       item.addEventListener('toggle',()=>{
         if(!item.open || item.querySelector('.qa-explanation'))return;
         const content=document.createElement('div');content.className='qa-explanation';
-        window.StudyQaExplanation.render(content,q,answer.selected);item.append(content);
+        renderPracticeExplanation(content,q,answer.selected);item.append(content);
       });
       li.append(item);list.append(li);
     };

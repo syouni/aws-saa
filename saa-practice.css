@@ -627,3 +627,12 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   outline: 2px solid var(--practice-focus);
   outline-offset: 2px;
 }
+
+.study-practice-page .qa-course-glossary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: .85rem;
+  text-underline-offset: .2em;
+}
