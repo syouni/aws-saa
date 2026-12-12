@@ -79,6 +79,6 @@ def check(browser, track, number, width, revised, rendered, original=False):
 if __name__ == '__main__':
     with sync_playwright() as p, p.chromium.launch(executable_path=os.environ['BROWSER_EXECUTABLE']) as browser:
         check(browser,'saa','504',390,'DMS 资源与目标数据库独立','AWS DMS')
-        check(browser,'dva','566',390,'AWS 存放 ECR 镜像层的桶','容器已经看见清单')
+        check(browser,'dva','566',390,'端点策略允许读取实际镜像层','任务换到另一个子网，为什么又拉不到镜像？')
         check(browser,'dop','008',1280,'拍完会删除旧实例','换一台数据库')
         check(browser,'dop','008',390,'拍完会删除旧实例','换一台数据库',original=True)

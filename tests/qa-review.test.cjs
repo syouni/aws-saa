@@ -51,7 +51,11 @@ test('DMS preserves the destination; ALB and Aurora teach the actually relevant 
 });
 
 test('non-SAA review distinguishes routes, evidence, recovery, old instances and JSON types',()=>{
-  assert.match(get('dva','566').choices[2],/子网路由表.*S3 网关端点/);
+  const image=get('dva','566');
+  assert.match(image.choices[2],/S3 网关端点关联到任务子网的路由表/);
+  assert.match(image.choices[2],/允许读取 ECR 存放镜像层的对象/);
+  assert.match(image.option_reasons[2],/端点策略允许读取实际镜像层/);
+  assert.match(image.explanation,/starport-layer-bucket.*s3:GetObject/);
   const audit=get('sap','569');
   assert.match(audit.prompt,/已经?在.*启用 Audit Manager/);
   assert.match(audit.prompt,/收集自动证据.*人工证明/);
