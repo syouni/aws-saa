@@ -76,7 +76,10 @@
       const engine = document.createElement('script');
       engine.src = './practice.js?v=56';
       engine.onerror = () => {
-        byId('catalog-status').textContent = '练习组件没载入。请刷新页面重试。';
+        const range = byId('round-range'), start = byId('round-start'), status = byId('catalog-status');
+        if(range) range.textContent = '练习组件没载入。请刷新重试，也可先点上方「教程」。';
+        if(start) start.textContent = '练习未载入';
+        if(status) status.textContent = '练习组件没载入。请刷新重试。';
       };
       document.head.append(engine);
     } catch {

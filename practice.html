@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./study-design.css?v=3">
   <link rel="stylesheet" href="./saa-practice.css?v=37">
   <script defer src="./qa-glossary.js?v=9"></script>
-  <script defer src="./saa-beginner.js?v=61"></script>
+  <script defer src="./saa-beginner.js?v=62"></script>
   <script defer src="./saa-plain.js?v=24"></script>
   <script defer src="./qa-explanation.js?v=5"></script>
   <script defer src="./reading.js?v=2"></script>
@@ -21,7 +21,16 @@
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./saa-coverage.js?v=2"></script>
   <script defer src="./saa-chapter-practice.js?v=1"></script>
-  <script defer src="./practice.js?v=56"></script>
+  <script defer src="./practice.js?v=56" onerror="
+    const showUnavailable = () => {
+      document.getElementById('round-range').textContent = '练习组件没载入。请刷新重试，也可先点上方「教程」。';
+      document.getElementById('round-start').textContent = '练习未载入';
+      document.getElementById('catalog-status').textContent = '练习组件没载入。请刷新重试。';
+    };
+    if (document.readyState === 'loading')
+      document.addEventListener('DOMContentLoaded', showUnavailable, {once:true});
+    else showUnavailable();
+  "></script>
   <script defer src="./exam-nav.js?v=7"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><link rel="stylesheet" href="./study-workspace.css?v=1">
 </head>
