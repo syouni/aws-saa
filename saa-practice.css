@@ -168,6 +168,9 @@
 .saa-summary #auth-message:empty { display: none; }
 .saa-summary button { min-height: 44px; font-size: .86rem; border-radius: 0; }
 .saa-summary #sync-now { margin-top: 8px; }
+.saa-summary #account-page-link {
+  display: inline-flex; align-items: center; min-height: 44px; max-inline-size: 100%;
+}
 
 /* One reading surface, with answers separated from navigation. */
 .saa-practice-page .card.saa-question { padding-bottom: 9px; overflow-wrap: anywhere; }

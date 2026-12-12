@@ -793,7 +793,7 @@
     const user=state.user;
     const ready=!!state.client && !user;
     const registering = authMode === 'signup';
-    if (accountPageLink) accountPageLink.textContent = user ? '管理账号' : '登录 / 注册';
+    if (accountPageLink) accountPageLink.textContent = user ? '管理账号' : authReady ? '登录 / 注册' : '账号入口';
     el('account-summary').textContent = user ? '已登录 · 进度同步' : '登录 / 注册 · 同步进度';
     el('sign-in').hidden = !ready || registering;
     el('sign-up').hidden = !ready || !registering || signupEnabled !== true;
