@@ -44,7 +44,7 @@ def run(browser, slug, width):
         expect(page.locator('#round-score-wrong')).to_have_text('1 题')
         if slug=='saa':
             expect(page.locator('#round-again')).to_be_disabled()
-        retry=page.get_by_role('button',name='只练错题')
+        retry=page.get_by_role('button',name='练本范围错题（1）')
         expect(retry).to_be_visible()
         retry.focus()
         retry.press('Enter')

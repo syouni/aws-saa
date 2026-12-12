@@ -214,16 +214,18 @@
     return bank.filter(q => matchesGroup(q, category) &&
       (f === 'all' || (f === 'unanswered' ? !l.has(q.id) : l.has(q.id) && !isCorrect(q,l.get(q.id).selected))));
   }
+  function renderEligibleCount(eligible) {
+    const count=el('saa-eligible-count');
+    if(!count)return;
+    count.hidden=false;
+    count.textContent=(onlinePracticeBank ? '符合条件 ' : '备用题中符合条件 ')+eligible+' 题';
+  }
   function updateAvailability(revealScope=false) {
     if (!catalogReady || !authReady) return;
     renderStats();
     const eligible=filteredRange().length;
     const n=Math.min(roundSize,eligible);
-    const count=el('saa-eligible-count');
-    if(count){
-      count.hidden=false;
-      count.textContent=(onlinePracticeBank ? '符合条件 ' : '备用题中符合条件 ')+eligible+' 题';
-    }
+    renderEligibleCount(eligible);
     const guideSelection=el('saa-guide-selection');
     if(guideSelection){
       const task=guideGroups.get(el('catalog-type').value);
@@ -251,8 +253,12 @@
     start.textContent=activeRound ? `继续第 ${activeRound.index+1} 题` : n ? `开始 ${n} 题` : '开始练习';
     el('round-again').disabled=!n || !window.StudyPracticeSampler;
     const retryWrong=el('round-retry-wrong');
-    if (retryWrong) retryWrong.hidden=!(completed && window.StudyPracticeSampler &&
-      el('filter').value!=='wrong' && filteredRange('wrong').length);
+    if (retryWrong) {
+      const wrongCount=completed && window.StudyPracticeSampler && el('filter').value!=='wrong'
+        ? filteredRange('wrong').length : 0;
+      retryWrong.hidden=!wrongCount;
+      if (wrongCount) retryWrong.textContent='练本范围错题（'+wrongCount+'）';
+    }
     const scopeMissing=missingSourceTask && new URLSearchParams(location.search).get('set')===originKey;
     if (scopeMissing) start.setAttribute('aria-describedby','round-range');
     else start.removeAttribute('aria-describedby');
@@ -518,6 +524,8 @@
     el('next').textContent=nextLabel(round);
     el('choices').querySelectorAll('input').forEach(input=>{input.disabled=true;});
     renderStats();
+    // The current round stays fixed; only the filtered bank count changes after grading.
+    if(el('filter').value!=='all') renderEligibleCount(filteredRange().length);
     if(state.user) void sync();
     else if(saved) el('sync-status').textContent='已保存在当前浏览器。';
     return true;
