@@ -41,24 +41,37 @@
   }
   const lookupText = window.StudyGlossary?.normalize || (text => text.normalize('NFKC').toLowerCase());
   const termAnchor = /^#term-[a-z0-9]+(?:-[a-z0-9]+)*$/;
-  async function loadGlossary(vm) {
+  async function loadGlossary(vm,{retry=false,beforeReady}={}) {
+    vm.glossaryState='loading';
+    vm.glossaryError='';
+    let anchored;
     try {
-      const response = await fetch('./study-glossary.json?v=2');
+      const response = await fetch('./study-glossary.json?v=2',{
+        signal:AbortSignal.timeout(5000),
+        cache:retry?'reload':'default'
+      });
       if (!response.ok) throw Error('Glossary unavailable.');
       const glossary = (await response.json())[slug];
       if (!Array.isArray(glossary) || !glossary.length ||
           !glossary.every(row => row && [row.term,row.full,row.zh,row.use].every(goodText)) ||
           new Set(glossary.map(row => row.term)).size !== glossary.length) throw Error('Invalid glossary.');
-      const anchored = glossary.map(({term,full,zh,use})=>({
+      anchored = glossary.map(({term,full,zh,use})=>({
         term,full,zh,use,anchor:window.StudyGlossary?.termId(term)||null
       }));
-      // Only validated, unique glossary codes can become document IDs. A
-      // malformed future manifest must not hide its readable definitions.
-      const unique = anchored.every(row=>row.anchor) && new Set(anchored.map(row=>row.anchor)).size===anchored.length;
-      vm.terms = unique ? anchored : anchored.map(row=>({...row,anchor:null}));
-      vm.glossaryState = 'ready';
-    } catch {
+    } catch(error) {
+      vm.glossaryError=error?.name==='TimeoutError'?'timeout':'unavailable';
       vm.glossaryState = 'failed';
+      return;
+    }
+    // Only validated, unique glossary codes can become document IDs. A
+    // malformed future manifest must not hide its readable definitions.
+    const unique = anchored.every(row=>row.anchor) && new Set(anchored.map(row=>row.anchor)).size===anchored.length;
+    const finish=beforeReady?.();
+    vm.terms = unique ? anchored : anchored.map(row=>({...row,anchor:null}));
+    vm.glossaryState = 'ready';
+    if(finish) {
+      await window.Vue.nextTick();
+      finish();
     }
   }
   async function loadResources(vm) {
@@ -106,7 +119,7 @@
       let reading;
       const examSpec=slug==='dva'?'65 道 · 130 分钟':'75 道 · 180 分钟';
       const app=window.Vue.createApp({
-        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:[],readingReady:false,resources:[],terms:[],termQuery:'',glossaryState:'loading'}),
+        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:[],readingReady:false,resources:[],terms:[],termQuery:'',glossaryState:'loading',glossaryError:'',glossaryRetried:false}),
         computed:{
           nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));},
           matchingTerms(){
@@ -130,6 +143,7 @@
             event.preventDefault();
             this.clearTermSearch();
           },
+          retryGlossary(){ return retryGlossary(); },
           toggleRead(id){ reading?.toggle(id); }
         }
       });
@@ -145,11 +159,46 @@
       document.title='学习实验室 · '+course.exam+' · 中文教程';
       loading.hidden=true;
       const initialAnchor=location.hash;
-      const glossaryReady=loadGlossary(vm);
+      let glossaryReady=loadGlossary(vm);
       const resourceReady=loadResources(vm);
+      function retryGlossary() {
+        if(vm.glossaryState!=='failed')return;
+        const button=byId('glossary-retry');
+        const hash=location.hash;
+        const interaction=new AbortController();
+        let moved=false;
+        const noteMove=event=>{
+          if(event.target===button && (event.type==='pointerdown' || (event.type==='keydown' && ['Enter',' '].includes(event.key))))return;
+          moved=true;
+          interaction.abort();
+        };
+        for(const event of ['wheel','touchmove','pointerdown','keydown']){
+          addEventListener(event,noteMove,{passive:true,signal:interaction.signal});
+        }
+        const stillHere=()=>!moved && location.hash===hash;
+        vm.glossaryRetried=true;
+        glossaryReady=loadGlossary(vm,{retry:true,beforeReady:()=>{
+          if(!stillHere())return null;
+          const restoreFocus=document.activeElement===button;
+          return ()=>{
+            if(!stillHere())return;
+            const term=termAnchor.test(hash)?byId(hash.slice(1)):null;
+            if(restoreFocus)(term||byId('glossary-search'))?.focus({preventScroll:true});
+            term?.scrollIntoView({block:'start',behavior:'instant'});
+          };
+        }});
+        return glossaryReady.finally(()=>interaction.abort());
+      }
       async function revealTerm(hash,stillCurrent) {
         await glossaryReady;
-        if (!stillCurrent() || !vm.terms.some(row=>'#'+row.anchor===hash)) return;
+        if (!stillCurrent()) return;
+        if (vm.glossaryState==='failed') {
+          // Keep the requested term in the URL, but make its recovery control
+          // reachable if the learner hasn't navigated away.
+          byId('glossary')?.scrollIntoView({block:'start',behavior:'instant'});
+          return;
+        }
+        if (!vm.terms.some(row=>'#'+row.anchor===hash)) return;
         const id=hash.slice(1);
         if (!byId(id)) {
           // A direct term link can name an entry hidden by the current query.
