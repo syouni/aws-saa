@@ -1,0 +1,58 @@
+/* The first reading path stays next to the original chapter and progress controls. */
+.study-track-learn .reader-article .beginner-question {
+  margin: 1.05rem 0 .4rem;
+  font-size: clamp(1.08rem, 2.1vw, 1.4rem);
+  line-height: 1.45;
+}
+.study-track-learn .reader-article .beginner-subtitle {
+  margin: 1.3rem 0 .42rem;
+  font-size: 1.03rem;
+}
+.study-track-learn .reader-article .beginner-flow {
+  list-style: decimal outside;
+  padding-inline-start: 1.5rem;
+  margin-block: .65rem 1rem;
+}
+.study-track-learn .beginner-flow > li {
+  padding-inline-start: .26rem;
+  margin-block: .46rem;
+}
+.study-track-learn .beginner-flow > li::marker,
+.study-track-learn .beginner-resource-list > li::marker {
+  color: var(--reader-accent);
+  font-weight: 700;
+}
+.study-track-learn .reader-article .beginner-example {
+  padding-inline-start: .9rem;
+  border-inline-start: 2px solid var(--reader-line);
+  margin-block: 0 1.2rem;
+}
+.study-track-learn .beginner-detail {
+  border-block-start: 1px solid var(--reader-line);
+  margin-block: .62rem;
+}
+.study-track-learn .beginner-detail > summary {
+  color: var(--reader-ink);
+  cursor: pointer;
+  padding-block: .57rem;
+  min-block-size: 44px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.study-track-learn .beginner-detail > summary::marker { color: var(--reader-accent); }
+.study-track-learn .beginner-check summary span:first-child {
+  margin-inline-end: .55em;
+  color: var(--reader-accent);
+  white-space: nowrap;
+}
+.study-track-learn .beginner-detail > :not(summary) { margin-block: .25rem .85rem; }
+.study-track-learn .reader-article .beginner-resource-list {
+  list-style: decimal outside;
+  padding-inline-start: 1.5rem;
+  margin-block: .75rem 0;
+}
+.study-track-learn .beginner-resource-list li { padding: .6rem 0 .68rem .25rem; }
+.study-track-learn .beginner-resource-list li + li { border-block-start: 1px solid var(--reader-line); }
+.study-track-learn .beginner-resource-list a { font-weight: 700; }
+.study-track-learn .reader-article .beginner-resource-list p { margin-block: .17rem 0; }
+.study-track-learn .beginner-resource-access { color: var(--reader-muted); font-size: .85em; }

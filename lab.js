@@ -13,13 +13,16 @@
   const cleanLink = value => {
     try {
       const u=new URL(value);
-      return u.protocol === 'https:' && !u.username && !u.password && (
+      return u.protocol === 'https:' && !u.username && !u.password && !u.port && (
         u.hostname === 'amazon.com' || u.hostname.endsWith('.amazon.com') ||
-        u.hostname === 'skillbuilder.aws' || u.hostname === 'repost.aws');
+        u.hostname === 'skillbuilder.aws' || u.hostname.endsWith('.skillbuilder.aws') || u.hostname === 'repost.aws');
     } catch { return false; }
   };
   const goodText = x => typeof x === 'string' && x.trim().length > 0;
   const domainId = /^[a-z][a-z0-9-]{0,45}$/;
+  const goodBeginner = b => b && [b.question,b.check?.question,b.check?.answer].every(goodText) &&
+    Array.isArray(b.flow) && b.flow.length === 3 && b.flow.every(goodText);
+
   function normalize(course) {
     if (course?.slug !== slug || !goodText(course.name) || !goodText(course.exam) || !goodText(course.subtitle) || !Array.isArray(course.domains) || !Array.isArray(course.chapters) || !Array.isArray(course.questions)) throw Error('Unknown study route.');
     const ids = new Set();
@@ -30,7 +33,8 @@
     if(course.domains.reduce((n,d)=>n+d.weight,0)!==100 || !course.chapters.length || !course.questions.length)throw Error('Missing content.');
     for(const c of course.chapters) {
       if(!ids.has(c.domain)||!domainId.test(c.id)||![c.title,c.summary,c.example].every(goodText)||!c.points?.every(p=>[p.title,p.text].every(goodText)))throw Error('Invalid lesson.');
-      c.links = Array.isArray(c.links) ? c.links.filter(l=>goodText(l.label)&&cleanLink(l.url)) : [];
+      c.links = Array.isArray(c.links) ? c.links.filter(l=>goodText(l?.label)&&cleanLink(l.url)) : [];
+      c.beginner = goodBeginner(c.beginner) ? c.beginner : null;
       if(c.lab&&(![c.lab.goal,c.lab.verify,c.lab.cost].every(goodText)||!Array.isArray(c.lab.steps)||!c.lab.steps.length||!c.lab.steps.every(goodText))) throw Error('Invalid lab.');
     }
     return course;
@@ -38,7 +42,7 @@
   const lookupText = text => text.normalize('NFKC').toLowerCase();
   async function loadGlossary(vm) {
     try {
-      const response = await fetch('./study-glossary.json?v=1');
+      const response = await fetch('./study-glossary.json?v=2');
       if (!response.ok) throw Error('Glossary unavailable.');
       const glossary = (await response.json())[slug];
       if (!Array.isArray(glossary) || !glossary.length ||
@@ -50,11 +54,42 @@
       vm.glossaryState = 'failed';
     }
   }
+  async function loadResources(vm) {
+    try {
+      const response = await fetch('./study-resources.json?v=1',{signal:AbortSignal.timeout(5000)});
+      if (!response.ok) return;
+      const entries = (await response.json())?.[slug];
+      if (!Array.isArray(entries)) return;
+      const seen = new Set();
+      const short = (value,max) => goodText(value) && value.trim().length <= max;
+      const approved = entries.slice(0,20).filter(row=>{
+        if (!short(row?.title,140) || !short(row.when,360) || !cleanLink(row.url) || seen.has(row.url)) return false;
+        seen.add(row.url);
+        return true;
+      }).slice(0,5).map(row=>({title:row.title.trim(),url:row.url,when:row.when.trim(),access:short(row.access,160)?row.access.trim():''}));
+      if (!approved.length) return;
+      // The glossary follows resources; don't push a visible search field down
+      // when a late resource response makes the preceding section taller.
+      const search=byId('glossary-search');
+      const reference=byId('glossary');
+      const marker=search===document.activeElement ? search : reference;
+      const before=marker?.getBoundingClientRect();
+      const preserve=before && before.top<innerHeight && before.bottom>0;
+      vm.resources=approved;
+      if (preserve) {
+        await window.Vue.nextTick();
+        const delta=marker.getBoundingClientRect().top-before.top;
+        if (marker.isConnected && Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'});
+      }
+    } catch {
+      // The direct AWS exam guide remains available if the supplementary list fails.
+    }
+  }
   async function init(){
     if(!Object.hasOwn(official,slug)){loading.textContent='没有这条学习路线。请从「全部路线」重新选择。';return;}
     if(!window.Vue){loading.textContent='学习页面暂时没加载成功。刷新页面试试，或回首页继续刷 SAA。';return;}
     try{
-      const response=await fetch('./track-'+slug+'.json?v=3');
+      const response=await fetch('./track-'+slug+'.json?v=6');
       if(!response.ok)throw Error('Unable to fetch course.');
       const course=normalize(await response.json());
       const domainTitle=id=>course.domains.find(d=>d.id===id)?.title||id;
@@ -63,7 +98,7 @@
       let reading;
       const examSpec=slug==='dva'?'65 道 · 130 分钟':'75 道 · 180 分钟';
       const app=window.Vue.createApp({
-        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:[],readingReady:false,terms:[],termQuery:'',glossaryState:'loading'}),
+        data:()=>({course,practiceUrl,official:official[slug],domainTitle,examSpec,read:[],readingReady:false,resources:[],terms:[],termQuery:'',glossaryState:'loading'}),
         computed:{
           nextUnread(){return this.course.chapters.find(c=>!this.read.includes(c.id));},
           matchingTerms(){
@@ -98,16 +133,23 @@
       loading.hidden=true;
       const initialAnchor=location.hash;
       const glossaryReady=loadGlossary(vm);
+      const resourceReady=loadResources(vm);
       if(initialAnchor === '#glossary' || initialAnchor === '#resources') {
-        requestAnimationFrame(()=>{
-          const section=byId(initialAnchor.slice(1));
-          if(!section||location.hash!==initialAnchor)return;
-          section.scrollIntoView();
-          const loadingScrollY=window.scrollY;
-          void glossaryReady.then(async()=>{
-            await window.Vue.nextTick();
-            if(location.hash===initialAnchor&&Math.abs(window.scrollY-loadingScrollY)<4) section.scrollIntoView();
-          });
+        const interaction=new AbortController();
+        let moved=false;
+        for (const event of ['wheel','touchmove','pointerdown','keydown']) {
+          addEventListener(event,()=>{moved=true;},{passive:true,signal:interaction.signal});
+        }
+        const reveal=()=>{
+          if (!moved && location.hash===initialAnchor) {
+            byId(initialAnchor.slice(1))?.scrollIntoView({block:'start',behavior:'instant'});
+          }
+        };
+        requestAnimationFrame(reveal);
+        const layoutReady=initialAnchor==='#glossary' ? Promise.all([glossaryReady,resourceReady]) : resourceReady;
+        void layoutReady.then(async()=>{
+          await window.Vue.nextTick();
+          requestAnimationFrame(()=>{reveal();interaction.abort();});
         });
       } else if(initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
         requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});

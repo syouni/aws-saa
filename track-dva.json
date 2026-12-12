@@ -30,263 +30,509 @@
     {
       "id": "dva-lesson-1",
       "domain": "development",
-      "title": "异步事件与数据一致性",
-      "summary": "从 Vue 下单到 Spring Boot 回调，把重复、失败和数据竞争当作正常情况。",
+      "title": "付完款，谁通知仓库？",
+      "summary": "顾客付款以后，订单页可以先显示付款成功。仓库什么时候拣货、系统什么时候发邮件，是之后发生的事。先用这一单弄懂“把活交出去，稍后再做”。",
+      "beginner": {
+        "question": "订单 O-42 已付款。仓库暂时忙不过来，订单服务要一直等吗？",
+        "flow": [
+          "订单服务产生一条消息：O-42 已付款。",
+          "Amazon SQS 把消息留在队列；仓库程序空下来再取。",
+          "仓库程序成功创建拣货单后确认这条消息，队列将它删除。"
+        ],
+        "check": {
+          "question": "仓库程序取走消息后崩溃，还没确认处理完成。消息就没了吗？",
+          "answer": "不会。消息先暂时隐藏，超时后又能被取到。若上次其实已经创建了拣货单，要用订单号和动作防止再建一张。"
+        }
+      },
       "points": [
         {
-          "title": "队列、扇出与路由",
-          "text": "SQS（Simple Queue Service，简单队列服务）为消费者缓冲；SNS（Simple Notification Service，简单通知服务）把同一消息推给多个订阅者；EventBridge 依据来源与内容规则路由业务事件。"
+          "title": "一个部门排队：SQS",
+          "text": "Amazon SQS（Simple Queue Service，简单队列服务）负责暂存待办，工作程序来取。消息被取后会暂时隐藏，成功才删除。标准队列可能重复送达，也可能乱序，所以工作程序不能假设只会收到一次。"
         },
         {
-          "title": "幂等与竞争",
-          "text": "DynamoDB 条件写可防两个并发请求覆盖对方；用业务幂等键记录处理结果。跨外部支付调用还需对方支持幂等或设计补偿。"
+          "title": "多个部门都要副本：SNS",
+          "text": "Amazon SNS（Simple Notification Service，简单通知服务）把同一个消息分发给多个订阅者。例如仓库和客服各有自己的 SQS 队列；一方暂停不耽误另一方从自己的队列取消息。"
+        },
+        {
+          "title": "按条件分给不同部门：EventBridge",
+          "text": "EventBridge 可以按事件里的字段决定转给谁。例如付款成功交给仓库，退款完成交给财务。想让每个部门慢慢处理，可以把对应事件再发到它的队列。"
+        },
+        {
+          "title": "同一件事做两次，结果不变",
+          "text": "这叫幂等。用“订单号＋动作”作为唯一编号。例如用 DynamoDB（一种按键保存记录的数据库）的条件写，只有拣货单还不存在才创建。只有处理成功才确认；外部扣款还要使用付款方支持的防重复机制。"
         }
       ],
-      "example": "Vue 生成订单提交请求标识；Lambda 接收事件后按同一标识校验，重复事件返回此前结果。",
+      "example": "订单 O-42 付款后，SNS 把通知分别送进仓库与邮件队列。仓库程序碰到两次同编号的待办，只建立一张拣货单；邮件程序这时仍能独立处理自己的消息。",
       "links": [
         {
-          "label": "Lambda 与 SQS",
+          "label": "先看区别：什么时候用 SQS、SNS、EventBridge",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html"
+        },
+        {
+          "label": "消息处理失败后，SQS 与 Lambda 怎么做",
           "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/with-sqs.html"
         },
         {
-          "label": "DynamoDB 条件表达式",
+          "label": "只在记录不存在时写入：DynamoDB 条件表达式",
           "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
         }
       ],
       "lab": {
-        "goal": "在纸上或本地脚本重放重复与乱序的订单事件。",
+        "goal": "用纸演练一次重复送达",
         "steps": [
-          "准备 paid:e1、重复的 paid:e1，以及 shipped:e2 三条合成事件。先按正常顺序处理，再用空状态按 e2、e1、e1 重放。",
-          "定义库存扣减幂等键，记录每条消息产生的状态、库存和回执；千万不要把暂时失败标成成功。",
-          "为不合法的乱序消息明确重试或人工复核策略。"
+          "画“队列”和“已处理”两栏，队列写两张相同的待办“O-42, 建拣货单”，再写一张“O-43, 建拣货单”。",
+          "先取 O-42，写好拣货单后假装程序崩溃，没能确认。让另一位处理者再次拿到这号待办；先查“已处理”，再决定是否创建。",
+          "处理 O-43；另模拟“O-44 还没付款却收到发货待办”，记作待重试或人工核查，不标为成功。"
         ],
-        "verify": "重复接收只扣一次库存；非法父状态不被覆盖；处理回执可回溯事件。",
-        "cost": "纸上或本地即可。结束后清理本练习的模拟文件，不需 AWS 账户。"
+        "verify": "O-42、O-43 各只有一张拣货单；重送有记录；未付款的 O-44 没有发货。",
+        "cost": "用纸或本地表格就够，不建 AWS 资源，也不需要真实订单。"
       }
     },
     {
       "id": "dva-lesson-2",
       "domain": "development",
-      "title": "Lambda 与托管 API",
-      "summary": "按访问模式设计计算、数据读写和云端调用。",
+      "title": "点“查订单”后，云端谁来回答？",
+      "summary": "网页说“我想查 O-42”，服务器得收到问题、找到订单并回一个结果。把门口接请求的 API Gateway 和真正干活的 Lambda 分开，就能看懂这道调用链。",
+      "beginner": {
+        "question": "用户点订单详情。浏览器怎样从订单号拿到页面要显示的数据？",
+        "flow": [
+          "网页发出 GET /orders/O-42，意思是读取这张订单。",
+          "API Gateway 接请求，叫 Lambda 执行“查订单”的代码。",
+          "Lambda 读数据库，把订单状态交回网关；网页再显示“待发货”。"
+        ],
+        "check": {
+          "question": "接口返回 202“已受理”，报表文件一定已经能下载了吗？",
+          "answer": "没有。202 只说明系统接了单。后台完成生成后，要从任务状态或通知取得可下载结果。"
+        }
+      },
       "points": [
         {
-          "title": "SDK 和连接生命周期",
-          "text": "SDK（Software Development Kit，软件开发工具包）使用默认凭证链。不依赖可冻结的进程内状态；客户端和连接工厂可在 handler 外初始化并复用。"
+          "title": "网关接客，函数干活",
+          "text": "API 是程序间约定的请求和回答，例如 GET 读取、POST 提交。API Gateway 是入口，按路径与方法将请求交给后端；Lambda 是按请求运行代码的服务。查数据库和决定回复内容是后端代码的工作。"
         },
         {
-          "title": "不同调用的失败语义",
-          "text": "同步调用把错误交给调用方；Lambda 异步调用和 SQS 事件映射各有不同的重试与失败去向，不要假定配置可以互换。"
+          "title": "同步等答案，异步先接单",
+          "text": "查详情要当场答复，适合同步调用。耗时的报表可以先给任务号，由后台生成。Lambda 的直接异步调用和它从 SQS 取消息有不同的重试与失败处理，不能共用同一条“会重试几次”的答案。"
+        },
+        {
+          "title": "程序怎么连接 AWS",
+          "text": "SDK（Software Development Kit，软件开发工具包）是调用 AWS 的代码库。可在 Lambda 的请求处理函数外创建数据库客户端，供还活着的执行环境复用；订单状态仍应放数据库。执行环境可能被回收，内存不能当正式账本。"
+        },
+        {
+          "title": "入口等待上限和函数上限分别算",
+          "text": "AWS 当前给按需 Lambda 事件函数最多配置 30 分钟，默认值是 3 秒；有些调用方式另有限制。尤其不要以为网页或网关会等满函数上限。耗时任务先返回受理结果，不把用户一直挂在线上。"
         }
       ],
-      "example": "Spring Boot 的 AWS SDK for Java 2.x 客户端复用；遇到限流设带随机抖动的指数退避，不在所有错误上重试。",
+      "example": "查订单时，O-42 正常返回状态，查不存在的模拟订单可以返回 404。生成月报时，入口先返回 202 和任务 R-7；后台把文件生成后才把 R-7 的状态改为就绪。",
       "links": [
         {
-          "label": "Lambda 最佳实践",
+          "label": "API Gateway 是什么、放在请求的哪一站",
+          "url": "https://docs.aws.amazon.com/zh_cn/apigateway/latest/developerguide/welcome.html"
+        },
+        {
+          "label": "Lambda 的直接异步调用：接单和完成分开",
+          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/invocation-async.html"
+        },
+        {
+          "label": "Lambda 代码复用客户端与失败处理建议",
           "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/best-practices.html"
         },
         {
-          "label": "API Gateway 开发者指南",
-          "url": "https://docs.aws.amazon.com/zh_cn/apigateway/latest/developerguide/welcome.html"
+          "label": "Lambda 函数超时：当前上限和默认值（英文）",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html"
         }
-      ]
+      ],
+      "lab": {
+        "goal": "做一张同步与异步的接口验收表",
+        "steps": [
+          "画三列：网页、网关、订单程序。顺着箭头手写一次 GET 请求，并写出正常回复与不存在两种结果。",
+          "加一条“申请月报”请求：先写 202＋任务 R-7，再另画一条生成文件和将状态改为就绪的路线。",
+          "在月报路线里人为让后台失败，写出那一刻网页会看见什么，确认你没把 202 改解释成生成成功。"
+        ],
+        "verify": "能指出谁读取数据；能区分 404、已受理、已可下载三个真实状态。",
+        "cost": "可在纸上做。若本地模拟接口，使用虚构数据，做完停止本地进程。"
+      }
     },
     {
       "id": "dva-lesson-3",
       "domain": "security",
-      "title": "身份、密钥与用户权限",
-      "summary": "区分云服务调用权限、客户身份与数据授权，避免长期密钥进构建产物。",
+      "title": "已登录，也只能查自己的订单",
+      "summary": "“你是谁”“你能看哪一单”“程序能访问哪项 AWS 资源”是三道不同的检查。把它们拆开，再认识负责用户登录、程序身份和加密的服务。",
+      "beginner": {
+        "question": "小明已登录。把地址中的订单号改成邻居的，能拿到对方的订单吗？",
+        "flow": [
+          "Amazon Cognito 用户池完成登录，发给网页一个签名令牌。",
+          "订单 API 验证令牌后拿到已确认的用户编号，再查订单属于谁。",
+          "本人订单才返回；若不是本人，拒绝访问，不带出别人资料。"
+        ],
+        "check": {
+          "question": "已验证令牌确实属于小明，还要查订单归属吗？",
+          "answer": "要。登录凭证只证明小明的身份；后端还得确认这个订单确实属于小明。"
+        }
+      },
       "points": [
         {
-          "title": "工作负载身份",
-          "text": "IAM（Identity and Access Management，身份和访问管理）通过角色发临时凭证；分别给 Lambda、容器任务和流水线设置最小权限。"
+          "title": "客户身份：Cognito 和令牌",
+          "text": "Cognito 用户池管理账号和登录。JWT（JSON Web Token，JSON 网络令牌）是登录后签发的凭据。网关或后端校验签名、到期时间、签发方和适用范围后，才能信其中的身份。不要信用户自己填进请求的 ownerId。"
         },
         {
-          "title": "用户认证与数据加密",
-          "text": "Cognito 用户池认证应用用户。JWT（JSON Web Token，JSON 网络令牌）含声明；API 验证令牌并校验数据归属。KMS（Key Management Service，密钥管理服务）管加密密钥，Secrets Manager 存并轮换应用密码。"
+          "title": "程序身份：IAM 角色",
+          "text": "AWS IAM（Identity and Access Management，身份和访问管理）给运行中的程序可轮换的临时凭证。订单函数只需要读写订单表，就不要给它读所有桶的权力；发布程序和运行程序也各用各的角色。"
+        },
+        {
+          "title": "加密和登录密码：KMS 与 Secrets Manager",
+          "text": "KMS（Key Management Service，密钥管理服务）管理加密密钥和使用权限。Secrets Manager 则保存数据库密码等应用秘密，并可配置轮换。存了密码不代表谁都可以读它；需要读取的程序有单独权限。"
+        },
+        {
+          "title": "把检查做成两层",
+          "text": "入口验证令牌有效后，再在后端按已验证身份检查对象归属。前端可以把别人的订单按钮藏起来，但真正保护仍由服务端完成。"
         }
       ],
-      "example": "Vue 登录后发送访问令牌，Spring Boot 验证发布者和权限范围，再检查订单归属，不接受客户端传来的任意用户 ID。",
+      "example": "用户甲请求自己的 O-42，后端确认属主是甲，返回订单。甲拿有效令牌请求乙的模拟订单，API 拒绝。两次请求使用同一个订单函数角色访问数据库，角色没有替代对个人订单的判断。",
       "links": [
         {
-          "label": "Cognito 用户池",
+          "label": "Cognito 用户池怎样完成应用用户登录",
           "url": "https://docs.aws.amazon.com/zh_cn/cognito/latest/developerguide/cognito-user-pools.html"
         },
         {
-          "label": "Secrets Manager",
+          "label": "IAM 角色怎样提供临时凭证",
+          "url": "https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/id_roles.html"
+        },
+        {
+          "label": "区分加密密钥：AWS KMS",
+          "url": "https://docs.aws.amazon.com/zh_cn/kms/latest/developerguide/overview.html"
+        },
+        {
+          "label": "保存和轮换应用秘密：Secrets Manager",
           "url": "https://docs.aws.amazon.com/zh_cn/secretsmanager/latest/userguide/intro.html"
         }
-      ]
+      ],
+      "lab": {
+        "goal": "画出两张订单、两位顾客的访问表",
+        "steps": [
+          "写两张订单：O-42 属于甲，O-43 属于乙。把甲的有效令牌、过期令牌与后端角色画成三个不同标记。",
+          "在同一张表演练甲查自己的订单、甲查乙的订单、过期令牌查自己，分别填入口是否通过、业务是否返回数据。",
+          "再写一列订单函数需要什么 AWS 权限：仅列必须访问的表与动作，不写“管理员”。"
+        ],
+        "verify": "只有甲本人那一条返回资料；过期凭证在身份关被拒，别人的订单在业务权限关被拒。",
+        "cost": "本练习不注册用户、不创建 IAM 权限，不使用真实令牌。"
+      }
     },
     {
       "id": "dva-lesson-4",
       "domain": "deployment",
-      "title": "验证、基础设施与渐进发布",
-      "summary": "在提交、构建、云端集成测试和生产发布之间设可重复的验证点。",
+      "title": "测试过的版本，怎么安全发上线？",
+      "summary": "测试站试的是哪个文件，生产就该拿同一个文件。先认识构建、测试和发布，再用一个新版本只接少量流量的例子学会止损。",
+      "beginner": {
+        "question": "订单服务要发新版。怎样让少数请求先试，并保留快速退回的办法？",
+        "flow": [
+          "构建一次得到文件 A，先用文件 A 在测试环境验收。",
+          "把文件 A 发布为 Lambda 新版本，CodeDeploy 让线上别名先分少量流量。",
+          "观察告警；异常则停止扩大并按配置把流量切回旧版本。"
+        ],
+        "check": {
+          "question": "生产能不能用同一 Git 提交重新构建，再说它等于测试过的那个文件？",
+          "answer": "不能只看提交号。依赖或构建环境可能变；生产部署测试过的同一份文件，用可信内容摘要核对。"
+        }
+      },
       "points": [
         {
-          "title": "测试与模板",
-          "text": "CI/CD（Continuous Integration and Continuous Delivery，持续集成与持续交付）中先跑单元测试，再验证真实的云权限和集成。AWS SAM（Serverless Application Model，无服务器应用模型）和 CloudFormation 可把资源定义版本化。"
+          "title": "构建、测试、发布各做一件事",
+          "text": "CI/CD 是持续集成与持续交付。CodeBuild 能构建和跑测试，CodePipeline 把步骤与制品（构建生成的文件）连起来，CodeDeploy 管支持的部署目标怎样切换。生产不再另做一份未经测试的文件。"
         },
         {
-          "title": "灰度与回滚",
-          "text": "用 Lambda 版本和别名固定目标，通过 CodeDeploy 分批切流；CloudWatch 告警可以触发回滚。灰度成功也不能证明数据库迁移兼容。"
+          "title": "把环境写成文件",
+          "text": "CloudFormation 按模板创建和更新 AWS 资源。AWS SAM（Serverless Application Model，无服务器应用模型）让 Lambda、API 等常见资源写起来更简洁，再由 CloudFormation 部署。模板可审查，不等于真实云权限已通过。"
+        },
+        {
+          "title": "先小批尝试，再决定扩大",
+          "text": "Lambda 的已发布编号版本固定代码和大部分配置；别名是一个能指向版本的名字，例如 live。灰度指先让新版本接少量请求，以新版真实错误率与请求量做决定。样本太少、没有收到数据都不能直接算通过。"
+        },
+        {
+          "title": "回滚代码不等于撤销数据",
+          "text": "按部署和告警配置，CodeDeploy 可以停止或回滚流量。已写入的订单仍在：先保证旧版能读新版写的数据，再做不可逆迁移。"
         }
       ],
-      "example": "为 Java JAR（Java Archive，Java 归档文件）固定版本，CodeBuild 验证依赖并生成同一个制品，通过测试后再逐步切生产流量。",
+      "example": "测试通过的订单修复被发布为 v21，旧版是 v20。计划让 v21 接少量流量，告警发现新版本下单失败明显上升时切回 v20；另外检查这段时间 v21 写入的订单。",
       "links": [
         {
-          "label": "SAM 开发人员指南",
+          "label": "CodePipeline 怎样把同一份构建文件送到下游",
+          "url": "https://docs.aws.amazon.com/zh_cn/codepipeline/latest/userguide/welcome-introducing-artifacts.html"
+        },
+        {
+          "label": "用 AWS SAM 写无服务器资源模板",
           "url": "https://docs.aws.amazon.com/zh_cn/serverless-application-model/latest/developerguide/what-is-sam.html"
         },
         {
-          "label": "CodeDeploy 部署配置",
+          "label": "CodeDeploy 的流量切换配置",
           "url": "https://docs.aws.amazon.com/zh_cn/codedeploy/latest/userguide/deployment-configurations.html"
+        },
+        {
+          "label": "Lambda 版本是什么，哪些配置会固定",
+          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/configuration-versions.html"
         }
-      ]
+      ],
+      "lab": {
+        "goal": "桌面演练：继续灰度还是切回去",
+        "steps": [
+          "画三个框：构建、测试、生产。给文件 A 写一个虚构指纹，测试和生产都引用它；另给重编文件 B 写不同指纹。",
+          "在纸上给新版 40 次请求和 6 次错误，旧版 400 次请求和 2 次错误。分别算失败率，选继续放量或停止，并写理由。",
+          "画出流量切回旧版后，怎样核对新版期间写下的订单还能读取。"
+        ],
+        "verify": "能说出 15% 和 0.5% 分别属于哪个版本；发布结果认的是同一文件和独立的用户影响证据。",
+        "cost": "在纸上或本地表格完成，不创建实际部署、Lambda 或告警。"
+      }
     },
     {
       "id": "dva-lesson-5",
       "domain": "deployment",
-      "title": "AI 辅助开发与配置发布",
-      "summary": "用工具提高编写速度，用测试、审查和审批保证正确性。",
+      "title": "不重新打包，也能换功能开关",
+      "summary": "同一个订单应用，测试站想先用新版收据，生产还不改。把开关放到 AppConfig，不写死在程序里。人工智能（AI）可以帮你写用例，验证和发布由你把关。",
+      "beginner": {
+        "question": "想只让测试站先打开新版收据，怎样不用重新做一份镜像？",
+        "flow": [
+          "开发者在 AWS AppConfig 准备“新版收据：开”的配置。",
+          "把配置只发布给 test 环境；应用的 AppConfig Agent 在后台取新值。",
+          "测试站显示新版收据；prod 仍读生产配置，顾客看到旧版。"
+        ],
+        "check": {
+          "question": "控制台显示 test 发布完成，所有进程一定立刻读到了新值吗？",
+          "answer": "不一定。代理按周期拉取，应用也可能缓存。用实际测试请求看应用采用的配置版本与结果。"
+        }
+      },
       "points": [
         {
-          "title": "代码生成边界",
-          "text": "给助手提供经过脱敏的接口和失败行为，检视生成代码的权限范围、错误处理与依赖，不输入真实凭证或客户数据。"
+          "title": "同一程序，开关分环境",
+          "text": "AWS AppConfig 保存并发布应用配置。按 test（测试）和 prod（生产）分别部署，程序根据自己的环境取值。同一个镜像能看到不同的配置；别让两个环境无意中共读一个开关。"
         },
         {
-          "title": "代码与配置分开",
-          "text": "配置变更也会造成故障。用 AWS AppConfig 验证和有限范围发布，监控代理与版本状态。"
+          "title": "发布的不只是代码",
+          "text": "配置值也可能写错。先验证格式，再到测试环境看实际效果；生产可以逐步部署配置。配置过的 CloudWatch 告警可以帮助发现问题并触发回退，仍需确认实际服务读到了正确值。"
+        },
+        {
+          "title": "AI 先帮你写测试，不替你批准",
+          "text": "给人工智能助手的是虚构请求、预期输出和失败行为，不给生产密码或用户资料。要求它同时写“应该通过”和“应该拒绝”；自己读代码和测试，确保失败不是被吞掉了。"
+        },
+        {
+          "title": "知道一次变更是谁批准的",
+          "text": "记录配置版本、目标环境、验证结果。AI 生成内容只作建议；不能用它的输出直接执行生产操作。"
         }
       ],
-      "example": "让 AI 草拟 Java 幂等处理的单元测试；人工补充并发、失联、重复提交和跨租户用例，通过后才合并。",
+      "example": "发布测试站开关 v3 后，你让 AI 草拟“开→显示新版”“关→仍显示旧版”和“配置暂未加载”三个用例。实际请求确认 test 使用 v3、prod 仍使用 v2，才把测试结论记入发布记录。",
       "links": [
         {
-          "label": "AppConfig 用户指南",
+          "label": "AppConfig 的职责：保存、验证与发布应用配置",
           "url": "https://docs.aws.amazon.com/zh_cn/appconfig/latest/userguide/what-is-appconfig.html"
         },
         {
-          "label": "DVA-C03 技术和概念",
+          "label": "为同一应用建测试和生产配置环境",
+          "url": "https://docs.aws.amazon.com/zh_cn/appconfig/latest/userguide/appconfig-creating-environment.html"
+        },
+        {
+          "label": "AppConfig 怎样把开关逐步发下去",
+          "url": "https://docs.aws.amazon.com/zh_cn/appconfig/latest/userguide/deploying-feature-flags.html"
+        },
+        {
+          "label": "DVA-C03 官方学习范围里的技术和概念",
           "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/dva-03-technologies-concepts.html"
         }
-      ]
+      ],
+      "lab": {
+        "goal": "模拟只在测试环境打开收据开关",
+        "steps": [
+          "画两张环境卡。test、prod 都先写“v2，旧收据”，再只给 test 改成“v3，新收据”。",
+          "自己写下打开、关闭和应用还没拿到新值时的预期。若用 AI 起草，只给虚构请求和可公开的规则。",
+          "模拟一个 test 进程缓存了旧配置，用一次请求核对实际读到的版本，记录不同步时该检查代理还是程序缓存。"
+        ],
+        "verify": "prod 保持 v2；test 不只看控制台，还需验证自己生效的版本和收到的收据。",
+        "cost": "本地两份配置文件或纸笔就够；不需要真实凭证、云配置或助手账号。"
+      }
     },
     {
       "id": "dva-lesson-6",
       "domain": "operations",
-      "title": "观测、诊断与优化",
-      "summary": "从错误率、时延和积压定位故障，再用可复现压测验证变更。",
+      "title": "订单变慢，先量哪一段在等",
+      "summary": "“付款好慢”不告诉你哪里慢。先看是不是很多人遇到，再找一笔具体请求，最后把时间分给队列、程序和外部服务。",
+      "beginner": {
+        "question": "一张订单足足等了 2 秒。该先增加函数实例，还是检查数据库？",
+        "flow": [
+          "CloudWatch 的延迟指标显示一批下单请求变慢。",
+          "用无敏感信息的请求号查日志，再看这笔请求的分段追踪。",
+          "若数据库段用了 1.8 秒，先查该读写；若等待在函数启动前，再查入口或执行环境。"
+        ],
+        "check": {
+          "question": "CloudWatch 显示函数很空闲，但数据库写入经常被限流。提高 Lambda 并发能修好吗？",
+          "answer": "不一定。先看哪个数据库资源被限流。让更多函数同时打过去，可能反而使这个瓶颈更严重。"
+        }
+      },
       "points": [
         {
-          "title": "指标、日志和追踪",
-          "text": "用 CloudWatch 看时序与分位数，结构化日志按请求 ID 查详情，分布式追踪把网关、函数和下游耗时连起来。"
+          "title": "指标看规模，日志看一件事",
+          "text": "指标是随时间记录的数值，如错误笔数、延迟或待处理消息数。CloudWatch 可以把变化画成图。p95 是第 95 百分位，用来看看大多数人等了多久；平均数可能遮住少数特别慢的请求。日志再用无敏感信息的请求号定位具体失败。"
         },
         {
-          "title": "限流与吞吐",
-          "text": "区分并发不足、单键热写、连接池耗尽和下游故障。并发是上限，预置并发主要针对初始化延迟，不能自动增加数据库容量。"
+          "title": "追踪把不同服务的时间连起来",
+          "text": "分布式追踪将一次请求在网关、函数和下游调用中的时间标出来。异步任务要同时看入队到开始处理的时间，不能只看入口返回多久。新项目可用 OpenTelemetry（一套通用观测标准）；AWS X-Ray 等工具可以查看追踪。"
+        },
+        {
+          "title": "限流和冷启动问两个问题",
+          "text": "限流是服务临时接不下请求。先查错误来源、容量和是否总在读写同一个键。冷启动是新执行环境初始化的等待；Lambda 预置并发可提前准备一批环境，但不会给 DynamoDB 加容量。"
+        },
+        {
+          "title": "固定同一种流量再复测",
+          "text": "一次只改一处，用同一负载比改前改后，包括 p95、错误和成功量；日志不要记录订单资料、付款凭证或访问令牌。"
         }
       ],
-      "example": "Vue 记录 HTTP 状态与请求 ID；后端按入口请求追到 DynamoDB 节流，再以更均匀的分区键验证改善。",
+      "example": "如果追踪显示程序 2 秒内有 1.8 秒在等 DynamoDB，并且账页写入集中于一个键，先验证这个键是否过热。只增加 Lambda 并发，可能让这条数据库队伍排得更长。",
       "links": [
         {
-          "label": "CloudWatch Logs Insights",
+          "label": "读懂 CloudWatch 的百分位与其它统计",
+          "url": "https://docs.aws.amazon.com/zh_cn/AmazonCloudWatch/latest/monitoring/Statistics-definitions.html"
+        },
+        {
+          "label": "CloudWatch Logs Insights：按条件搜日志",
           "url": "https://docs.aws.amazon.com/zh_cn/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
         },
         {
-          "label": "Lambda 与 X-Ray",
-          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/services-xray.html"
+          "label": "用 OpenTelemetry 接进 AWS 追踪（英文）",
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-migration.html"
+        },
+        {
+          "label": "预置并发怎样减少 Lambda 初始化等待",
+          "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/provisioned-concurrency.html"
         }
-      ]
+      ],
+      "lab": {
+        "goal": "把一笔虚构订单拆成时间条",
+        "steps": [
+          "写同一个请求号 O-test-42 的四个时间：入队 0 秒、开始处理 2 秒、开始数据库调用 2.1 秒、处理完成 3.4 秒；数据库到 3.3 秒才回。",
+          "在纸上先圈出排队 2 秒，再圈住函数内部耗时 1.4 秒中那段 1.2 秒的数据库调用。不要把包含关系的数字重复相加。",
+          "再画一个主要慢在初始化的对照样本。两个样本分别写最先要查看的日志或指标。"
+        ],
+        "verify": "能回答第一笔慢在哪两段、第二笔为何不能同样归因；日志不含客户数据。",
+        "cost": "只需纸笔或本地表格，不跑云端压测，不生成真实业务日志。"
+      }
     },
     {
       "id": "dva-lesson-7",
       "domain": "development",
-      "title": "实战：Spring Boot 订单接 DynamoDB",
-      "summary": "完成请求、条件写和错误排查的证据闭环。离线先验证应用逻辑，不把本地成功当成云权限通过。",
+      "title": "动手：重按两次，只生成一张订单",
+      "summary": "用你会的 Java 后端做一个小练习。先用内存当订单表，验证请求重发也只建一张单；再认识上云以后 DynamoDB 条件写和访问权限分别管什么。",
+      "beginner": {
+        "question": "点下单以后网页没收到回应，用户又按一次。怎么让它找到原来的订单？",
+        "flow": [
+          "Vue 网页第一次提交时给这笔请求一个唯一号码，重试沿用它。",
+          "Spring Boot 按用户编号和这个号码查找或原子写入订单。",
+          "内容相同就返回原订单号；同一个号码却改了金额，返回冲突。"
+        ],
+        "check": {
+          "question": "先查号码不存在，再无条件写，会不会被两笔同时抵达的请求绕过去？",
+          "answer": "会。两边可能同时看到“还没有”。用一次原子条件写来抢第一笔；后来者读已有结果。"
+        }
+      },
       "points": [
         {
-          "title": "本地与生产完全分开",
-          "text": "建立 OrderRepository 接口。离线用内存实现或 DynamoDB Local；AWS SDK（Software Development Kit，软件开发工具包）for Java 2.x 明确配置本地端点与虚构凭证。生产取消端点和假签名覆盖，由 IAM（Identity and Access Management，身份和访问管理）工作负载角色提供临时凭证。"
+          "title": "前端负责重试用同一号码",
+          "text": "Vue 是网页界面；Spring Boot 是 Java 服务框架。把同一次操作的号码放在 Idempotency-Key 请求头：请求重试不换，真正新买一单才换。记录已验证的用户编号与请求内容摘要，别让不同用户共享结果。"
         },
         {
-          "title": "同一业务请求只生效一次",
-          "text": "用调用者、幂等键、请求摘要定义语义，使用 DynamoDB 条件写控制并发。相同内容重试返回原结果，改金额重用同一个键则返回冲突。先读后无条件写无法防并发。"
+          "title": "用条件写拿回原订单",
+          "text": "DynamoDB 的条件表达式让“还没有这条记录”与写入在同一步检查。可按用户＋号码把订单和请求摘要放进同一个键；若订单与防重复凭据必须分开保存，就用 DynamoDB 事务同时写。条件不满足时读取已有结果：相同内容给原单，变更金额可回 HTTP 409（冲突）。"
         },
         {
-          "title": "用证据排查权限",
-          "text": "记录 SDK 实际调用身份、区域、动作、资源 ARN（Amazon Resource Name，亚马逊资源名称）和请求 ID，绝不记录秘密。若 Query 查询 GSI（Global Secondary Index，全局二级索引），权限应覆盖目标索引。DynamoDB Local 不验证云端 IAM。"
+          "title": "模拟和云权限分开验收",
+          "text": "先用 Java 内存仓储，或用只监听本机的 DynamoDB Local 和测试占位凭证。在 AWS 运行时，去掉本地地址和占位配置，通过运行角色取得临时凭证。若上线列表访问被拒并且正用二级索引（另一个查找入口），检查权限是否覆盖这个索引，而不是直接加管理员。"
         }
       ],
-      "example": "Vue 发 POST /orders 与 Idempotency-Key。Spring Boot 处理正常提交、同键重试和同键改金额（409）。模拟创建成功但列表 Query 返回 AccessDenied：核对查询索引，不给进程加管理员权限。",
+      "example": "同一位测试顾客先用号码 K7 提交金额 500，服务返回 O-42。马上用 K7 和金额 500 再试，仍返回 O-42。K7 改为 600 时返回 409；存储里只有一张订单。",
       "links": [
         {
-          "label": "DynamoDB 本地部署",
+          "label": "本地运行 DynamoDB，不用连接真实 AWS",
           "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/DynamoDBLocal.html"
         },
         {
-          "label": "Java SDK 默认凭证链",
+          "label": "DynamoDB 怎样只在条件满足时写记录",
+          "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
+        },
+        {
+          "label": "DynamoDB 什么时候能把两次写入一起完成",
+          "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/transaction-apis.html"
+        },
+        {
+          "label": "Java SDK 如何从运行环境找 AWS 凭证",
           "url": "https://docs.aws.amazon.com/zh_cn/sdk-for-java/latest/developer-guide/credentials-chain.html"
         },
         {
-          "label": "DynamoDB 表与索引授权",
+          "label": "单独检查表和索引的授权范围",
           "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/iam-policy-specific-table-indexes.html"
         }
       ],
       "lab": {
-        "goal": "提交一份本地幂等测试结果和一条模拟权限排障记录。",
+        "goal": "本地验证一个下单接口",
         "steps": [
-          "编写 POST /orders 的请求与响应样例；内存仓储即可起步。有 DynamoDB Local 才连接仅本机可访问的端点，使用假凭证。",
-          "测试正常提交、同键重试、同键不同内容、并发提交。断言订单号、写入次数与冲突状态。",
-          "令仓储对列表查询返回模拟 AccessDenied。写下脱敏的动作、请求 ID、区域和目标索引，再列待核验的最小权限。明确这只是模拟，不能证明云端授权。"
+          "定义本地 POST /orders：输入顾客 A、金额 500、请求号 K7，输出订单编号。没有 Java 环境也可在两列表格模拟“首次写”和“再次读”。",
+          "在隔离测试中分别验证首次提交、同号重试、两条同号同时提交、同号改金额。代码版用带原子写入保证的内存容器或本地条件写；纸面版先画两次并发读取的失败反例。",
+          "模拟列表操作被拒，写下要查的角色、动作和目标表或索引，不含秘密；写明本地只验逻辑，真正云授权需要隔离 AWS 环境另测。"
         ],
-        "verify": "重试返回原订单，并发仅写一次，改金额返回冲突；排障记录指出应检查角色与索引 ARN，不含秘密。",
-        "cost": "全程可离线，不需部署。退出本地数据库进程并删除本练习产生的临时目录。"
+        "verify": "第一次和重复提交都指同一订单号、只有一次写入；改金额返回冲突，排障记录不含密钥。",
+        "cost": "可全程纸面或本地；不要为这题开云资源。结束退出本地进程，删除练习临时数据。"
       }
     },
     {
       "id": "dva-lesson-8",
       "domain": "deployment",
-      "title": "实战：AI 辅助验收、灰度与回滚",
-      "summary": "把一次代码修复变成可审查的发布决定：负向测试、样本充足的灰度指标和数据兼容检查。",
+      "title": "动手：新版订单出错，先停还是继续？",
+      "summary": "沿用上节的重复下单修复。先证明测试真的能抓错，再用两组样本做发布决定，最后检查切回旧版之后订单还完整。",
+      "beginner": {
+        "question": "新版接了一小部分订单，开始报错。怎样判断该停止上线，并确认已经写进去的订单没被丢下？",
+        "flow": [
+          "新旧版本各记请求数与错误数，验收员按事前写好的条件判断。",
+          "新版达到停止条件时，只把新流量切回旧版本，不删除订单。",
+          "运维用合成订单查旧版能否读新版的数据，再核对期间实际写入。"
+        ],
+        "check": {
+          "question": "切回旧版以后错误掉下来了，这段时间的错误订单也自动修好了？",
+          "answer": "没有。回滚流量不会删掉或修复已经落盘的数据。还要对账，决定补处理或人工修复。"
+        }
+      },
       "points": [
         {
-          "title": "先证明测试能抓住错误",
-          "text": "向 AI（Artificial Intelligence，人工智能）提供脱敏的 API（Application Programming Interface，应用程序编程接口）契约、失败样例与局部改动。不得提供生产令牌。人工检查生成实现权限、异常和依赖；在旧实现上验证用例确实因目标缺陷失败。"
+          "title": "先做一个会失败的测试",
+          "text": "给 AI 一段脱敏的接口和失败预期，让它草拟测试。先让旧版在“同一请求只能下单一次”这条断言上失败，再跑新版。补上正常请求、旧格式、无权限和下游断线，避免测到的只有成功。"
         },
         {
-          "title": "同一制品，渐进发布",
-          "text": "CI/CD（Continuous Integration and Continuous Delivery，持续集成与持续交付）先用同一制品做独立环境的集成测试。生产将小比例流量切给新的 Lambda 版本；分别观察新版本错误率、尾延迟和样本量。"
+          "title": "比较比率，也比较样本数",
+          "text": "预先写明什么时候扩大、什么时候等更多数据、什么时候停止。新版只有一两次请求时不要凭感觉增加流量；错误率要以该版本自己的请求数为分母。"
         },
         {
-          "title": "流量回滚和数据修复分别验证",
-          "text": "CodeDeploy 可依靠告警停止和回滚部署，但不会撤销已写入的数据。旧版本须能读新数据；用扩展—收缩策略保留回滚窗口，再删旧字段。"
+          "title": "切流和检查数据分别执行",
+          "text": "CodeDeploy 的流量回滚依赖部署配置和告警。上线前准备旧版仍可读取新增字段的数据；本轮先加字段，留出回滚窗口，确认退路不需要它以后再删旧字段。"
         }
       ],
-      "example": "Spring Boot 订单服务修复重复下单，同时新增字段。由开发者审查 AI 生成测试，覆盖重复、旧格式、慢依赖。模拟一次只给新版 10% 流量，失败则切回旧版本并审查期间写入。",
+      "example": "演练先给 v21 少量流量。两个窗口里 v21 都达到样本下限且超过约定错误率，于是流量恢复到 v20。v21 已经写入的几条测试订单仍在，核对数量并用 v20 读取证明兼容。",
       "links": [
         {
-          "label": "DVA-C03 技术和概念",
-          "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/dva-03-technologies-concepts.html"
+          "label": "用 SAM 分批更新 Lambda 应用",
+          "url": "https://docs.aws.amazon.com/zh_cn/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html"
         },
         {
-          "label": "CodeDeploy 重新部署和回滚",
+          "label": "CodeDeploy 怎样停止部署并回滚",
           "url": "https://docs.aws.amazon.com/zh_cn/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html"
         },
         {
-          "label": "SAM 渐进部署",
-          "url": "https://docs.aws.amazon.com/zh_cn/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html"
+          "label": "官方 DVA-C03 考试技术范围",
+          "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/dva-03-technologies-concepts.html"
         }
       ],
       "lab": {
-        "goal": "演练一次继续灰度、一次停止部署，留下测试、指标和回滚记录。",
+        "goal": "做一次失败回滚，再做一次可继续的发布演习",
         "steps": [
-          "写至少四个合成场景：正常、重复、旧版输入、下游暂时失败。可请 AI 草拟断言，但不分享生产数据。先证明旧实现会失败，再验证修复。",
-          "模拟新版本 40 次请求中 6 次失败、旧版本 400 次请求中 2 次失败。设置阈值：连续两个窗口各至少 20 次新版请求且失败率大于 5% 才回滚；样本不足不扩大。另造一个异常窗口和一个健康窗口，各自演练。",
-          "写出回滚后检查旧版本可读性、核对期间写入及暂停不可逆迁移的步骤。"
+          "选正常、重复请求、旧格式、下游断线四个假输入。先在旧版证明重复会失败，再跑新版；纸面版写出不同的预期记录数。",
+          "举例事前约定：新版连续两个窗口各至少 20 次请求、每个窗口错误率都高于 5% 时回滚。分别演练 6/40＋3/40 的异常组、1/40＋1/40 的健康组，再用 1/5 的不足样本做反例。",
+          "切回旧版后，记下如何核对新增字段的数据可读、新版期间实际写入数量，以及怎样处理异常订单。"
         ],
-        "verify": "先记录失败再记录通过；可据样本与窗口做决定；切流后还会验数据。",
-        "cost": "本地测试和表格足够。不要为这项演练创建云资源；结束后移除临时测试数据。"
+        "verify": "异常组回滚，健康组可以按计划继续，样本不足不扩量；有单独的兼容和对账结果。",
+        "cost": "练习只需本地测试或表格，不改生产，不触发真实付款、部署或云告警。"
       }
     }
   ],

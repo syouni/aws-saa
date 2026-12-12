@@ -139,3 +139,25 @@ html{scroll-padding-top:1rem}
   .track-actions{grid-column:auto}
 }
 @media(max-width:360px){.reference-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* First-time route: three chapter-related links next to, not in place of, the catalog. */
+.home-first-steps {
+  margin-block: .35rem 1.1rem;
+  padding-block: .7rem .8rem;
+  border-block: 1px solid var(--hp-line);
+}
+.home-first-steps h3 { margin: 0 0 .42rem; font-size: .92rem; }
+.home-first-steps ol {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .35rem 1.35rem;
+  list-style: decimal outside;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.home-first-steps li::marker { color: var(--sd-accent,#9c4723); font-weight: 700; }
+.home-first-steps li span { display: block; font-size: .83rem; color: var(--hp-muted); }
+.home-first-steps a { color: var(--sd-accent,#9c4723); text-underline-offset: .16em; font-weight: 700; }
+@media(max-width: 40rem) {
+  .home-first-steps ol { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+}

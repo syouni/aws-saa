@@ -15,6 +15,18 @@
 
 .resource-heading{margin:20px 0 6px}.resource-links{display:grid;gap:8px;margin:0;padding-inline-start:1.3rem}.resource-links a{font-weight:650;text-underline-offset:.15em}.resource-links span{display:block;color:var(--dim);font-size:.9rem;overflow-wrap:anywhere}.resources-note{color:var(--dim);font-size:.92rem;margin-bottom:0}
 </style><link rel="stylesheet" href="./reading.css?v=3"><link rel="stylesheet" href="./reading-toast.css?v=2"><script defer src="./practice-config.js?v=2"></script><script defer src="./reading-sync.js?v=3"></script><script defer src="./saa-chapter-practice.js?v=1"></script><script defer src="./reading.js?v=6"></script><link rel="stylesheet" href="./exam-nav.css?v=4"><script defer src="./exam-nav.js?v=7"></script><link rel="stylesheet" href="./study-design.css?v=3"><link rel="stylesheet" href="./study-reader.css?v=5"><script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><script defer src="./study-place.js?v=3"></script><script defer src="./saa-term-search.js?v=1"></script><link rel="stylesheet" href="./study-workspace.css?v=1">
+<style>
+.saa-course-page .reader-article .beginner-flow { margin-block: .8rem 1.15rem; padding-inline-start: 1.55rem; }
+.saa-course-page .reader-article .beginner-flow > li { margin-block: .68rem; padding-inline-start: .25rem; }
+.saa-course-page .reader-article .beginner-flow > li::marker { font-weight: 700; color: var(--reader-accent); font-variant-numeric: tabular-nums; }
+.saa-course-page .reader-article :is(.saa-think,.saa-extra) > summary { padding-block: .38rem; min-block-size: 2.5rem; color: var(--reader-accent); line-height: 1.55; font-weight: 650; }
+.saa-course-page .reader-article .saa-think > summary { color:var(--reader-ink); }
+.saa-course-page .reader-article :is(.saa-think,.saa-extra) > p { margin-top: .55rem; }
+.saa-course-page .reader-article .saa-extra { margin-block: .75rem; padding-block: .15rem; border-bottom: 1px solid var(--reader-line); }
+.saa-course-page .reader-article .unit code { overflow-wrap:anywhere; }
+.saa-course-page .reader-article .flow li > span { color:var(--reader-accent); font-weight:700; }
+.saa-course-page .reader-article .resource-links li > span { color: var(--reader-muted); }
+</style>
 </head>
 <body class="saa-course-page study-reader study-shell" data-reading-course="saa"><a class="study-skip" href="#study-main">跳到正文</a><header class="read-header study-top"><div class="wrap read-head study-top-row"><a class="read-brand study-brand" href="./#tracks"><span class="study-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.7 6.5 4.7 3.6 5.6v12.9c2.9-.9 5.6-.9 8.4 1 2.8-1.9 5.5-1.9 8.4-1V5.6c-2.9-.9-5.6-.9-8.4 1ZM12 6.6v12.8"/><path d="M6.5 9.2h2.7m5.6 0h2.7M6.5 12.6h2.7m5.6 0h2.7"/></svg></span><span class="study-brand-name">学习实验室</span></a><nav aria-label="本路线"><a href="./#tracks">课程目录</a><button type="button" data-theme-switch aria-label="切换深浅主题"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.4"/><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8Z" fill="currentColor" stroke="none"/></svg></button></nav></div></header>
 <main class="wrap lesson study-wide-route" id="study-main">
@@ -22,8 +34,8 @@
   <div class="reader-hero-copy">
     <p class="reader-path"><a href="./#tracks">学习路线</a><span aria-hidden="true">/</span><span>SAA-C03</span></p>
     <p class="reader-eyebrow">解决方案架构师助理级 · 中文教程</p>
-    <h1>把一个 Java 服务放上 AWS</h1>
-    <p class="reader-lead">用你熟悉的 Spring Boot 订单服务，理解 AWS 组件到底解决什么问题。不背服务名，先搞懂请求怎么走、故障怎么扛、钱花在哪。</p>
+    <h1>一笔订单怎样在云上跑起来？</h1>
+    <p class="reader-lead">跟着一家卖杯子的小店，从下单、查单学到退货。亚马逊云科技（AWS）提供运行程序、保存文件等服务。先看店里遇到什么问题，再决定用哪一种。</p>
   </div>
   <div class="reader-start">
     <p><strong>9 章</strong> · 中文教程</p>
@@ -57,101 +69,311 @@
   </aside>
   <div class="saa-article reader-article">
 <section class="card lesson-map" aria-labelledby="map-title">
-<h2 id="map-title">先看全局</h2>
-<p>假设有一个 Vue 前端，用户能查订单、下单、上传附件。下面是一种<strong>用于学习的参考架构</strong>，不是每个项目都要部署所有组件。</p>
-<ol class="flow" aria-label="三个请求路径">
-<li><span>前端页面</span><p>浏览器 → CloudFront → 私有 <a class="term-ref" href="#term-s3">S3</a><span class="term-expansion">（Amazon Simple Storage Service，亚马逊简单存储服务）</span>（Vue 构建产物）</p></li>
-<li><span>订单 <a class="term-ref" href="#term-api">API</a><span class="term-expansion">（Application Programming Interface，应用程序编程接口）</span></span><p>浏览器 → <a class="term-ref" href="#term-alb">ALB</a><span class="term-expansion">（Application Load Balancer，应用负载均衡器）</span> → 两个可用区里的 Spring Boot → 私有 <a class="term-ref" href="#term-rds">RDS</a><span class="term-expansion">（Amazon Relational Database Service，亚马逊关系型数据库服务）</span></p></li>
-<li><span>后台任务</span><p>Spring Boot → <a class="term-ref" href="#term-sqs">SQS</a><span class="term-expansion">（Amazon Simple Queue Service，亚马逊简单队列服务）</span> → 消费者；附件可放在独立的私有 S3 桶</p></li>
+<h2 id="map-title">小林买了店里最后一只蓝杯子</h2>
+<p>小林打开网页，付了款。第二天杯子到了，杯沿有个缺口。他拍了张照片，找到订单 1001，申请退货。如果由你来做这个网站，你得记住哪些信息？</p>
+<ol class="flow" aria-label="这笔订单的三个动作">
+<li><span>下单</span><p>小林点一次“购买”。店里要记下谁买了什么，把余量从 1 改成 0，给他一个订单号。</p></li>
+<li><span>查单</span><p>他刷新页面。网站要找到刚才那笔订单，显示“已付款”，不能再扣一次钱。</p></li>
+<li><span>退货</span><p>照片要能找回来，退货单要能跟踪进度。即使邮件晚了几分钟，申请也不能丢。</p></li>
 </ol>
-<p class="tip">服务之间为什么这样接？按下面的顺序学，缩写首次出现时写出英文全称和中文意思，忘了也可以直接跳到页末速查表。</p>
+<p>网页负责显示和收集信息，店里的程序检查能不能办，数据库保存办完的结果。用 Vue 做网页、用 Java 的 Spring Boot 写程序，是其中一种做法。没写过代码也能跟着学。</p>
+<p><strong>第一次来？</strong>先读 <a href="#network">第 1 章</a>，看到“先想一下”就停下来猜一猜。读这九章不用开云账号。卡在英文缩写时，点带下划线的词可<a href="#glossary">查全称和用途</a>。</p>
 </section>
 <section class="card unit" id="network">
-<p class="kicker">01 · NETWORK</p><h2>网络：请求从哪儿进，数据库放哪儿？</h2>
-<p><strong>Region（区域）</strong>是东京这类地理区域；一个 Region 有多个 <strong><a class="term-ref" href="#term-az">AZ</a><span class="term-expansion">（Availability Zone，可用区）</span></strong>。<strong><a class="term-ref" href="#term-vpc">VPC</a><span class="term-expansion">（Virtual Private Cloud，虚拟私有云）</span></strong> 是你在一个 Region 内的隔离网络；一个子网只属于一个 AZ。</p>
-<ul><li><strong>公有子网</strong>的路由表有通往 Internet Gateway 的路由，适合放面向互联网的 ALB。把实例放在公有子网并不会自动让它可公网访问。</li><li><strong>私有子网</strong>可以放应用和数据库。私有 <a class="term-ref" href="#term-ipv4">IPv4</a><span class="term-expansion">（Internet Protocol version 4，互联网协议第 4 版）</span> 实例需要主动访问公网时，可用公有 <a class="term-ref" href="#term-nat">NAT</a><span class="term-expansion">（Network Address Translation，网络地址转换）</span> Gateway；它不是外部访问应用的入口。</li><li><strong>Security Group</strong> 像有状态的门卫：ALB 只放行用户访问 <a class="term-ref" href="#term-https">HTTPS</a><span class="term-expansion">（Hypertext Transfer Protocol Secure，安全超文本传输协议）</span>，应用端口只允许 ALB 的安全组，数据库端口只允许应用的安全组。Network <a class="term-ref" href="#term-acl">ACL</a><span class="term-expansion">（Access Control List，访问控制列表）</span>是子网级、无状态的，来回流量要分别考虑。</li></ul>
-<div class="tip"><strong>看题线索：</strong>私有实例只需要访问同区域 S3？先考虑 S3 Gateway Endpoint，不必为了这条流量绕 NAT。</div>
-<h3>先画路线，再决定加什么</h3><ol class="steps">
-<li><strong>划分地址：</strong>给 VPC 划一个 <a class="term-ref" href="#term-cidr">CIDR</a><span class="term-expansion">（Classless Inter-Domain Routing，无类别域间路由）</span>，比如 10.0.0.0/16。再切出互不重叠的子网，例如 10.0.1.0/24 放入口、10.0.11.0/24 放应用，另一 AZ 再重复一套布局。</li>
-<li><strong>入站：</strong>用户先经 <a class="term-ref" href="#term-dns">DNS</a><span class="term-expansion">（Domain Name System，域名系统）</span> 找到入口。互联网面向的 ALB 放在有默认路由通往 <a class="term-ref" href="#term-igw">IGW</a><span class="term-expansion">（Internet Gateway，互联网网关）</span> 的公有子网，应用留在私有子网。要让一台 IPv4 实例直接走 IGW 双向通公网，还得有公网地址和放行规则。</li>
-<li><strong>出站：</strong>私有子网要下载公网更新时，路由可以指向公有子网的 NAT Gateway，再出去；只读同区域的 S3，可以在对应路由表关联 S3 网关端点，不必走公网路线。</li>
-<li><strong>放行：</strong><a class="term-ref" href="#term-sg">SG</a><span class="term-expansion">（Security Group，安全组）</span> 有状态，已放行连接的返回流量不必按反向再配置；<a class="term-ref" href="#term-nacl">NACL</a><span class="term-expansion">（Network Access Control List，网络访问控制列表）</span> 在子网边界、无状态，双向规则都要检查。路由决定往哪走，放行规则决定能不能过。</li></ol>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/vpc/latest/userguide/vpc-example-private-subnets-nat.html" target="_blank" rel="noopener noreferrer">公有／私有子网与 NAT 网关</a><span>对着官方示意图看路由表：入站走哪条路径，私有子网又怎样出网。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/vpc/latest/privatelink/vpc-endpoints-s3.html" target="_blank" rel="noopener noreferrer">S3 网关端点</a><span>复习为什么同区域访问 S3 不一定要走 NAT，也看清本地机房的限制。</span></li></ul>
+<p class="kicker">01 · NETWORK</p>
+<h2>网络：顾客能查订单，为什么不能直连数据库？</h2>
+<p>订单 1001 里有小林的地址。小林只想知道自己的杯子发货没有。要是让浏览器直接查整张订单表，别人的地址也可能被看到。</p>
+<h3>小林按下“查看订单”以后</h3>
+<ol class="steps beginner-flow">
+<li><strong>先找入口。</strong>浏览器用域名系统（<a class="term-ref" href="#term-dns">DNS</a>）查到入口地址，通过加密连接（<a class="term-ref" href="#term-https">HTTPS</a>）发出查询。入口是应用负载均衡器（<a class="term-ref" href="#term-alb">ALB</a>），它把请求交给一台健康的应用服务器。</li>
+<li><strong>查自己的单。</strong>服务器先确认登录的人是小林，再向数据库查询“属于小林、编号 1001 的订单”。即使有人改了网址里的数字，也不能跳过这一步。</li>
+<li><strong>只返回结果。</strong>数据库把发货状态交给程序，程序通过原来的入口把结果送回网页。数据库不用向公网开放。</li>
+</ol>
+<p><strong>反过来，程序要主动上网呢？</strong>不直接对外开放的服务器要下载网上的更新时，可通过公有网络地址转换网关（<a class="term-ref" href="#term-nat">NAT</a> 网关）出去。它只为从内部发起的连接提供出路。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：程序会在夜里下载更新，能把它的上网出口直接当作查单入口吗？</summary>
+<p>不能。出口只允许里面先发起的连接及其回复。顾客查单是从外面新发起的请求，要交给对外的应用入口。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：照着一张网络图找到入口和出口</summary>
+<p>在东京这样的一个区域里，可以划出店铺自己的隔离网络，叫虚拟私有云（<a class="term-ref" href="#term-vpc">VPC</a>）。里面可以再划出几个小网段，叫子网。每个子网只属于一个可用区（<a class="term-ref" href="#term-az">AZ</a>），也就是区域里相互隔离的一组机房。把入口和应用都部署在两个可用区里，一边故障，另一边还有机会接单。</p>
+<p>比如用 <a class="term-ref" href="#term-cidr">CIDR</a> 这种写法表示地址范围：整个网络是 10.0.0.0/16，入口用 10.0.1.0/24，应用用 10.0.11.0/24。另一个可用区要用不重叠的网段。</p>
+<p>路由表指明往哪里走。公有子网有直通互联网网关（<a class="term-ref" href="#term-igw">IGW</a>）的路由。服务器要直接用第四版互联网地址（<a class="term-ref" href="#term-ipv4">IPv4</a>）上网，还得有公网地址和放行规则。私有子网不直接连互联网网关。</p>
+<p>安全组（<a class="term-ref" href="#term-sg">SG</a>）决定谁能连接：入口接顾客，应用只接入口，数据库只接应用。它会记住已允许的连接，回包自动放行。子网的网络访问控制列表（<a class="term-ref" href="#term-nacl">NACL</a>）不记连接，来回都得有允许规则。</p>
+<p>如果私有应用只需访问同一区域的 S3 对象存储（用于保存图片等文件），可给相应路由表关联 S3 网关端点。访问这项服务不用绕到公网，访问其他网站则另需出口。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/vpc/latest/userguide/vpc-example-private-subnets-nat.html" target="_blank" rel="noopener noreferrer">私有服务器的网络图</a><span>跟着图找两条路：顾客先到哪个入口？服务器下载更新又经过哪里？</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/vpc/latest/privatelink/vpc-endpoints-s3.html" target="_blank" rel="noopener noreferrer">访问同一区域的 S3</a><span>只读“路由”部分：找出哪类流量会改走网关端点。</span></li>
+</ul>
 </section>
 <section class="card unit" id="compute">
-<p class="kicker">02 · COMPUTE</p><h2>计算：Spring Boot 应该跑在哪里？</h2>
-<ul><li><strong><a class="term-ref" href="#term-ec2">EC2</a><span class="term-expansion">（Amazon Elastic Compute Cloud，亚马逊弹性计算云）</span></strong>：租服务器，适合需要控制操作系统或运行环境的应用。你负责系统维护与应用部署。</li><li><strong><a class="term-ref" href="#term-ecs">ECS</a><span class="term-expansion">（Amazon Elastic Container Service，亚马逊弹性容器服务）</span> + Fargate</strong>：把应用做成容器，不想维护底层主机时选它。应用镜像、任务配置和运行监控仍归你。</li><li><strong>Lambda</strong>：适合事件触发、运行时间有限的处理，比如上传图片后生成缩略图。不是把一直运行的 Java Web 服务器原样搬过去。</li></ul>
-<p><strong>ALB</strong>负责按 <a class="term-ref" href="#term-http">HTTP</a><span class="term-expansion">（Hypertext Transfer Protocol，超文本传输协议）</span> 路径分流、检查后端健康；<strong>Auto Scaling</strong>负责增减实例或任务。两者不是同一回事。应用尽量无状态，否则实例一换，登录状态或临时文件可能丢失。</p>
-<h3>题目真正让你选的是谁负责运维</h3>
-<p>Java 服务需要自己调系统或安装专用软件，先想 EC2；已经有容器镜像又不想维护宿主机，想 ECS + Fargate；团队明确需要 Kubernetes，才优先考虑 <a class="term-ref" href="#term-eks">EKS</a><span class="term-expansion">（Amazon Elastic Kubernetes Service，亚马逊弹性 Kubernetes 服务）</span>。上传一张图片就跑一次短任务，才是 Lambda 的典型场景；例如短函数可以处理上传事件，而订单主服务仍持续运行。</p>
-<p>要让 <code>/orders</code> 和 <code>/files</code> 流向不同后端，用 ALB；要转发 <a class="term-ref" href="#term-tcp">TCP</a><span class="term-expansion">（Transmission Control Protocol，传输控制协议）</span> 或 <a class="term-ref" href="#term-udp">UDP</a><span class="term-expansion">（User Datagram Protocol，用户数据报协议）</span> 流量，或题目需要每个可用区固定入口地址，考虑 <a class="term-ref" href="#term-nlb">NLB</a><span class="term-expansion">（Network Load Balancer，网络负载均衡器）</span>。均衡器管「这次请求给谁」，扩缩容管「总共跑几个副本」。</p>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonECS/latest/developerguide/task-iam-roles.html" target="_blank" rel="noopener noreferrer">ECS 任务 IAM 角色</a><span>分清 Spring Boot 容器访问 S3 的权限，和 ECS 拉取镜像的权限。</span></li><li><a href="https://devpress.csdn.net/awstech" target="_blank" rel="noopener noreferrer">亚马逊云科技技术品牌专区（CSDN）</a><span>这里可找容器实操和中文视频；站内搜「ECS Fargate 部署」。</span></li></ul>
+<p class="kicker">02 · COMPUTE</p>
+<h2>计算：查单程序要一直开，缩图程序也要吗？</h2>
+<p>计算指的是找地方运行代码。小林随时可能查单，店里希望程序一直准备好。退货照片却一天才来几张，没上传就没有缩图工作。</p>
+<h3>让两段代码各做一件事</h3>
+<ol class="steps beginner-flow">
+<li><strong>准备查单程序。</strong>把程序和它需要的运行环境打成一个包，叫容器镜像。按这个包启动一份正在运行的程序，就是一个容器。</li>
+<li><strong>让查单服务保持在线。</strong>用容器管理服务（<a class="term-ref" href="#term-ecs">ECS</a>）指定平时运行两份查单程序，每份在这里称为一个任务。选 Fargate 提供运行容器的算力，团队不用给底层服务器打补丁。若一份意外退出，ECS 会尝试补上。</li>
+<li><strong>有照片再缩图。</strong>上传完成的通知触发 Lambda。它按需运行一小段程序，读取原图，生成一张小图并保存。没有新照片，就不用一直开着这段处理程序等。</li>
+</ol>
+<p><strong>如果必须自己安装系统驱动呢？</strong>选能控制操作系统的云服务器（<a class="term-ref" href="#term-ec2">EC2</a>），自己维护系统。若只想运行现成的容器，不想照管服务器，才更适合上面的 Fargate。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：午休时订单猛增，已经有分流入口，还需要扩容吗？</summary>
+<p>先看两份程序是不是都忙不过来。如果是，继续分流也不会多出处理能力，需要增加副本。如果慢的是数据库，先查数据库。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：分流、扩容和函数超时是三件事</summary>
+<p>应用负载均衡器看网页请求的路径，把 <code>/orders</code> 交给查单服务，把 <code>/files</code> 交给附件服务。自动扩缩容则根据负载把两份程序增至四份，或在低峰缩回来。顾客状态和订单要放到各份程序都能取到的地方，不能只存在某一台的内存里。</p>
+<p>网页请求协议（<a class="term-ref" href="#term-http">HTTP</a>）里有路径。若要按更底层的传输协议（<a class="term-ref" href="#term-tcp">TCP</a> 或 <a class="term-ref" href="#term-udp">UDP</a>）转发，或每个可用区都要一个固定入口地址，可比较网络负载均衡器（<a class="term-ref" href="#term-nlb">NLB</a>）。若团队已有 Kubernetes 这套容器管理工具且必须沿用，可看托管它的 <a class="term-ref" href="#term-eks">EKS</a>。</p>
+<p>按需运行的 Lambda 事件函数（Event Function）单次最长可设 30 分钟，默认仍是 3 秒。这个上限不代表浏览器或其他调用方会等足 30 分钟。其他运行方式的限制要另查。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonECS/latest/developerguide/ecs_services.html" target="_blank" rel="noopener noreferrer">容器服务怎样维持副本数</a><span>找“所需数量”：一份程序退出后，谁来补上它？</span></li>
+<li><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/" target="_blank" rel="noopener noreferrer">按需事件函数的超时上限（英文）</a><span>2026 年 11 月的官方更新。旧中文文档可能仍写 15 分钟，注意核对运行方式。</span></li>
+</ul>
 </section>
 <section class="card unit" id="storage">
-<p class="kicker">03 · STORAGE</p><h2>存储：选对象、磁盘，还是共享文件？</h2>
-<dl class="compare"><div><dt>S3 · 对象存储</dt><dd>存图片、附件、备份和前端构建产物，用对象 API 访问。私有桶可由 CloudFront 通过 <a class="term-ref" href="#term-oac">OAC</a><span class="term-expansion">（Origin Access Control，源站访问控制）</span> 访问，不用把桶设成公有。</dd></div><div><dt><a class="term-ref" href="#term-ebs">EBS</a><span class="term-expansion">（Amazon Elastic Block Store，亚马逊弹性块存储）</span> · 块存储</dt><dd>像附给 EC2 的磁盘，卷属于一个 AZ。应用要像访问本地磁盘一样读写时考虑它。</dd></div><div><dt><a class="term-ref" href="#term-efs">EFS</a><span class="term-expansion">（Amazon Elastic File System，亚马逊弹性文件系统）</span> · 共享文件</dt><dd>多台 Linux 实例可通过 <a class="term-ref" href="#term-nfs">NFS</a><span class="term-expansion">（Network File System，网络文件系统）</span> 挂载同一套文件。题目强调跨 AZ 共用目录且应用不能改用对象 API 时，先想到它。</dd></div></dl>
-<div class="tip"><strong>看题线索：</strong>误删或覆盖对象要找回旧版本，看 S3 Versioning；按对象年龄自动转入低成本存储，看 Lifecycle。若题目要求立即取回，不能只看归档最低价。</div>
-<h3>同一个订单系统里，三种存储都有用</h3><ul><li><strong>附件用 S3：</strong>保存对象键，不把文件塞进应用机器。在设计好的权限范围内，可给用户一条短时有效的预签名链接，让浏览器直接上传指定对象。</li><li><strong>机器磁盘用 EBS：</strong>适合操作系统或需要块设备的应用。做了快照后，可用快照在另一个 AZ 创建新卷，而不是把原卷跨区直接挂过去。</li><li><strong>共享目录用 EFS：</strong>如果老应用必须读写同一路径，多台 Linux 主机通过 NFS 挂同一个文件系统，不用每台维护一份副本。</li></ul>
-<p>给 Vue 静态文件加一个 <a class="term-ref" href="#term-cdn">CDN</a><span class="term-expansion">（Content Delivery Network，内容分发网络）</span> 时，CloudFront 可用 OAC 去读私有 S3 桶；不要为了浏览器能看页面就把桶整个公开。</p>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/storage-class-intro.html" target="_blank" rel="noopener noreferrer">S3 存储类对比</a><span>对比标准、低频访问和归档，重点看取回时间与最低存储期限。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/AWSEC2/latest/UserGuide/ebs-volumes.html" target="_blank" rel="noopener noreferrer">EBS 卷</a><span>复习卷与实例为什么要在同一可用区。</span></li><li><a href="https://aws.amazon.com/cn/getting-started/hands-on/s3-cloudfront-multilingual-website/" target="_blank" rel="noopener noreferrer">动手实验：用 S3 和 CloudFront 部署静态站</a><span>正好对应你现在的刷题网站场景。自己建云资源前先看费用和清理步骤。</span></li></ul>
+<p class="kicker">03 · STORAGE</p>
+<h2>存储：退货照片放在哪儿，换台服务器也找得到？</h2>
+<p>小林把破损照片传给了第一台服务器。客服打开退货单时，恰好是第二台服务器接待。如果照片只在第一台的本地目录里，客服就可能看到一片空白。</p>
+<h3>让照片和订单各有自己的位置</h3>
+<ol class="steps beginner-flow">
+<li><strong>给照片分配一个名字。</strong>后台确认订单归小林所有，再为这张照片分配唯一编号，例如 <code>returns/1001/p1.jpg</code>。这个名字叫对象键。</li>
+<li><strong>把完整文件交给对象存储（<a class="term-ref" href="#term-s3">S3</a>）。</strong>装这些文件的容器叫存储桶。程序可以给网页一条限时上传链接，让它直接把照片传到私有桶里的指定位置。</li>
+<li><strong>把名字记到退货单。</strong>后台确认上传成功，存下桶名和对象键。客服有权查看这笔退货时，无论哪台服务器接单，都可以按这两个信息找回原图。</li>
+</ol>
+<p><strong>看程序怎么取文件。</strong>按名字上传、下载整张照片，选对象存储。给一台服务器装系统，需要像硬盘那样读写，选块存储（<a class="term-ref" href="#term-ebs">EBS</a>）。几台 Linux 服务器都得打开同一个共享目录，选弹性文件系统（<a class="term-ref" href="#term-efs">EFS</a>）。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：旧程序只能打开共享目录里的文件，不能改成按对象键取照片，选哪种？</summary>
+<p>多台 Linux 服务器要共用目录，可用 EFS。只在每台服务器各挂一块磁盘，文件不会自动变成同一份。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：旧照片、共用目录和网页图片</summary>
+<p>块存储的一块磁盘叫卷。卷和使用它的服务器要在同一可用区。要到另一个可用区恢复，先用快照创建新卷。快照就是把某个时间的磁盘状态保存下来。</p>
+<p>如果老程序必须读写同一路径，可用区域型 EFS，让多台服务器通过网络文件系统协议（<a class="term-ref" href="#term-nfs">NFS</a>）挂载同一目录。对象键里虽然也有斜杠，并不等于这个目录。</p>
+<p>开启 S3 版本控制后，误覆盖时可以取回仍保留的旧版本。想把很久不用的文件转到便宜的存储层，可用生命周期规则。先查多久能取回，不能让正在等待的客服等上几小时。</p>
+<p>商店公开的商品图适合交给内容分发网络（<a class="term-ref" href="#term-cdn">CDN</a>）在顾客附近保存副本。CloudFront 提供这项服务，可用源站访问控制（<a class="term-ref" href="#term-oac">OAC</a>）读取获准的私有 S3 桶内容。限制源站访问，不等于给每位访客做了身份检查。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/using-presigned-url.html" target="_blank" rel="noopener noreferrer">限时上传和下载</a><span>找“预签名”一词：链接允许的动作、位置和有效期分别是什么？</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AWSEC2/latest/UserGuide/ebs-volumes.html" target="_blank" rel="noopener noreferrer">云服务器的磁盘卷</a><span>核对卷和服务器的可用区要求。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/storage-class-intro.html" target="_blank" rel="noopener noreferrer">不同存储层的取回时间</a><span>对比客服现在要看的照片和一年后才可能查的存档。</span></li>
+</ul>
 </section>
 <section class="card unit" id="database">
-<p class="kicker">04 · DATA</p><h2>数据库：高可用和扩读是两件事</h2>
-<p>订单、客户、支付状态之间有关系，还需要 <a class="term-ref" href="#term-sql">SQL</a><span class="term-expansion">（Structured Query Language，结构化查询语言）</span> 和事务，优先考虑 <strong>RDS / Aurora</strong>。查询模式明确、按键高速访问且不依赖关系型联表时，再考虑 <strong>DynamoDB</strong>。热数据可用缓存，但缓存不能替代数据库。</p>
-<ul><li><strong>经典 RDS Multi-AZ <a class="term-ref" href="#term-db">DB</a><span class="term-expansion">（Database，数据库）</span> 实例</strong>：备用实例用来故障切换，不给应用提供读流量。注意这说的是经典 DB 实例，不是带可读备用实例的 Multi-AZ DB 集群。</li><li><strong>只读副本</strong>：用来扩读，通常异步复制，可能读到稍旧的数据。不是零延迟切换保证。</li><li><strong>缓存</strong>：用 ElastiCache 缓解重复读取压力；要想清楚 <a class="term-ref" href="#term-ttl">TTL</a><span class="term-expansion">（Time to Live，生存时间）</span> 过期和写入后如何更新缓存。</li></ul>
-<h3>看清题目是写订单、读报表，还是抗故障</h3><ul><li><strong>写订单：</strong>用关系型数据库事务维护订单和库存的一致性。根据引擎与需求在 RDS 和 Aurora 中选，不要只因为读写多就把事务拆进缓存。</li><li><strong>读报表：</strong>若能接受短时间读到旧数据，可以把报表读请求移到只读副本；刚付款就查当前订单状态，则要考虑复制延迟，不能默认读副本。</li><li><strong>抗故障：</strong>经典 Multi-AZ DB 实例的备用实例用于故障切换；如果题干明确是 Multi-AZ DB 集群或 Aurora，就要按对应架构判断可读副本，不能套用「备用一定不可读」。</li><li><strong>按键高速查询：</strong>DynamoDB 主键适合已知访问模式；例如用订单号直接查单，用 <a class="term-ref" href="#term-gsi">GSI</a><span class="term-expansion">（Global Secondary Index，全局二级索引）</span> 补一条按用户查订单的路径。高频但允许短时过时的数据，再考虑短 TTL 缓存。</li></ul>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html" target="_blank" rel="noopener noreferrer">RDS 多可用区部署</a><span>对照「多可用区实例」和「多可用区集群」，不要当成同一种。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/USER_ReadRepl.html" target="_blank" rel="noopener noreferrer">RDS 只读副本</a><span>复习扩读、异步复制，以及它与故障切换的区别。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html" target="_blank" rel="noopener noreferrer">DynamoDB 主键与二级索引</a><span>用查订单的例子理解分区键、排序键和索引。</span></li></ul>
+<p class="kicker">04 · DATA</p>
+<h2>数据库：钱付完了，为什么页面还写着“待付款”？</h2>
+<p>支付回执已经写进店里的主库，小林一刷新，页面却从另一份还没更新的副本查了订单。两边差了几秒，他就看到了旧状态。</p>
+<h3>从最后一只杯子说起</h3>
+<ol class="steps beginner-flow">
+<li><strong>先把下单记准确。</strong>用关系型数据库服务（<a class="term-ref" href="#term-rds">RDS</a>）保存订单和库存。程序确认库存还有 1 件，扣掉这 1 件并创建订单 1001。两步放在同一个事务里，要么一起成功，要么都不算。</li>
+<li><strong>付款后查最新状态。</strong>程序核实收款成功，把“已付款”写进主库，等写入完成。顾客立刻刷新时，直接从这个主库读取刚确认的结果。</li>
+<li><strong>报表可以慢几秒。</strong>给报表程序单独用一份只读副本。主库的改动稍后才传过去，报表可能落后一点，好处是顾客查单不用和大报表争同一台机器。</li>
+</ol>
+<p><strong>分担查询和故障接管是两件事。</strong>报表压垮主库，考虑只读副本。担心主库所在的可用区出故障，考虑多可用区部署。“多可用区”就是把不同的数据库副本放到相互隔离的机房里，避免一处故障就全都停下来。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：为了分担查询，可以直接把月报程序接到经典“一主一备”的备用库吗？</summary>
+<p>不能。这种备用库是主库故障时来接班的。月报要分担查询，可以另外建只读副本，先确认要查的那段数据已经复制完成。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：为什么有些备用库又能读？</summary>
+<p>看清部署名称。RDS 多可用区数据库实例是一主一备；多可用区数据库集群有一个写入实例和两个可读备用实例。Aurora 是另一种托管关系型数据库，也要看读写实例和连接入口，不能把这三种混为一谈。</p>
+<p>有多张相关的表，常要用结构化查询语言（<a class="term-ref" href="#term-sql">SQL</a>）把订单、商品和客户放在一起查，可以比较 RDS 中的不同数据库引擎，例如 MySQL 和 Aurora。若查询方式很固定，例如按订单号取一条记录，也可以用按键读写的 DynamoDB。再想按顾客查他的订单，可建以顾客编号为分区键的全局二级索引（<a class="term-ref" href="#term-gsi">GSI</a>）。</p>
+<p>若许多人反复查同一份商品介绍，可让 ElastiCache 把热门结果暂存在内存。存多久叫生存时间（<a class="term-ref" href="#term-ttl">TTL</a>）。内容变了就要及时更新或让旧值失效，别拿缓存里的库存数字直接承诺有货。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html" target="_blank" rel="noopener noreferrer">多可用区：实例与集群</a><span>只看开头的对照，找出哪一种的备用库可以接查询。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/USER_ReadRepl.html" target="_blank" rel="noopener noreferrer">只读副本怎样更新</a><span>看“异步复制”，理解为什么刚付款的订单可能还没同步。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html" target="_blank" rel="noopener noreferrer">DynamoDB 的主键与索引</a><span>把例子里的主键替换成订单号，想想按顾客查要增加什么。</span></li>
+</ul>
 </section>
 <section class="card unit" id="security">
-<p class="kicker">05 · SECURITY</p><h2>安全：应用怎么安全地读 S3？</h2>
-<p><strong><a class="term-ref" href="#term-iam">IAM</a><span class="term-expansion">（Identity and Access Management，身份和访问管理）</span> 角色</strong>提供临时凭证，给 EC2 或 ECS 任务分配角色，只授予它需要的操作和资源。不要把访问密钥写进代码、镜像或配置仓库。数据库密码这类应用秘密可交给 <strong>Secrets Manager</strong>，按需求配置轮换。</p>
-<p><strong><a class="term-ref" href="#term-kms">KMS</a><span class="term-expansion">（AWS Key Management Service，AWS 密钥管理服务）</span></strong> 管理加密密钥；<strong><a class="term-ref" href="#term-tls">TLS</a><span class="term-expansion">（Transport Layer Security，传输层安全协议）</span></strong> 保护传输过程。对象要读得到，权限至少得过两关：访问 S3 对象的权限，以及在使用 <a class="term-ref" href="#term-sse-kms">SSE-KMS</a><span class="term-expansion">（Server-Side Encryption with AWS KMS keys，使用 KMS 密钥的服务器端加密）</span> 时解密所需的权限。<strong>CloudTrail</strong> 记录 API 行为，<strong>CloudWatch</strong> 常用于指标、日志和告警。</p>
-<div class="tip"><strong>面试词汇：</strong>最小権限（最小权限） · 一時認証情報（临时凭证） · 暗号化（加密）。</div>
-<h3>一条上传请求，分四层看安全</h3><ol class="steps">
-<li><strong>入口：</strong>用 HTTPS 保护传输；需要过滤常见恶意网页请求时，可在支持的入口增加 <a class="term-ref" href="#term-waf">WAF</a><span class="term-expansion">（Web Application Firewall，Web 应用防火墙）</span>，但它不替代用户登录和权限检查。</li>
-<li><strong>身份：</strong>给应用 IAM 角色，运行时使用 <a class="term-ref" href="#term-sts">STS</a><span class="term-expansion">（AWS Security Token Service，AWS 安全令牌服务）</span> 提供的临时凭证。桶策略可以限定只允许应用访问指定前缀，别给全桶管理权限。</li>
-<li><strong>加密：</strong>写入和读取分别检查操作所需权限。读取 SSE-KMS 对象通常要有对象读取权限和相关 KMS 解密权限。<a class="term-ref" href="#term-sse-s3">SSE-S3</a><span class="term-expansion">（Server-Side Encryption with Amazon S3 managed keys，使用 S3 托管密钥的服务器端加密）</span> 由 S3 管密钥，<a class="term-ref" href="#term-sse">SSE</a><span class="term-expansion">（Server-Side Encryption，服务器端加密）</span> 是总称。</li>
-<li><strong>排查：</strong>「谁改了桶配置」看 CloudTrail；「错误率什么时候上涨」看 CloudWatch 指标、日志和告警。若要审计 S3 对象级访问，还要确认已记录相应数据事件。</li></ol>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/best-practices.html" target="_blank" rel="noopener noreferrer">IAM 安全最佳实践</a><span>重点看临时凭证、应用角色和最小权限。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener noreferrer">用 CloudFront 限制 S3 源站访问</a><span>区分可以访问公开网页，与可以直接访问 S3 存储桶。</span></li></ul>
+<p class="kicker">05 · SECURITY</p>
+<h2>安全：知道照片的名字，就能打开它吗？</h2>
+<p>退货照片里拍到了小林的快递面单。另一个顾客即使猜到照片名，也不应该看见他的住址。要分清两个问题：谁在申请，谁去取文件。</p>
+<h3>小林在退货单上点“查看原图”</h3>
+<ol class="steps beginner-flow">
+<li><strong>先查归属。</strong>网页带着登录信息和订单号来申请。程序确认这笔订单属于小林，再从退货记录中找照片的位置。不能直接相信网页传来的文件名。</li>
+<li><strong>再查程序权限。</strong>身份与访问管理服务（<a class="term-ref" href="#term-iam">IAM</a>）给应用配置一个角色，也就是一组允许它做的事。程序用这个角色的临时凭证，只读取指定范围内的退货照片，不需要永久密钥。</li>
+<li><strong>把图片交回本人。</strong>应用通过加密连接把图片返回给小林。如果登录的是其他顾客，第一步就拒绝请求，不去取图。</li>
+</ol>
+<p><strong>直接发限时链接行吗？</strong>预签名链接允许拿到链接的人在有效期内执行指定操作，转发出去别人也可能用。若每次打开原图都要重新确认身份，就让应用每次检查后再返回图片。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：店铺首页的商品图片能公开，退货照片是不是也要把桶设为公开？</summary>
+<p>不用。网站可以通过 CloudFront 提供获准展示的商品图，退货照片则放在私有位置，必须先核对访问者。不要为了让一张图可见，就把整个桶公开。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：已允许读文件，为什么还会被拒绝？</summary>
+<p>服务器端加密（<a class="term-ref" href="#term-sse">SSE</a>）表示服务把数据加密后保存。用 S3 自己管理密钥（<a class="term-ref" href="#term-sse-s3">SSE-S3</a>）和用密钥管理服务（<a class="term-ref" href="#term-kms">KMS</a>）加密（<a class="term-ref" href="#term-sse-kms">SSE-KMS</a>）是不同方式。后一种读取时，除了读对象的许可，还要检查对应密钥的解密许可。</p>
+<p>在容器里，让应用使用任务角色。启动任务时负责拉取镜像的是另一种执行角色。临时凭证可由安全令牌服务（<a class="term-ref" href="#term-sts">STS</a>）签发。数据库密码可放在 Secrets Manager 中，需要时读取并安排更换，不要写进程序。</p>
+<p>传输层安全协议（<a class="term-ref" href="#term-tls">TLS</a>）保护网络中传送的内容。网页应用防火墙（<a class="term-ref" href="#term-waf">WAF</a>）能过滤部分恶意请求，但不能替程序核对这张照片是谁的。</p>
+<p>要查谁改过桶的配置，看操作审计服务 CloudTrail。若想追查谁读取了照片，得事先开启对应对象的数据事件记录。若想知道读取失败从几点开始变多，看监控服务 CloudWatch 的日志、指标和告警。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/best-practices.html" target="_blank" rel="noopener noreferrer">应用为什么要用角色</a><span>先看临时凭证和最小权限：应用要读照片，并不需要删照片的权力。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/UsingKMSEncryption.html" target="_blank" rel="noopener noreferrer">密钥和对象的两道权限</a><span>找“解密”一节，核对读取加密照片需要的权限。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html" target="_blank" rel="noopener noreferrer">让 CloudFront 访问私有源站</a><span>只给分发服务必要的读取权，不把整个桶对公众开放。</span></li>
+</ul>
 </section>
 <section class="card unit" id="resilience">
-<p class="kicker">06 · RESILIENCE</p><h2>弹性与容灾：高峰和故障怎么处理？</h2>
-<p>别让用户在提交订单时等待所有后台任务完成。把后续任务写入 <strong>SQS</strong>，让消费者慢慢处理。标准队列可能重复投递，消费者要做<strong>幂等</strong>：同一任务重复到达，也不能重复扣款或发货。要把同一个事件通知多个独立订阅者时，常见做法是 <strong><a class="term-ref" href="#term-sns">SNS</a><span class="term-expansion">（Amazon Simple Notification Service，亚马逊简单通知服务）</span> → 多个 SQS 队列</strong>。</p>
-<p><strong>高可用</strong>主要解决不中断：应用跨 AZ、负载均衡隔离不健康实例。<strong>灾备</strong>考虑怎样从故障恢复：<strong><a class="term-ref" href="#term-rto">RTO</a><span class="term-expansion">（Recovery Time Objective，恢复时间目标）</span></strong> 是能接受多长时间恢复服务，<strong><a class="term-ref" href="#term-rpo">RPO</a><span class="term-expansion">（Recovery Point Objective，恢复点目标）</span></strong> 是能接受丢掉多长时间范围的数据。备份能帮助恢复，不代表会自动故障切换。</p>
-<h3>关键区别：先把任务接住，再避免重复处理</h3><p>下单接口把任务写进 SQS，就可以更快返回。消费者取消息后，消息在可见性超时内暂时不会交给其他消费者；处理成功才删除，反复失败则按配置转去 <a class="term-ref" href="#term-dlq">DLQ</a><span class="term-expansion">（Dead-Letter Queue，死信队列）</span>。如果题目强调同一订单事件的顺序，考虑 <a class="term-ref" href="#term-fifo">FIFO</a><span class="term-expansion">（First In, First Out，先进先出）</span> 并理解顺序只在同一消息组内保证，业务侧仍应防重复执行。</p>
-<p>一个订单要通知发货、积分、邮件三个独立系统，可以用 SNS 发给三个独立 SQS 队列。和只用一个队列让三方抢消息不是一回事。</p>
-<div class="tip"><strong>代入时间：</strong>13:00 出故障，RTO 是 30 分钟，就以 13:30 前恢复服务为目标；RPO 是 5 分钟，则恢复出来的数据至少应覆盖到约 12:55。跨 AZ 高可用、异地灾备和备份恢复是不同的设计决策。</div>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html" target="_blank" rel="noopener noreferrer">SQS 可见性超时</a><span>理解为什么消息不是一取就删，以及什么时候会再次投递。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener noreferrer">AWS 容灾策略对比</a><span>用恢复时间和可接受的数据丢失量，判断该选哪种容灾方案。</span></li></ul>
+<p class="kicker">06 · RESILIENCE</p>
+<h2>弹性与容灾：邮件系统停了，退货还能提交吗？</h2>
+<p>小林提交退货申请时，邮件服务刚好断线。客服系统已经接到了申请。此时网页应该给出退货单号，还是让他再按一次提交？</p>
+<h3>把“收到申请”和“寄出邮件”分开</h3>
+<ol class="steps beginner-flow">
+<li><strong>先留下凭据。</strong>程序把退货单 R7 和“待发送确认邮件”这条待办一起写进数据库。两条都保存成功，网页才显示“已收到 R7”。</li>
+<li><strong>把待办交给队列。</strong>后台程序把待办送进消息队列（<a class="term-ref" href="#term-sqs">SQS</a>），它负责暂存待办。发信程序取走一条时，这条消息会暂时对其他处理者隐藏，不会立即被删除。</li>
+<li><strong>成功再删除。</strong>邮件服务恢复后，发信程序按 R7 检查是否已经发送，确认成功才删除消息。中途失败，隐藏时间一过，消息通常又能被取走。</li>
+</ol>
+<p><strong>两个发信程序可以共用一个队列，邮件系统和仓库却要各收一份。</strong>要让多个部门独立跟进，用通知服务（<a class="term-ref" href="#term-sns">SNS</a>）分发到各自的队列。仓库处理完自己的那份，不影响邮件稍后重试。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：仓库和发信程序都从一个队列取任务。仓库先处理完并删了消息，发信程序还能收到吗？</summary>
+<p>不能指望它收到。共用队列是在分工，不是各得一份。给两边各建一个队列，再让通知服务分别投递。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：处理到一半断线，怎样避免重复退款？</summary>
+<p>队列的隐藏时间叫可见性超时。标准队列可能重复投递。退款时可把退货单号作为同一笔退款的唯一请求号，交给支持防重的支付服务；遇到结果不明先核对。重试仍然只退一次，这叫幂等。</p>
+<p>数据库里先记待办，后台确认投递成功后再标为已投递，这叫事务发件箱。这样即使刚记完退货单就断线，程序回来还能接着投递。投递本身仍可能重复。</p>
+<p>同一订单的操作必须按顺序处理，可用先进先出（<a class="term-ref" href="#term-fifo">FIFO</a>）队列，把同一订单放在同一消息组。反复处理失败的消息可按规则转入死信队列（<a class="term-ref" href="#term-dlq">DLQ</a>），修复后再试。</p>
+<p>如果要在一台机器故障时继续服务，要让其他健康副本能接手，叫高可用。整套系统不可用时如何恢复，叫灾难恢复。队列只能暂存消息，不能替你恢复整个数据库。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html" target="_blank" rel="noopener noreferrer">消息为什么会重新出现</a><span>先看可见性超时示意图：取走、处理、删除是不同动作。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/sns/latest/dg/sns-sqs-as-subscriber.html" target="_blank" rel="noopener noreferrer">给两个队列各发一份</a><span>看图里的一个主题和多个订阅，分别对应退货通知和接收部门。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html" target="_blank" rel="noopener noreferrer">进阶：事务发件箱</a><span>看数据库已写入、通知却没发出去的例子。</span></li>
+</ul>
 </section>
 <section class="card unit" id="cost">
-<p class="kicker">07 · COST</p><h2>成本：省钱先看负载，不是先买折扣</h2>
-<ul><li><strong>先把资源用对。</strong> 根据用量缩小或扩容实例，处理闲置资源。对象多久才读一次，决定是否应用 S3 生命周期规则。</li><li><strong>稳定基线</strong>可比较 Savings Plans；<strong>可中断、能重试</strong>的批处理才适合 Spot。不要只因为便宜就让关键单实例依赖 Spot。</li><li><strong>看总成本。</strong> 网络流量、NAT 处理费、跨 AZ/区域传输、备份恢复费用都可能影响答案。题目要求「运维最少」时，别只比账单。</li></ul>
-<h3>用两类负载来推一遍</h3><ul><li><strong>订单服务全年基本都在线：</strong>先量使用量，再比较按需与 Savings Plans 或适用的 <a class="term-ref" href="#term-ri">RI</a><span class="term-expansion">（Reserved Instance，预留实例）</span>；有长期承诺并不等于有容量保证，也不等于所有资源都能打折。</li><li><strong>夜间可重跑的报表：</strong>若应用可承受被回收、能保存进度，才考虑 Spot；稳定且不能中断的部分用另一类容量。</li><li><strong>历史附件只在调查时读取：</strong>用 S3 生命周期分层；比较读取频率、取回时间、取回费以及最低存储期限，不要只选每月存储最便宜的一档。</li></ul>
-<div class="tip"><strong>读题顺序：</strong>先圈硬要求（恢复时间、合规、是否容许中断），再按「成本最低」或「运维最少」选符合要求的方案。</div>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/savingsplans/latest/userguide/what-is-savings-plans.html" target="_blank" rel="noopener noreferrer">Savings Plans 的工作方式</a><span>先分清承诺用量省钱和预留容量，再选购买方式。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/object-lifecycle-mgmt.html" target="_blank" rel="noopener noreferrer">S3 生命周期规则</a><span>看什么时候适合转换存储类，什么时候该过期删除。</span></li></ul>
+<p class="kicker">07 · COST</p>
+<h2>成本：促销只忙两小时，值得为十台机器付一整天吗？</h2>
+<p>平时两台服务器就能接单。今天促销，预计有两小时要用十台。今晚还有一批缩图任务，明早前做完就行。</p>
+<h3>拿一天的用量做比较</h3>
+<ol class="steps beginner-flow">
+<li><strong>算全天都开的用量。</strong>如果十台机器一直开着，一天就是 10 × 24 = 240 台时。“台时”就是一台机器运行一小时。</li>
+<li><strong>把高峰单独算。</strong>两台全天运行，另外八台只在促销的两小时运行。合计 2 × 24 + 8 × 2 = 64 台时。假设每台单价相同，省下 176 台时。</li>
+<li><strong>再看哪部分可以中断。</strong>下单不能因机器被收回而停摆。夜里缩图能保存进度、失败能补做，有足够时间重试时，才考虑价格较低但可能被收回的 Spot 竞价实例。</li>
+</ol>
+<p><strong>短时高峰和长期用量分开买。</strong>高峰时间不确定，先考虑按需使用。连续几个月都用得上的那两台，才值得估算未来一年或三年是否足够稳定，能否用节省计划（Savings Plans）降低费用。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：把十台全部按长期承诺购买，促销结束后关掉八台，就不用付那八台的钱了吗？</summary>
+<p>不是。关机会减少实际用量，但节省计划的承诺金额仍要付。先量清长期稳定的用量，再决定承诺多少。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：省了机器费，为什么总账单没少那么多？</summary>
+<p>节省计划承诺的是一年或三年内每小时支付一定的计算费用。实际用少了，也得支付承诺金额。它提供用量折扣，不替你留机器。预留实例（<a class="term-ref" href="#term-ri">RI</a>）还要看范围：区域级提供折扣，可用区级可在相应可用区预留容量。</p>
+<p>如果要把不常用的旧照片自动转到便宜的存储层，可设 S3 生命周期规则。记得算取回费、最低存储期限和恢复要等多久。客服要立即看原图，就不能只比每月存储价。</p>
+<p>网络出口也可能收费。比如 NAT 网关有按时费用和数据处理费用，跨可用区传输也可能收费。若大量流量只是访问同区域 S3，可以评估网关端点。</p>
+<p>上面的台时是简化计算，没包括预热、扩容等待和故障冗余。上线前要实测需要几台、提前多久启动，并计入网络、存储和备份费用。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/savingsplans/latest/userguide/what-is-savings-plans.html" target="_blank" rel="noopener noreferrer">节省计划承诺了什么</a><span>找到“按小时计量”和合约期限。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AWSEC2/latest/UserGuide/spot-interruptions.html" target="_blank" rel="noopener noreferrer">什么情况下 Spot 可能中断</a><span>想一想：如果机器突然被收回，缩图程序从哪里重新开始？</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/object-lifecycle-mgmt.html" target="_blank" rel="noopener noreferrer">自动归档还是自动删除</a><span>分清转换存储类别和让对象过期，两者的结果不同。</span></li>
+</ul>
 </section>
 <section class="card unit" id="decision-workshop">
-<p class="kicker">08 · ARCHITECTURE REVIEW</p><h2>架构题拆解：同一个订单系统，为什么不能只选最熟的服务？</h2>
-<p class="sub">读题先划出不可违反的要求，再在合格方案里比较运维负担和总成本。不要一看到「高可用」就把所有层升级，也不要一看到「低成本」就选择最便宜的单台实例。</p>
-<ol class="saa-flow" aria-label="示例请求的四个节点"><li>浏览器 · 下单</li><li>ALB · 路由与健康检查</li><li>私有子网 · Spring Boot</li><li>RDS · 订单事务</li></ol>
-<ul><li><strong>先画流量。</strong>静态 Vue 文件可走 CloudFront → 私有 S3；订单 API 走应用入口。对外放行只落在入口层，应用和数据库分开限制来源。让 CDN 缓存静态文件，不能直接套到个性化订单响应。</li><li><strong>再判故障。</strong>应用允许某个可用区失效：入口和应用要跨可用区。关系库要求在可用区故障时切换，考虑 RDS 多可用区；报表要分摊读流量，再另看只读副本和复制延迟。</li><li><strong>最后比选项。</strong>通知可慢几秒、不能挡住下单，用 SQS 解耦，并给消费者设计幂等；但库存和扣款若必须同步确认，不能用「有队列」替代一致性设计。</li></ul>
-<div class="saa-work"><strong>动手练 · 不用 AWS 账号</strong><ol><li>画出「浏览静态页」「下单」「发通知」三条路径，圈出三处信任边界。</li><li>假设某个可用区失效，逐层写下哪里继续服务、哪里会切换、哪里可以重试。</li><li>写一句理由：为什么只加只读副本，或只加队列，都不能满足题干全部要求？</li></ol><p><strong>验收：</strong>能说明三条路径没有相同的缓存和故障要求；明确队列重试不能导致重复扣款。</p></div>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener noreferrer">AWS Well-Architected 架构框架</a></li><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html" target="_blank" rel="noopener noreferrer">RDS 多可用区部署</a></li></ul></section>
-<section class="card unit" id="recovery-workshop">
-<p class="kicker">09 · FAILURE DRILL</p><h2>离线故障演练：算 RTO、RPO，再写对的恢复步骤</h2>
-<p class="sub">常见误区是把「有备份」当「能按时恢复」。一个能用的恢复方案还要知道备份何时可用、切换谁负责、恢复出来的数据何时可以重新写。</p>
-<ul><li><strong>定义目标。</strong>RTO（Recovery Time Objective，恢复时间目标）是最长可接受的停机时间；RPO（Recovery Point Objective，恢复点目标）是最多可接受的历史数据丢失窗口。两者越紧，平时的运维和成本通常越高。</li><li><strong>区分故障类型。</strong>扩容不是灾备；应用实例挂掉，通常先替换实例；数据库误删除，可能要恢复到较早的时间点。单靠自动切换并不会把错误写入撤回。</li><li><strong>检验恢复范围。</strong>恢复后用健康检查、业务读写和对账验证，而不是只看到进程启动。DNS（Domain Name System，域名系统）缓存、备用区域的权限、密钥和依赖都要算进演练。</li></ul>
-<div class="saa-work"><strong>动手练 · 15 分钟纸上演练</strong><p>假设事故在 10:00，目标 RTO 30 分钟、RPO 5 分钟。备份恢复到 09:42，服务到 10:22 恢复。</p><ol><li>写出实际停机多少分钟、可能回退多少分钟的数据。</li><li>判断两个目标分别是否达标，并给出下一步要缩短哪一段。</li><li>选一个真实业务动作作为恢复后的验收，例如「同一订单只确认一次」。</li></ol><details><summary>展开自检答案</summary><p>停机 22 分钟，满足 RTO；数据回退 18 分钟，不满足 RPO。需要改进恢复点的覆盖或复制方式，不能只加快服务器启动。</p></details></div>
-<h3 class="resource-heading">延伸阅读 · 中文</h3><ul class="resource-links"><li><a href="https://docs.aws.amazon.com/zh_cn/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener noreferrer">云中的灾难恢复选项</a></li><li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/USER_PIT.html" target="_blank" rel="noopener noreferrer">RDS 恢复到指定时间点</a></li></ul></section>
-<section class="card unit" id="resources" aria-labelledby="resources-title">
-<p class="kicker">RESOURCES</p><h2 id="resources-title">中文备考资料和找题入口</h2>
-<h3 class="resource-heading">官方样题和大纲</h3><ul class="resource-links"><li><a href="https://d1.awsstatic.com/zh_CN/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Sample-Questions.pdf" target="_blank" rel="noopener noreferrer">AWS 官方简体中文样题（PDF）</a><span>直接看题干和官方解析，先熟悉出题口吻。</span></li><li><a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03" target="_blank" rel="noopener noreferrer">AWS Skill Builder：SAA-C03 备考</a><span>找简体中文的官方练习题集，平台可能要求登录。</span></li><li><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html" target="_blank" rel="noopener noreferrer">SAA-C03 官方中文考试指南</a><span>核对考试范围和四个领域。</span></li></ul>
-<h3 class="resource-heading">中文社区与实操</h3><ul class="resource-links"><li><a href="https://www.bilibili.com/video/BV1dzrrYQELe/" target="_blank" rel="noopener noreferrer">B 站：中文 SAA-C03 系列课示例</a><span>想看其他讲法就搜「SAA-C03 RDS 多可用区」或「AWS SAA 场景题解析」。</span></li><li><a href="https://repost.aws/zh-Hans" target="_blank" rel="noopener noreferrer">AWS re:Post 中文问答社区</a><span>遇到选项争议，搜具体服务名，例如「SQS 可见性超时」；部分内容是译文。</span></li><li><a href="https://devpress.csdn.net/awstech" target="_blank" rel="noopener noreferrer">CSDN：亚马逊云科技技术专区</a><span>适合找中文实操。搜「S3 网关端点」或「ECS Fargate 部署」。</span></li></ul>
-<p class="resources-note">搜索时加上考试代码 <strong>SAA-C03</strong>，再加一个不会的考点。中文社区适合找讲解；遇到和官方文档冲突的解释，以官方文档为准。本站新增题是原创模拟，不搬运所谓真题。</p>
+<p class="kicker">08 · ARCHITECTURE REVIEW</p>
+<h2>架构题拆解：最后一只杯子，两个人同时买怎么办？</h2>
+<p>小林和小周同时按下购买。店长说：“只能有一人买到。一个可用区故障后，店铺要能在另一个区恢复接单。邮件晚几分钟没关系。满足这三点，再选维护工作少的方案。”</p>
+<h3>读一条要求，就检验一个动作</h3>
+<ol class="steps beginner-flow">
+<li><strong>谁买到了？</strong>两人的网页可能都显示库存为 1。让数据库只在“库存仍大于 0”时扣减，并在同一个事务内创建订单。小林先成功后，小周的扣减不再满足条件，网页提示售罄。</li>
+<li><strong>一处机房停了，谁接手？</strong>入口和应用分布在两个可用区，只要另一区还有健康副本，入口就能把请求转过去。订单数据库也采用多可用区部署。故障切换时，应用要能重新连接，并按下单请求号核实原订单结果。</li>
+<li><strong>哪件事可以等？</strong>订单保存时一并记下发信待办。后台把待办交给队列，网页不必等发信完成。两种做法都满足条件时，用托管队列比自己搭一套消息服务器少一项维护工作。</li>
+</ol>
+<p><strong>为什么不能把两个购买请求都扔进队列，马上告诉顾客“买到了”？</strong>队列能证明请求已经收到，却不能证明库存扣减成功。若店长允许只提示“排队中”，这种设计才有讨论空间。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：只增加一份数据库只读副本，能防止两个人都买到最后一只杯子吗？</summary>
+<p>不能。两人都可能读到余量为 1。要在真正写入时检查库存，并让扣库存和建订单一起成功或一起撤销。只读副本解决的是分担查询。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：给同一张网页画三条路</summary>
+<p><strong>商品图片：</strong>浏览器从 CloudFront 就近拿到图片，没缓存时再从私有 S3 存储桶读取。同一张商品图可以给许多人看。</p>
+<p><strong>下单接口：</strong>网页通过应用程序接口（<a class="term-ref" href="#term-api">API</a>）提交购买请求。应用负载均衡器把请求交给私有网络里的订单程序，程序再访问数据库。个人订单结果不能当作商品图一样让不同顾客共用缓存。</p>
+<p><strong>发通知：</strong>发信服务只接收所需的订单信息，不需要获得修改库存的权限。若下单回执丢失，应先查处理结果再重试，不能再扣一次库存或款项。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener noreferrer">架构设计怎样做取舍</a><span>挑安全性、可靠性和成本优化三个方面，各写一个这个商店要回答的问题。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html" target="_blank" rel="noopener noreferrer">哪些内容应禁用共享缓存</a><span>查看禁用缓存的策略，再判断它适合商品图还是顾客自己的订单。</span></li>
+</ul>
 </section>
-<section class="card unit" id="check"><p class="kicker">PRACTICE</p><h2>教程看完，去题库练</h2><p>章节自测、基础题和进阶场景题都在独立题库。这里保留教程和缩写速查。</p><div class="actions"><a class="learn-cta" href="./practice.html">打开题库</a></div></section>
-<section class="card unit glossary" id="glossary"><h2>缩写速查：英文全称＋中文＋用途</h2><p>可以按缩写、英文全称或中文查找。CloudFront、Fargate、Lambda、Aurora 是产品名，不必拆成缩写。</p><div class="saa-term-search" hidden><label for="saa-term-query">搜索术语</label><input id="saa-term-query" type="search" placeholder="例如 RPO、恢复点目标" enterkeyhint="search" autocomplete="off" aria-describedby="saa-term-count"><p id="saa-term-count" role="status"></p></div><section class="term-group"><h3>考试与应用</h3><dl class="terms"><div id="term-aws"><dt>AWS</dt><dd><strong lang="en">Amazon Web Services</strong><span>亚马逊云科技。云平台，不是某一个服务。</span></dd></div><div id="term-saa"><dt>SAA</dt><dd><strong lang="en">Solutions Architect – Associate</strong><span>解决方案架构师助理级。SAA-C03 是考试代码，C03 不用拆成英文单词。</span></dd></div><div id="term-api"><dt>API</dt><dd><strong lang="en">Application Programming Interface</strong><span>应用程序编程接口。浏览器用它请求订单数据。</span></dd></div><div id="term-http"><dt>HTTP</dt><dd><strong lang="en">Hypertext Transfer Protocol</strong><span>超文本传输协议。网页和接口通信的协议。</span></dd></div><div id="term-https"><dt>HTTPS</dt><dd><strong lang="en">Hypertext Transfer Protocol Secure</strong><span>安全超文本传输协议。由 TLS 保护的 HTTP。</span></dd></div></dl></section><section class="term-group"><h3>网络与流量</h3><dl class="terms"><div id="term-az"><dt>AZ</dt><dd><strong lang="en">Availability Zone</strong><span>可用区。一个区域内相互隔离的故障域。</span></dd></div><div id="term-vpc"><dt>VPC</dt><dd><strong lang="en">Virtual Private Cloud</strong><span>虚拟私有云。区域内你自己的隔离网络。</span></dd></div><div id="term-cidr"><dt>CIDR</dt><dd><strong lang="en">Classless Inter-Domain Routing</strong><span>无类别域间路由。用 10.0.0.0/16 这种写法描述地址范围。</span></dd></div><div id="term-ipv4"><dt>IPv4</dt><dd><strong lang="en">Internet Protocol version 4</strong><span>互联网协议第 4 版。例如 10.0.1.10。</span></dd></div><div id="term-igw"><dt>IGW</dt><dd><strong lang="en">Internet Gateway</strong><span>互联网网关。给 VPC 提供连接互联网的路由目标。</span></dd></div><div id="term-nat"><dt>NAT</dt><dd><strong lang="en">Network Address Translation</strong><span>网络地址转换。例如让私有子网的应用主动访问公网。</span></dd></div><div id="term-sg"><dt>SG</dt><dd><strong lang="en">Security Group</strong><span>安全组。资源网卡级、有状态的规则。</span></dd></div><div id="term-nacl"><dt>NACL</dt><dd><strong lang="en">Network Access Control List</strong><span>网络访问控制列表。子网级、无状态的规则。</span></dd></div><div id="term-dns"><dt>DNS</dt><dd><strong lang="en">Domain Name System</strong><span>域名系统。把域名解析到网站入口。</span></dd></div><div id="term-cdn"><dt>CDN</dt><dd><strong lang="en">Content Delivery Network</strong><span>内容分发网络。把内容放到靠近用户的位置；CloudFront 属于这一类。</span></dd></div><div id="term-alb"><dt>ALB</dt><dd><strong lang="en">Application Load Balancer</strong><span>应用负载均衡器。按 HTTP 路径或主机名分流。</span></dd></div><div id="term-nlb"><dt>NLB</dt><dd><strong lang="en">Network Load Balancer</strong><span>网络负载均衡器。主要做传输层转发，不按网页路径分流。</span></dd></div><div id="term-tcp"><dt>TCP</dt><dd><strong lang="en">Transmission Control Protocol</strong><span>传输控制协议。有连接、可靠的传输协议。</span></dd></div><div id="term-udp"><dt>UDP</dt><dd><strong lang="en">User Datagram Protocol</strong><span>用户数据报协议。无需先建连接的传输协议。</span></dd></div></dl></section><section class="term-group"><h3>计算与存储</h3><dl class="terms"><div id="term-ec2"><dt>EC2</dt><dd><strong lang="en">Amazon Elastic Compute Cloud</strong><span>亚马逊弹性计算云。按需租用虚拟服务器；2 指两个 C。</span></dd></div><div id="term-ecs"><dt>ECS</dt><dd><strong lang="en">Amazon Elastic Container Service</strong><span>亚马逊弹性容器服务。运行并管理容器任务。</span></dd></div><div id="term-eks"><dt>EKS</dt><dd><strong lang="en">Amazon Elastic Kubernetes Service</strong><span>亚马逊弹性 Kubernetes 服务。已有 Kubernetes 需求再优先考虑。</span></dd></div><div id="term-s3"><dt>S3</dt><dd><strong lang="en">Amazon Simple Storage Service</strong><span>亚马逊简单存储服务。对象存储；3 指三个 S。</span></dd></div><div id="term-ebs"><dt>EBS</dt><dd><strong lang="en">Amazon Elastic Block Store</strong><span>亚马逊弹性块存储。典型用途是 EC2 的磁盘。</span></dd></div><div id="term-efs"><dt>EFS</dt><dd><strong lang="en">Amazon Elastic File System</strong><span>亚马逊弹性文件系统。可供多台 Linux 实例挂载的文件系统。</span></dd></div><div id="term-nfs"><dt>NFS</dt><dd><strong lang="en">Network File System</strong><span>网络文件系统。挂载远程目录所用的文件访问协议。</span></dd></div><div id="term-oac"><dt>OAC</dt><dd><strong lang="en">Origin Access Control</strong><span>源站访问控制。让 CloudFront 安全访问私有 S3 源站。</span></dd></div></dl></section><section class="term-group"><h3>数据库</h3><dl class="terms"><div id="term-db"><dt>DB</dt><dd><strong lang="en">Database</strong><span>数据库。DB instance 是数据库实例。</span></dd></div><div id="term-sql"><dt>SQL</dt><dd><strong lang="en">Structured Query Language</strong><span>结构化查询语言。关系型数据库常用的查询语言。</span></dd></div><div id="term-rds"><dt>RDS</dt><dd><strong lang="en">Amazon Relational Database Service</strong><span>亚马逊关系型数据库服务。托管关系型数据库。</span></dd></div><div id="term-ttl"><dt>TTL</dt><dd><strong lang="en">Time to Live</strong><span>生存时间。这里指缓存多久过期；也可用于 DNS。</span></dd></div><div id="term-gsi"><dt>GSI</dt><dd><strong lang="en">Global Secondary Index</strong><span>全局二级索引。给 DynamoDB 配一种不同于主键的查询路径。</span></dd></div></dl></section><section class="term-group"><h3>安全与监控</h3><dl class="terms"><div id="term-iam"><dt>IAM</dt><dd><strong lang="en">Identity and Access Management</strong><span>身份和访问管理。决定谁能做什么。</span></dd></div><div id="term-sts"><dt>STS</dt><dd><strong lang="en">AWS Security Token Service</strong><span>AWS 安全令牌服务。签发临时安全凭证。</span></dd></div><div id="term-kms"><dt>KMS</dt><dd><strong lang="en">AWS Key Management Service</strong><span>AWS 密钥管理服务。创建和控制加密密钥。</span></dd></div><div id="term-tls"><dt>TLS</dt><dd><strong lang="en">Transport Layer Security</strong><span>传输层安全协议。保护网络上传输的数据。</span></dd></div><div id="term-sse"><dt>SSE</dt><dd><strong lang="en">Server-Side Encryption</strong><span>服务器端加密。由服务端对落盘数据加密。</span></dd></div><div id="term-sse-s3"><dt>SSE-S3</dt><dd><strong lang="en">Server-Side Encryption with Amazon S3 managed keys</strong><span>使用 S3 托管密钥的服务器端加密。由 S3 管理密钥。</span></dd></div><div id="term-sse-kms"><dt>SSE-KMS</dt><dd><strong lang="en">Server-Side Encryption with AWS KMS keys</strong><span>使用 KMS 密钥的服务器端加密。使用 KMS 密钥加密，需检查密钥权限。</span></dd></div><div id="term-waf"><dt>WAF</dt><dd><strong lang="en">Web Application Firewall</strong><span>Web 应用防火墙。按应用层规则过滤 HTTP 请求。</span></dd></div></dl></section><section class="term-group"><h3>消息、容灾与费用</h3><dl class="terms"><div id="term-sqs"><dt>SQS</dt><dd><strong lang="en">Amazon Simple Queue Service</strong><span>亚马逊简单队列服务。把任务暂存到队列，让后端异步处理。</span></dd></div><div id="term-sns"><dt>SNS</dt><dd><strong lang="en">Amazon Simple Notification Service</strong><span>亚马逊简单通知服务。把事件发布给多个订阅方。</span></dd></div><div id="term-dlq"><dt>DLQ</dt><dd><strong lang="en">Dead-Letter Queue</strong><span>死信队列。接收处理多次仍失败的消息。</span></dd></div><div id="term-fifo"><dt>FIFO</dt><dd><strong lang="en">First In, First Out</strong><span>先进先出。在 SQS 中须按消息组理解顺序。</span></dd></div><div id="term-rto"><dt>RTO</dt><dd><strong lang="en">Recovery Time Objective</strong><span>恢复时间目标。出故障后目标多久恢复服务。</span></dd></div><div id="term-rpo"><dt>RPO</dt><dd><strong lang="en">Recovery Point Objective</strong><span>恢复点目标。目标最多接受丢掉多长时间内的数据。</span></dd></div><div id="term-ri"><dt>RI</dt><dd><strong lang="en">Reserved Instance</strong><span>预留实例。部分服务中以承诺换取折扣的选项。</span></dd></div></dl></section><section class="term-group"><h3>刷题补充词汇</h3><dl class="terms"><div id="term-acl"><dt>ACL</dt><dd><strong lang="en">Access Control List</strong><span>访问控制列表。NACL 是用于 VPC 子网的网络访问控制列表。</span></dd></div><div id="term-ami"><dt>AMI</dt><dd><strong lang="en">Amazon Machine Image</strong><span>亚马逊机器映像。启动 EC2 实例时指定的系统和软件镜像。</span></dd></div><div id="term-arn"><dt>ARN</dt><dd><strong lang="en">Amazon Resource Name</strong><span>亚马逊资源名称。在 AWS 中标识资源，常见于权限策略。</span></dd></div><div id="term-asg"><dt>ASG</dt><dd><strong lang="en">Auto Scaling Group</strong><span>自动扩缩组。配置 EC2 实例池的数量、健康替换和伸缩规则。</span></dd></div><div id="term-cpu"><dt>CPU</dt><dd><strong lang="en">Central Processing Unit</strong><span>中央处理器。CPU 使用率是计算负载的一个指标。</span></dd></div><div id="term-csv"><dt>CSV</dt><dd><strong lang="en">Comma-Separated Values</strong><span>逗号分隔值。常用于表格或报表交换的文本格式。</span></dd></div><div id="term-id"><dt>ID</dt><dd><strong lang="en">Identifier</strong><span>标识符。例如用订单 ID 唯一标识订单。</span></dd></div><div id="term-iops"><dt>IOPS</dt><dd><strong lang="en">Input/Output Operations per Second</strong><span>每秒输入输出操作数。主要用来衡量磁盘每秒能处理多少次读写操作，不等同于每秒能传多少字节。</span></dd></div><div id="term-ip"><dt>IP</dt><dd><strong lang="en">Internet Protocol</strong><span>互联网协议。IP 地址用于标识网络接口的地址。</span></dd></div><div id="term-jar"><dt>JAR</dt><dd><strong lang="en">Java Archive</strong><span>Java 归档文件。Spring Boot 应用常用这种打包格式。</span></dd></div><div id="term-ou"><dt>OU</dt><dd><strong lang="en">Organizational Unit</strong><span>组织单位。在 AWS Organizations 中归组管理账户。</span></dd></div><div id="term-rest"><dt>REST</dt><dd><strong lang="en">Representational State Transfer</strong><span>表述性状态转移。一种 API 架构风格，常用 HTTP 方法操作资源。</span></dd></div><div id="term-scp"><dt>SCP</dt><dd><strong lang="en">Service Control Policy</strong><span>服务控制策略。限制组织中受其约束的账户能使用的权限上限，不直接授予权限。</span></dd></div><div id="term-url"><dt>URL</dt><dd><strong lang="en">Uniform Resource Locator</strong><span>统一资源定位符。例如浏览器里输入的网址。</span></dd></div></dl></section></section>
-<footer>按 <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03/" target="_blank" rel="noopener noreferrer">AWS SAA-C03 官方考试大纲</a>编排。另见 <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03/saa-service-mentions.html" target="_blank" rel="noopener noreferrer">官方考试服务简称</a>。参考 <a href="https://docs.aws.amazon.com/zh_cn/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener noreferrer">AWS Well-Architected Framework</a>。</footer></div></div></main><div id="reading-toast" class="reading-toast" role="status" aria-atomic="true"></div><script>
+<section class="card unit" id="recovery-workshop">
+<p class="kicker">09 · FAILURE DRILL</p>
+<h2>故障演练：网站恢复了，早上的订单还在吗？</h2>
+<p>10:00，店员误删了一批订单，店铺暂停接单。店长给出两个要求：最迟 10:30 恢复营业，恢复出来的数据至少要到 09:55。拿一张纸，把这三个时刻标出来。</p>
+<h3>按顺序做一次纸上恢复</h3>
+<ol class="steps beginner-flow">
+<li><strong>先止住错误。</strong>暂停错误操作，记下误删时刻，把支付回执、发货记录和现有数据留好。若错误已同步到备用库，直接切过去也找不回那些订单。</li>
+<li><strong>恢复到另一份数据库。</strong>假设可用备份和日志只支持恢复到 09:42。把这份数据恢复到新库，保留原库，不要直接覆盖它。恢复时用的权限、网络和加密密钥也要可用。</li>
+<li><strong>验证后再开放。</strong>先用测试单验证能下单、能查单、重复提交不再扣款。把待核对的付款单号单独列出，安排人工对账，切换应用连接。假设到 10:22 顾客可以重新下单，但历史数据仍只到 09:42。</li>
+</ol>
+<p><strong>拿两把尺子来量。</strong>恢复时间目标（<a class="term-ref" href="#term-rto">RTO</a>）问的是“最多停多久”，从 10:00 往后算。恢复点目标（<a class="term-ref" href="#term-rpo">RPO</a>）问的是“最多能少多久的数据”，从 10:00 往前算。</p>
+<details class="saa-work saa-think beginner-check">
+<summary>先想一下：10:22 已经能下单，数据只到 09:42。店长的两条要求都满足了吗？</summary>
+<p>只满足一条。停了 22 分钟，没超过 30 分钟；数据却可能少了 18 分钟，超过允许的 5 分钟。即使再早 10 分钟开门，也不能补回 09:42 之后的订单。</p>
+</details>
+<details class="saa-extra">
+<summary>再学一点：下次要缩短哪段时间？</summary>
+<p>若数据缺口太大，先检查备份和日志能覆盖到哪个时刻，再实测能否恢复到误删之前。RDS 的时间点恢复会创建新数据库实例，可选时间受备份保留期和最新可恢复时间限制。</p>
+<p>若数据齐全，但恢复营业太慢，拆开计时：建库、加载数据、应用重连、域名缓存更新和业务验证，究竟哪一步最久？可以比较从备份重建和预先保留一套小规模备用环境的成本。</p>
+<p>只坏了一台应用服务器时，先替换机器即可；不要把全店数据库退回昨天。真的发生数据缺失时，要逐笔核对支付和发货记录，补回漏单，不能简单重放所有付款。</p>
+</details>
+<h3 class="resource-heading">对照官方资料</h3>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html" target="_blank" rel="noopener noreferrer">看图分清两个恢复目标</a><span>用手指从故障时刻向前、向后各划一次。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonRDS/latest/UserGuide/USER_PIT.html" target="_blank" rel="noopener noreferrer">恢复到指定时间点</a><span>看看为什么先出现一份新数据库，再由应用切换连接。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" target="_blank" rel="noopener noreferrer">不同灾备方案的代价</a><span>比较从备份恢复和预先保持备用环境，哪种平时花得少，哪种恢复快？</span></li>
+</ul>
+</section>
+<section class="card unit" id="resources" aria-labelledby="resources-title">
+<p class="kicker">RESOURCES</p>
+<h2 id="resources-title">中文资料：第一次学，从哪儿开始？</h2>
+<p><strong>今天只做一件事：</strong>找一张纸，写下“顾客、店铺程序、数据库”。不打开云控制台，试着画出小林查单时谁先问谁。画不出来就从下面对应的一行开始。</p>
+<h3 class="resource-heading">没学过云，也能做的三次练习</h3>
+<ul class="resource-links">
+<li><a href="#network">查单：把请求的路线画出来</a><span>圈出唯一需要直接接待顾客的入口，解释为什么数据库不用公开。</span></li>
+<li><a href="#storage">退货：把一张照片交给另一台机器</a><span>在纸上写下订单号、存储桶和照片的对象键。换台机器后，它凭什么找到原图？</span></li>
+<li><a href="#recovery-workshop">故障：按时开门和找回订单分别算</a><span>写下故障、数据恢复点和重新开门三个时刻，算完再展开答案。</span></li>
+</ul>
+<p>每章末尾的“练这章相关题”只练对应主题。做错一道，先说清楚<strong>哪条要求没满足</strong>，再看解析。缩写不认识，先去<a href="#glossary">按中文或英文查词</a>。</p>
+<h3 class="resource-heading">官方备考</h3>
+<ul class="resource-links">
+  <li><a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html" target="_blank" rel="noopener noreferrer">SAA-C03 官方考试指南</a><span>拿不准网络和存储要学到哪一步，先看「内容大纲」里的设计任务。</span><span>简体中文 · 直接阅读</span></li>
+  <li><a href="https://d1.awsstatic.com/zh_CN/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Sample-Questions.pdf" target="_blank" rel="noopener noreferrer">SAA-C03 官方考试样题（PDF）</a><span>想认识多选题，试试第一题：怎样让服务器能下载补丁，又不让外面直接连进来？</span><span>简体中文 · 2022 年样题，考试范围以当前指南为准。</span></li>
+  <li><a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03" target="_blank" rel="noopener noreferrer">AWS Skill Builder · SAA-C03 备考计划</a><span>想练官方题，登录后找 Official Practice Question Set，先选简体中文（如有）。</span><span>官方练习题集免费；完整模拟考试需订阅。</span></li>
+  <li><a href="https://aws.amazon.com/cn/education/awseducate/" target="_blank" rel="noopener noreferrer">AWS Educate · 入门实验</a><span>没见过存储桶，先选「存储入门」，试着把一个静态网页放上去。</span><span>注册后可用免费实验环境；另在自己的 AWS 账户开资源可能收费。</span></li>
+  <li><a href="https://docs.aws.amazon.com/zh_cn/vpc/latest/userguide/how-it-works.html" target="_blank" rel="noopener noreferrer">Amazon VPC 的工作原理</a><span>分不清公有和私有子网时，沿着图里的路由表，找出哪条路能通往互联网。</span><span>简体中文 · 直接阅读</span></li>
+</ul>
+<h3 class="resource-heading">想动手：一次只试一个动作</h3>
+<p>优先用上面的 AWS Educate 练习环境。学网络选“网络入门”，学数据库选“数据库入门”。下面的文档也可以只看图，不需要照着创建资源。</p>
+<ul class="resource-links">
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonS3/latest/userguide/GetStartedWithS3.html" target="_blank" rel="noopener noreferrer">存储：上传再取回一张测试图</a><span>使用无个人信息的小图。写下桶名和对象键，下载核对，最后按教程清理。</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonECS/latest/developerguide/getting-started-fargate.html" target="_blank" rel="noopener noreferrer">计算：观察一个容器任务</a><span>先看任务定义，再找运行状态。想一想：哪一处规定了启动哪个程序？</span></li>
+<li><a href="https://docs.aws.amazon.com/zh_cn/AmazonECS/latest/developerguide/task-iam-roles.html" target="_blank" rel="noopener noreferrer">权限：分清启动程序和读取图片</a><span>应用运行时用任务角色读图；拉取镜像所需的执行角色是另一回事。</span></li>
+<li><a href="https://aws.amazon.com/cn/getting-started/hands-on/s3-cloudfront-multilingual-website/" target="_blank" rel="noopener noreferrer">进阶：让网页从附近取得静态文件</a><span>看网页文件怎样从存储桶送到浏览器。旧示例中的访问设置请对照第 5 章，别把退货照片公开。</span></li>
+<li><a href="https://aws.amazon.com/cn/vpc/pricing/" target="_blank" rel="noopener noreferrer">动手前先查网络费用</a><span>特别看 <a class="term-ref" href="#term-nat">NAT</a> 网关按小时和流量收费、公网地址按时收费的例子。</span></li>
+</ul>
+<p class="resources-note"><strong>使用自己的云账号时：</strong>先看区域和价格，别把数据库或私人文件开放给公网。做完按教程删除测试资源；检查还有没有网关、负载均衡器、公网地址、磁盘、快照或存储桶留着。关掉浏览器不等于停止计费。</p>
+<details class="saa-extra"><summary>还有疑问？换一种中文讲法</summary>
+<ul class="resource-links">
+<li><a href="https://repost.aws/zh-Hans" target="_blank" rel="noopener noreferrer">AWS re:Post 中文问答</a><span>带着具体问题查，例如“多可用区备用库可以读吗”。回答要核对部署类型和日期。</span></li>
+<li><a href="https://www.bilibili.com/video/BV1dzrrYQELe/" target="_blank" rel="noopener noreferrer">中文视频课程示例</a><span>先挑刚学过的一章看。若讲到服务上限，回到官方文档核对。</span></li>
+<li><a href="https://devpress.csdn.net/awstech" target="_blank" rel="noopener noreferrer">中文开发实践文章</a><span>按任务搜“容器部署”或“私有子网”。社区经验不能代替当前考试大纲。</span></li>
+</ul>
+</details>
+</section>
+<section class="card unit" id="check"><p class="kicker">PRACTICE</p><h2>试着讲给另一个人听</h2><p>顾客刚付款，网页却显示“待付款”。如果你能说清楚这一笔写到了哪里、网页又从哪里读，就可以去练一组题了。本站练习题是原创模拟题。</p><div class="actions"><a class="learn-cta" href="./practice.html">打开题库</a></div></section>
+<section class="card unit glossary" id="glossary"><h2>缩写速查：英文全称＋中文＋用途</h2><p>可以按缩写、英文全称或中文查找。CloudFront、Fargate、Lambda、Aurora 是产品名，不必拆成缩写。</p><div class="saa-term-search" hidden><label for="saa-term-query">搜索术语</label><input id="saa-term-query" type="search" placeholder="例如 RPO、恢复点目标" enterkeyhint="search" autocomplete="off" aria-describedby="saa-term-count"><p id="saa-term-count" role="status"></p></div><section class="term-group"><h3>考试与应用</h3><dl class="terms"><div id="term-aws"><dt>AWS</dt><dd><strong lang="en">Amazon Web Services</strong><span>亚马逊云科技。云平台，提供开服务器、存文件、管数据库等服务。开网店时，商品图和订单记录可以分别交给不同的服务。</span></dd></div><div id="term-saa"><dt>SAA</dt><dd><strong lang="en">Solutions Architect – Associate</strong><span>解决方案架构师助理级。这门考试让你替业务选方案。比如网店说“一台机器坏了也要能下单”，你要判断还缺什么。SAA-C03 是考试代码。</span></dd></div><div id="term-api"><dt>API</dt><dd><strong lang="en">Application Programming Interface</strong><span>应用程序编程接口。两个程序约定好怎么提问、怎么回答。你点“查物流”，页面发出订单号，后台按约定返回包裹到哪儿了。</span></dd></div><div id="term-http"><dt>HTTP</dt><dd><strong lang="en">Hypertext Transfer Protocol</strong><span>超文本传输协议。浏览器和网站收发请求、回复的规则。打开商品页时，浏览器请求一张图片，网站可返回图片，也可用 404 表示没找到。</span></dd></div><div id="term-https"><dt>HTTPS</dt><dd><strong lang="en">Hypertext Transfer Protocol Secure</strong><span>安全超文本传输协议。给网页通信加上保护。你把收货地址发给商店时，中途的人不应能读到它。网址以 https:// 开头，不代表商店本身可信。</span></dd></div></dl></section><section class="term-group"><h3>网络与流量</h3><dl class="terms"><div id="term-az"><dt>AZ</dt><dd><strong lang="en">Availability Zone</strong><span>可用区。由一个或多个数据中心组成。同一区域的不同可用区有独立供电等设施。把两台接单服务器分放在两个可用区，才有机会在一处故障时由另一处接手。</span></dd></div><div id="term-vpc"><dt>VPC</dt><dd><strong lang="en">Virtual Private Cloud</strong><span>虚拟私有云。你在云上划出的一片独立网络。网店可以把网站入口和数据库分开放，指定哪些地方能通到数据库。</span></dd></div><div id="term-cidr"><dt>CIDR</dt><dd><strong lang="en">Classless Inter-Domain Routing</strong><span>无类别域间路由。用一段短写法表示一批地址。10.0.1.0/24 覆盖 10.0.1.0 到 10.0.1.255。斜线后的数字越大，地址范围反而越小。</span></dd></div><div id="term-ipv4"><dt>IPv4</dt><dd><strong lang="en">Internet Protocol version 4</strong><span>互联网协议第 4 版。一种用四段数字写网络地址的方式。比如 10.0.1.10 可以是店里后端服务器的内网地址，顾客不能直接从互联网访问这个地址。</span></dd></div><div id="term-igw"><dt>IGW</dt><dd><strong lang="en">Internet Gateway</strong><span>互联网网关。让云里这片网络有通向互联网的出口。要让顾客直接访问一台服务器，还得有公网地址、通往网关的路由和放行请求的规则。</span></dd></div><div id="term-nat"><dt>NAT</dt><dd><strong lang="en">Network Address Translation</strong><span>网络地址转换。私有网络里的服务器要下载补丁，可以让公有 NAT 网关替它用公网地址发起连接。补丁能传回来，外面却不能沿这条路主动连入。</span></dd></div><div id="term-sg"><dt>SG</dt><dd><strong lang="en">Security Group</strong><span>安全组。给服务器等资源设置“允许谁来、能往哪去”。只放行网站入口来访问订单服务，已放行请求的回复自动允许返回，这叫有状态。</span></dd></div><div id="term-nacl"><dt>NACL</dt><dd><strong lang="en">Network Access Control List</strong><span>网络访问控制列表。在整个子网边界按顺序检查允许或拒绝规则。请求进来了，回复出去时仍要另查规则；这点和安全组不同，叫无状态。</span></dd></div><div id="term-dns"><dt>DNS</dt><dd><strong lang="en">Domain Name System</strong><span>域名系统。你输入商店的域名，设备先查该去哪个地址，再去取网页。换了服务器，有的设备会暂时沿用缓存里的旧地址。</span></dd></div><div id="term-cdn"><dt>CDN</dt><dd><strong lang="en">Content Delivery Network</strong><span>内容分发网络。把常用内容临时存在离顾客近的地方。东京顾客再次打开商品图时，附近的节点可能直接给出图片，不必再去远端取。CloudFront 就提供这种服务。</span></dd></div><div id="term-alb"><dt>ALB</dt><dd><strong lang="en">Application Load Balancer</strong><span>应用负载均衡器。能看懂网页请求，把它交给合适的后端。访问 /orders 交给订单服务，访问 /images 交给图片服务，即使两者共用一个域名。</span></dd></div><div id="term-nlb"><dt>NLB</dt><dd><strong lang="en">Network Load Balancer</strong><span>网络负载均衡器。按连接和端口等信息把流量分给后端。游戏客户端连上指定端口时可以用它分流；若要区分网址里的 /orders 和 /images，应该看应用负载均衡器。</span></dd></div><div id="term-tcp"><dt>TCP</dt><dd><strong lang="en">Transmission Control Protocol</strong><span>传输控制协议。双方先建立连接，再按顺序传数据。传订单时，途中丢掉的一段可以重传。数据送到对方程序，不代表订单已经写入数据库。</span></dd></div><div id="term-udp"><dt>UDP</dt><dd><strong lang="en">User Datagram Protocol</strong><span>用户数据报协议。发一条消息前不必先建立连接，也不保证每条都到达或顺序正确。比如实时语音中，错过一小段后，听到下一句往往比等待旧声音更重要。</span></dd></div></dl></section><section class="term-group"><h3>计算与存储</h3><dl class="terms"><div id="term-ec2"><dt>EC2</dt><dd><strong lang="en">Amazon Elastic Compute Cloud</strong><span>亚马逊弹性计算云。在云上租一台虚拟服务器。你挑处理能力和内存，装上订单程序，也要负责操作系统更新和程序维护。</span></dd></div><div id="term-ecs"><dt>ECS</dt><dd><strong lang="en">Amazon Elastic Container Service</strong><span>亚马逊弹性容器服务。把程序和运行时需要的文件装成容器镜像，交给它安排运行。订单服务指定保持三份运行，某一份退出后，服务会尝试补上。</span></dd></div><div id="term-eks"><dt>EKS</dt><dd><strong lang="en">Amazon Elastic Kubernetes Service</strong><span>亚马逊弹性 Kubernetes 服务。团队已经用 Kubernetes 安排容器在哪儿运行、要运行几份时，可让 AWS 托管这套调度系统的控制部分。自己的应用怎么部署仍要配置。</span></dd></div><div id="term-s3"><dt>S3</dt><dd><strong lang="en">Amazon Simple Storage Service</strong><span>亚马逊简单存储服务。把图片或账单当成一个个独立对象，放进叫“桶”的容器里。取商品图时指定桶名和文件名，不用先给服务器接一块磁盘。</span></dd></div><div id="term-ebs"><dt>EBS</dt><dd><strong lang="en">Amazon Elastic Block Store</strong><span>亚马逊弹性块存储。接在云服务器上的虚拟硬盘。订单程序可以像写本机磁盘一样把数据写到盘上。多台机器要共用同一个目录时，另看共享文件系统。</span></dd></div><div id="term-efs"><dt>EFS</dt><dd><strong lang="en">Amazon Elastic File System</strong><span>亚马逊弹性文件系统。让多台服务器使用同一个文件目录。一台写好发票，另一台打开同一路径就能读，不必各自保存再同步一份。</span></dd></div><div id="term-nfs"><dt>NFS</dt><dd><strong lang="en">Network File System</strong><span>网络文件系统。让程序像打开本地文件夹一样访问远端目录的通信规则。EFS 提供共享目录，Linux 服务器可按这套规则连接它。</span></dd></div><div id="term-oac"><dt>OAC</dt><dd><strong lang="en">Origin Access Control</strong><span>源站访问控制。让 CloudFront 取图片时向私有 S3 桶证明自己的身份。桶策略可只允许指定的 CloudFront 分配读取图片，不用向全网公开。谁能看图还得另外控制。</span></dd></div></dl></section><section class="term-group"><h3>数据库</h3><dl class="terms"><div id="term-db"><dt>DB</dt><dd><strong lang="en">Database</strong><span>数据库。把数据按一定结构存好，方便查和改。订单库能按订单号找出商品、金额和付款状态，不用逐份打开账单。</span></dd></div><div id="term-sql"><dt>SQL</dt><dd><strong lang="en">Structured Query Language</strong><span>结构化查询语言。向关系型数据库提问和改数据的语言。比如要找“今天已付款但还没发货的订单”，可以写一条查询让数据库筛出来。</span></dd></div><div id="term-rds"><dt>RDS</dt><dd><strong lang="en">Amazon Relational Database Service</strong><span>亚马逊关系型数据库服务。帮你运行用表格关联数据的数据库。订单表按顾客编号关联顾客表；日常备份能交给服务处理，表怎么设计仍由你决定。</span></dd></div><div id="term-ttl"><dt>TTL</dt><dd><strong lang="en">Time to Live</strong><span>生存时间。规定一份缓存可以用多久。域名记录设为 300 秒，查到的地址通常可以沿用 5 分钟。它不是服务器停机后必须在 5 分钟内恢复的承诺。</span></dd></div><div id="term-gsi"><dt>GSI</dt><dd><strong lang="en">Global Secondary Index</strong><span>全局二级索引。给 DynamoDB 表多做一个查找入口。原表按订单号查一单，再按顾客编号建索引，就能查某人的订单。刚下的单可能稍后才出现在索引里。</span></dd></div></dl></section><section class="term-group"><h3>安全与监控</h3><dl class="terms"><div id="term-iam"><dt>IAM</dt><dd><strong lang="en">Identity and Access Management</strong><span>身份和访问管理。规定哪个人或程序能对哪些资源做什么。比如允许发票程序在账单桶里新增文件，但不授予删除旧账单的权限。</span></dd></div><div id="term-sts"><dt>STS</dt><dd><strong lang="en">AWS Security Token Service</strong><span>AWS 安全令牌服务。给获准使用某个角色的程序签发有时限的访问凭证。发票任务临时领到凭证，才能以该角色的权限写入文件；凭证到期就要重新获取。</span></dd></div><div id="term-kms"><dt>KMS</dt><dd><strong lang="en">AWS Key Management Service</strong><span>AWS 密钥管理服务。帮你管理加密用的密钥，控制哪些人和程序能用它们。比如只允许财务应用使用指定密钥解密账单，密钥本身不用写进程序。</span></dd></div><div id="term-tls"><dt>TLS</dt><dd><strong lang="en">Transport Layer Security</strong><span>传输层安全协议。在通信双方之间建立受保护的通道。浏览器交出收货地址前，可核实连接的是目标网站并加密往来内容。数据存到硬盘后如何保护是另一件事。</span></dd></div><div id="term-sse"><dt>SSE</dt><dd><strong lang="en">Server-Side Encryption</strong><span>服务器端加密。文件交到存储服务后，由它在保存前加密，获准读取时再解密。账单上传途中的保护靠安全连接，和存盘加密分开考虑。</span></dd></div><div id="term-sse-s3"><dt>SSE-S3</dt><dd><strong lang="en">Server-Side Encryption with Amazon S3 managed keys</strong><span>使用 S3 托管密钥的服务器端加密。账单存入桶时就由 S3 加密，密钥也交给 S3 管。只需要基础存盘加密时，不用另外挑选和维护一把密钥。</span></dd></div><div id="term-sse-kms"><dt>SSE-KMS</dt><dd><strong lang="en">Server-Side Encryption with AWS KMS keys</strong><span>使用 KMS 密钥的服务器端加密。账单先用一把数据密钥加密，再用 KMS 密钥保护这把数据密钥。下载失败时，除了查文件读取权限，还要查有没有权用对应密钥解密。</span></dd></div><div id="term-waf"><dt>WAF</dt><dd><strong lang="en">Web Application Firewall</strong><span>Web 应用防火墙。先检查发给网站的请求，再决定放行还是拦截。比如有人短时间内反复请求登录页，可以按规则限制这类请求。登录密码是否正确仍由应用判断。</span></dd></div></dl></section><section class="term-group"><h3>消息、容灾与费用</h3><dl class="terms"><div id="term-sqs"><dt>SQS</dt><dd><strong lang="en">Amazon Simple Queue Service</strong><span>亚马逊简单队列服务。让要做的事排队等处理。订单写好后先把“打印面单”送进队列，打印程序空了再取。消息可能重复送到，打印前要核对是否已处理。</span></dd></div><div id="term-sns"><dt>SNS</dt><dd><strong lang="en">Amazon Simple Notification Service</strong><span>亚马逊简单通知服务。把同一条通知发给多个订阅方。订单付款后，仓库收到消息去备货，财务也收到一份去记账，不必两边抢同一条任务。</span></dd></div><div id="term-dlq"><dt>DLQ</dt><dd><strong lang="en">Dead-Letter Queue</strong><span>死信队列。给反复处理不成功的消息单独留个地方。一条面单任务缺收货地址，重试几次仍失败，可以移到这里，补好资料后再处理。</span></dd></div><div id="term-fifo"><dt>FIFO</dt><dd><strong lang="en">First In, First Out</strong><span>先进先出。在 SQS 里，同一个消息组内按进入队列的先后顺序处理。用订单号分组，就能先处理这笔订单的付款，再处理它的退款，不同订单仍可同时处理。</span></dd></div><div id="term-rto"><dt>RTO</dt><dd><strong lang="en">Recovery Time Objective</strong><span>恢复时间目标。问“最多能停多久”。网店 14:00 出故障，目标是 30 分钟，就要争取在 14:30 前让顾客重新下单。只把服务器开起来还不算恢复业务。</span></dd></div><div id="term-rpo"><dt>RPO</dt><dd><strong lang="en">Recovery Point Objective</strong><span>恢复点目标。问“最多能丢多久的数据”。网店 14:00 出故障，目标是 5 分钟，就至少要能恢复到 13:55 的数据。它不规定修复要花多久。</span></dd></div><div id="term-ri"><dt>RI</dt><dd><strong lang="en">Reserved Instance</strong><span>预留实例。对长期稳定运行的服务器，可以承诺使用一定期限来换取符合条件的费用折扣。名字里虽有“预留”，但区域级 EC2 预留实例并不保证某个可用区有空位。</span></dd></div></dl></section><section class="term-group"><h3>刷题补充词汇</h3><dl class="terms"><div id="term-acl"><dt>ACL</dt><dd><strong lang="en">Access Control List</strong><span>访问控制列表。一张按对象列出谁可以做什么的清单。比如旧式存储桶可以列出哪些账户能读；放到子网边界做流量检查时，叫网络访问控制列表。</span></dd></div><div id="term-ami"><dt>AMI</dt><dd><strong lang="en">Amazon Machine Image</strong><span>亚马逊机器映像。开新服务器用的初始底稿。把系统和订单程序预装好做成镜像，下次扩容就能从同一份底稿启动。新机器不会自动得到后来新增的订单。</span></dd></div><div id="term-arn"><dt>ARN</dt><dd><strong lang="en">Amazon Resource Name</strong><span>亚马逊资源名称。AWS 用来指明某个资源的完整名称。要允许程序只往“待发货”队列发消息，就在权限规则里写这条队列的 ARN。知道名字并不等于有权限。</span></dd></div><div id="term-asg"><dt>ASG</dt><dd><strong lang="en">Auto Scaling Group</strong><span>自动扩缩组。把一组云服务器交给它管理。平时保持两台，一台坏了会尝试补一台；设好扩容规则后，促销时还能按需要增加机器。</span></dd></div><div id="term-cpu"><dt>CPU</dt><dd><strong lang="en">Central Processing Unit</strong><span>中央处理器。负责实际执行计算。批量给商品图缩小尺寸时它会很忙；如果程序主要在等数据库回话，加更快的处理器未必有用。</span></dd></div><div id="term-csv"><dt>CSV</dt><dd><strong lang="en">Comma-Separated Values</strong><span>逗号分隔值。把一张表写成纯文本，通常一行一条记录，用逗号隔开各列。比如 731,Tokyo,2000 可以依次表示订单号、城市、金额。</span></dd></div><div id="term-id"><dt>ID</dt><dd><strong lang="en">Identifier</strong><span>标识符。用来分清每一条记录的编号。两位顾客就算同名，客服拿到订单号 731，也能准确找到要查的那一单。</span></dd></div><div id="term-iops"><dt>IOPS</dt><dd><strong lang="en">Input/Output Operations per Second</strong><span>每秒输入输出操作数。数的是硬盘一秒能完成几次读写。查一千笔小订单常常在意次数；复制一整部电影时，更要看一秒能搬多少数据。</span></dd></div><div id="term-ip"><dt>IP</dt><dd><strong lang="en">Internet Protocol</strong><span>互联网协议。规定网络里的数据包如何按地址送往目的地。排查订单服务连不上数据库时，先核对它发往哪个 IP 地址，再看路由和放行规则。</span></dd></div><div id="term-jar"><dt>JAR</dt><dd><strong lang="en">Java Archive</strong><span>Java 归档文件。把一组 Java 程序和相关文件打成一个包。发布订单服务时可以交付一个能直接运行的 JAR；有些 JAR 只是供其他程序调用的工具库。</span></dd></div><div id="term-ou"><dt>OU</dt><dd><strong lang="en">Organizational Unit</strong><span>组织单位。把用途相近的 AWS 账户归到一组。比如把几支团队的测试账户放到同一个组织单位，就能给它们统一设置限制。</span></dd></div><div id="term-rest"><dt>REST</dt><dd><strong lang="en">Representational State Transfer</strong><span>表述性状态转移。一种围绕“要操作的东西”设计接口的方式。订单 731 有自己的路径 /orders/731，查询时用 GET，删除时可用 DELETE。</span></dd></div><div id="term-scp"><dt>SCP</dt><dd><strong lang="en">Service Control Policy</strong><span>服务控制策略。给组织里的成员账户划定权限上限。组织禁止测试账户删除备份，即使账户里给普通角色开了删除权限也不能越过限制。上限本身不发权限。</span></dd></div><div id="term-url"><dt>URL</dt><dd><strong lang="en">Uniform Resource Locator</strong><span>统一资源定位符。指明去哪里取某份内容。比如 https://shop.example/orders/731 里，shop.example 是网站名，后半段指向第 731 号订单。</span></dd></div></dl></section></section>
+<footer>按 <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03/" target="_blank" rel="noopener noreferrer">AWS SAA-C03 官方考试大纲</a>编排。另有 <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03.html" target="_blank" rel="noopener noreferrer">考试指南备用入口</a>。另见 <a href="https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03/saa-service-mentions.html" target="_blank" rel="noopener noreferrer">官方考试服务简称</a>。参考 <a href="https://docs.aws.amazon.com/zh_cn/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener noreferrer">AWS Well-Architected Framework</a>。</footer></div></div></main><div id="reading-toast" class="reading-toast" role="status" aria-atomic="true"></div><script>
 (() => {
   const outline = () => document.querySelector('.reader-outline');
   const compact = matchMedia('(max-width: 48rem)');

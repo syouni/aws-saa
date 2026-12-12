@@ -1,0 +1,130 @@
+{
+  "saa": [
+    {
+      "title": "SAA-C03 官方考试指南",
+      "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html",
+      "when": "拿不准网络和存储要学到哪一步，先看「内容大纲」里的设计任务。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "SAA-C03 官方考试样题（PDF）",
+      "url": "https://d1.awsstatic.com/zh_CN/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Sample-Questions.pdf",
+      "when": "想认识多选题，试试第一题：怎样让服务器能下载补丁，又不让外面直接连进来？",
+      "access": "简体中文 · 2022 年样题，考试范围以当前指南为准。"
+    },
+    {
+      "title": "AWS Skill Builder · SAA-C03 备考计划",
+      "url": "https://skillbuilder.aws/category/exam-prep/solutions-architect-associate-SAA-C03",
+      "when": "想练官方题，登录后找 Official Practice Question Set，先选简体中文（如有）。",
+      "access": "官方练习题集免费；完整模拟考试需订阅。"
+    },
+    {
+      "title": "AWS Educate · 入门实验",
+      "url": "https://aws.amazon.com/cn/education/awseducate/",
+      "when": "没见过存储桶，先选「存储入门」，试着把一个静态网页放上去。",
+      "access": "注册后可用免费实验环境；另在自己的 AWS 账户开资源可能收费。"
+    },
+    {
+      "title": "Amazon VPC 的工作原理",
+      "url": "https://docs.aws.amazon.com/zh_cn/vpc/latest/userguide/how-it-works.html",
+      "when": "分不清公有和私有子网时，沿着图里的路由表，找出哪条路能通往互联网。",
+      "access": "简体中文 · 直接阅读"
+    }
+  ],
+  "dva": [
+    {
+      "title": "DVA-C03 官方考试指南",
+      "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/developer-associate-03/developer-associate-03.html",
+      "when": "想知道写代码之外还考什么，先看部署、安全和排错分别要求你会做什么。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "AWS Skill Builder · DVA-C03 备考计划",
+      "url": "https://skillbuilder.aws/category/exam-prep/developer-associate-DVA-C03",
+      "when": "想练官方题，登录后找 Official Practice Question Set，先选简体中文（如有）。",
+      "access": "官方练习题集免费；完整模拟考试需订阅。"
+    },
+    {
+      "title": "AWS Educate · 入门实验",
+      "url": "https://aws.amazon.com/cn/education/awseducate/",
+      "when": "还不知道应用在哪里运行，先用「计算入门」启动一台云服务器。",
+      "access": "注册后可用免费实验环境；另在自己的 AWS 账户开资源可能收费。"
+    },
+    {
+      "title": "将 Lambda 与 Amazon SQS 结合使用",
+      "url": "https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/with-sqs.html",
+      "when": "如果函数处理一批订单时有一笔失败，看看消息什么时候会再出现。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "在 DynamoDB 中使用全局二级索引",
+      "url": "https://docs.aws.amazon.com/zh_cn/amazondynamodb/latest/developerguide/GSI.html",
+      "when": "只有顾客编号也想查订单？先看文中的游戏排行榜怎样换一种条件找记录。",
+      "access": "简体中文 · 直接阅读"
+    }
+  ],
+  "sap": [
+    {
+      "title": "SAP-C03 官方考试指南",
+      "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
+      "when": "做题时总漏掉组织和迁移条件，先对照「内容大纲」找出自己没考虑的限制。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "AWS Skill Builder · SAP-C03 备考计划",
+      "url": "https://skillbuilder.aws/category/exam-prep/solutions-architect-professional-SAP-C03",
+      "when": "想练官方题，登录后找 Official Practice Question Set，先选简体中文（如有）。",
+      "access": "官方练习题集免费；完整模拟考试需订阅。"
+    },
+    {
+      "title": "AWS Educate · 入门实验",
+      "url": "https://aws.amazon.com/cn/education/awseducate/",
+      "when": "读不懂跨网络连接图，先用「网络入门」看看一个私有网络里有什么。",
+      "access": "注册后可用免费实验环境；另在自己的 AWS 账户开资源可能收费。"
+    },
+    {
+      "title": "AWS DMS 术语和概念",
+      "url": "https://docs.aws.amazon.com/zh_cn/dms/latest/userguide/CHAP_Introduction.html",
+      "when": "资料里写着“源”和“目标”时，把它们换成搬出数据的旧库和接收数据的新库再读一遍。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "云中的灾难恢复选项",
+      "url": "https://docs.aws.amazon.com/zh_cn/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+      "when": "分不清几种备灾方案时，先看各自平时要开着哪些机器，出事后还要做什么。",
+      "access": "简体中文 · 直接阅读"
+    }
+  ],
+  "dop": [
+    {
+      "title": "DOP-C02 官方考试指南",
+      "url": "https://docs.aws.amazon.com/zh_cn/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.html",
+      "when": "想分清哪些题考发布、哪些考故障恢复，先扫一遍「内容大纲」。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "AWS Skill Builder · DOP-C02 备考计划",
+      "url": "https://skillbuilder.aws/category/exam-prep/devops-engineer-professional-DOP-C02",
+      "when": "想练官方题，登录后找 Official Practice Question Set，先选简体中文（如有）。",
+      "access": "官方练习题集免费；完整模拟考试需订阅。"
+    },
+    {
+      "title": "AWS Educate · 入门实验",
+      "url": "https://aws.amazon.com/cn/education/awseducate/",
+      "when": "第一次接触服务器，先用「计算入门」体验启动和管理一台云服务器。",
+      "access": "注册后可用免费实验环境；另在自己的 AWS 账户开资源可能收费。"
+    },
+    {
+      "title": "CodePipeline 概念",
+      "url": "https://docs.aws.amazon.com/zh_cn/codepipeline/latest/userguide/concepts.html",
+      "when": "第一次看发布流水线，先分清一次发布经过几个阶段，每个阶段又做哪几件事。",
+      "access": "简体中文 · 直接阅读"
+    },
+    {
+      "title": "使用 Amazon CloudWatch 警报",
+      "url": "https://docs.aws.amazon.com/zh_cn/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html",
+      "when": "想知道什么情况会通知值班员，先看监控指标、触发条件和通知动作的关系。",
+      "access": "简体中文 · 直接阅读"
+    }
+  ]
+}
