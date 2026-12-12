@@ -264,8 +264,10 @@
   .saa-practice-page #feedback :is(a[href], summary, button) {
     scroll-margin-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
-  /* Leave interactive controls unobscured; a focused verdict or heading can keep the dock. */
-  .saa-practice-page .saa-question:has(#feedback :is(a[href], summary, button):focus-visible) .daily-pager { position: static; }
+  /* Yield to keyboard focus in the choices or review, not to a focused verdict heading. */
+  .saa-practice-page .saa-question:has(
+    #choices input[type="radio"]:enabled:focus-visible, #feedback :is(a[href], summary, button):focus-visible
+  ) .daily-pager { position: static; }
 }
 /* On very short windows, a large-font alert can otherwise cover the whole question. */
 @media (max-height: 23rem) {
