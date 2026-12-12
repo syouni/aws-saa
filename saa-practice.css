@@ -607,6 +607,16 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
   .study-practice-page .saa-setup-body { padding-block-end: .35rem; }
 }
 
+/* At large text sizes, don't spend a narrow review's width and first screen on gutters and stacked controls. */
+@container saa-workspace (max-width: 16rem) {
+  .study-practice-page .card.saa-question:has(#feedback:not([hidden])) {
+    padding-inline: min(.9rem, 4cqw);
+  }
+  .study-practice-page #feedback:not([hidden]) + .daily-pager :is(#previous,#next) {
+    padding-inline: .22em;
+  }
+}
+
 /* A result can focus its missed questions without changing the practice scope. */
 .study-practice-page .saa-history .saa-review-scope {
   display: flex;
