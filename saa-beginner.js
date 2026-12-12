@@ -35,10 +35,10 @@
     for(const step of items)list.append(el('li',step));
     return list;
   }
-  function fillConcept(target,c,withHeading){
+  function fillConcept(target,c,withHeading,heading='h5'){
     const about=el('p');
     about.append(el('strong','它是干嘛的'),document.createTextNode(c.what));
-    if(withHeading)target.append(el('h5',c.title));
+    if(withHeading)target.append(el(heading,c.title));
     target.append(about,el('p','实际怎么做','qa-beginner-label'),flow(c.steps));
     const boundary=el('p',null,'qa-beginner-boundary');
     boundary.append(el('strong','注意区别'),document.createTextNode(c.boundary));
@@ -47,27 +47,40 @@
   function render(target,q,row){
     const info=select(q,row,book);
     if(!info)return false; // Older question snapshots still get their original explanation.
-    const professional=el('details',null,'qa-beginner-professional');
-    professional.append(el('summary','逐项解析与官方文档'),...target.childNodes);
-    const root=el('section',null,'qa-beginner');
-    root.setAttribute('aria-label','零基础解析');
-    root.append(el('h3','零基础解析'),el('h4','1. 先看要解决什么'),el('p',row.scene),
+    const presenter=root.StudyQaExplanation;
+    if(info.walk&&presenter?.introduce){
+      const worked=el('section',null,'qa-worked-example qa-saa-walk');
+      worked.append(el('h4','跟着这道题走一遍'),flow(info.walk));
+      const reference=el('details',null,'qa-service-reference');
+      reference.append(el('summary','服务速查 · '+info.cards.length+' 项'),el('p',row.scene,'qa-example-context'));
+      for(const card of info.cards){
+        const concept=el('section',null,'qa-beginner-concept');
+        fillConcept(concept,card,true,'h4');
+        reference.append(concept);
+      }
+      return presenter.introduce(target,q,row,{worked,reference});
+    }
+    // A missing authored walk keeps the earlier service-first view.
+    if(!presenter?.mountLesson)return false;
+    const lesson=el('section',null,'qa-beginner');
+    lesson.setAttribute('aria-label','零基础解析');
+    lesson.append(el('h3','零基础解析'),el('h4','1. 先看要解决什么'),el('p',row.scene),
       el('h4','2. 先认识这里用到的服务'));
     const [first,second]=info.cards;
     const concept=el('section',null,'qa-beginner-concept');
-    fillConcept(concept,first,true);root.append(concept);
+    fillConcept(concept,first,true);lesson.append(concept);
     if(second){
       const more=el('details',null,'qa-beginner-more');
-      more.append(el('summary',second.title));fillConcept(more,second,false);root.append(more);
+      more.append(el('summary',second.title));fillConcept(more,second,false);lesson.append(more);
     }
-    root.append(el('h4','3. 跟着这道题走一遍'));
-    if(info.walk)root.append(flow(info.walk));
-    else root.append(el('p',row.why));
+    lesson.append(el('h4','3. 跟着这道题走一遍'));
+    if(info.walk)lesson.append(flow(info.walk));
+    else lesson.append(el('p',row.why));
     const answer=el('p',null,'qa-beginner-answer');
     answer.append(el('strong','正确答案：'+q.correct.map(i=>String.fromCharCode(65+i)).join('、')));
     if(info.walk)answer.append(document.createTextNode(row.why));
-    root.append(answer,el('h4','4. 为什么另一个办法不行'),el('p',row.trap));
-    target.replaceChildren(root,professional);
+    lesson.append(answer,el('h4','4. 为什么另一个办法不行'),el('p',row.trap));
+    presenter.mountLesson(target,lesson);
     return true;
   }
   const api=Object.freeze({load,render,select});

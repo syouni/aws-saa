@@ -97,6 +97,8 @@
       const row=entries&&Object.hasOwn(entries,q.id)?entries[q.id]:null;
       if(targets.get(target)!==token||!target.isConnected||target.firstElementChild!==overview||!matches(q,row,course))return;
       if(course==='saa'&&root.StudySaaBeginner?.render(target,q,row))return;
+      if(course!=='saa'&&validExample(row.example)&&root.StudyQaExplanation?.introduce?.(
+        target,q,row,{worked:exampleCard(row.example),context:row.scene}))return;
       const content=document.createElement('details');
       content.className='qa-plain';
       content.id='answer-plain-'+(++detailsId);

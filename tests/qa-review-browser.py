@@ -61,11 +61,15 @@ def check(browser, track, number, width, revised, rendered, original=False):
             assert revised not in panel.text_content()
         else:
             if track=='saa':
-                expect(panel.locator('.qa-beginner .qa-beginner-concept')).to_contain_text(rendered)
-                panel.locator('.qa-beginner-professional summary').click()
+                expect(panel.locator('.qa-beginner .qa-beginner-concept').first).to_contain_text(rendered)
             else:
-                panel.get_by_role('button',name='直接看大白话').click()
+                expect(panel.locator('.qa-learning .qa-worked-example')).to_be_visible()
                 expect(panel.locator('.qa-worked-example')).to_contain_text(rendered)
+            detailed=panel.locator('.qa-beginner-professional')
+            expect(detailed).not_to_have_attribute('open','')
+            expect(panel.locator('.qa-overview')).not_to_be_visible()
+            detailed.locator('summary').click()
+            expect(panel.locator('.qa-choices')).to_be_visible()
             expect(panel.locator('.qa-choices')).to_contain_text(revised)
             expect(panel.locator('a.qa-source')).to_have_attribute('href',row.get('reviewSource',canonical['review_source']))
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

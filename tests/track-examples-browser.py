@@ -47,11 +47,12 @@ def run(browser,track,suffix,width,mode,history=False,failure=False):
             expect(page.locator('#qa-answer-status')).to_have_text('答对了。')
         def check(panel):
             ex=authored[target['id']]['example']
-            content=panel.locator('.qa-plain')
-            expect(content).not_to_have_attribute('open','')
-            expect(panel.locator('.qa-overview')).to_be_visible()
-            panel.get_by_role('button',name='直接看大白话').click()
+            content=panel.locator('.qa-learning')
+            expect(content.locator('.qa-decision')).to_be_visible()
+            expect(panel.locator('.qa-beginner-professional')).not_to_have_attribute('open','')
+            expect(panel.locator('.qa-overview')).not_to_be_visible()
             card=content.locator('.qa-worked-example')
+            expect(card).to_be_visible()
             expect(card.get_by_role('heading')).to_have_text(ex['title'])
             expect(card.locator('ol > li')).to_have_count(3)
             for i,step in enumerate(ex['steps']):

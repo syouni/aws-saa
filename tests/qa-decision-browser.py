@@ -1,0 +1,198 @@
+"""Observe the decision-first layout through real practice and mock entry points."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from playwright.sync_api import expect, sync_playwright
+
+spec=importlib.util.spec_from_file_location('mock',Path(__file__).with_name('mock-result-reload.py'))
+mock=importlib.util.module_from_spec(spec);spec.loader.exec_module(mock)
+base=mock.base
+catalog=Path(os.environ['STUDY_TRACK_CATALOGS'])
+
+def data(track):
+    return json.loads((catalog / ('public-saa.json' if track=='saa' else track+'-catalog.json')).read_text())
+
+def route_catalog(ctx,rows,track,blocked):
+    packed=[{**q,'is_published':True,'saa_catalog_options':[
+        {'position':i,'label':text,'is_correct':i in q['correct']}
+        for i,text in enumerate(q['choices'])]} if track=='saa' else q for q in rows]
+    by_id={q['id']:q for q in packed}
+    def handle(route):
+        u=urlsplit(route.request.url)
+        if u.hostname and u.hostname.endswith('.supabase.co') and u.path in base.CATALOG_PATHS:
+            headers={**mock.CORS,'Access-Control-Allow-Headers':'apikey,content-type,authorization'}
+            if route.request.method=='OPTIONS':
+                return route.fulfill(status=204,headers=headers)
+            if route.request.method=='GET':
+                arg=parse_qs(u.query).get('id',[''])[0]
+                payload=[by_id[i] for i in arg[4:-1].split(',') if i in by_id] if arg.startswith('in.(') else packed
+                return route.fulfill(json=payload,headers=headers)
+        return base.intercept(route,blocked)
+    ctx.route('**/*',handle)
+    ctx.add_init_script(base.GUEST_SDK)
+
+def wrong_key(q):
+    replaced=next(j for j in range(len(q['choices'])) if j not in q['correct'])
+    return [replaced,*q['correct'][1:]]
+
+def show_example(panel,phrase,letters,saa):
+    article=panel.locator('.qa-learning')
+    expect(article).to_be_visible()
+    decision=article.locator('.qa-decision')
+    expect(decision).to_contain_text('正确答案：'+letters)
+    expect(decision).not_to_have_text('正确答案：'+letters)
+    example=article.locator(':scope > .qa-worked-example')
+    expect(example).to_have_count(1)
+    expect(example).to_be_visible()
+    expect(example).to_contain_text(phrase)
+    assert decision.evaluate('(e)=>!!(e.compareDocumentPosition(e.parentElement.querySelector(".qa-worked-example")) & Node.DOCUMENT_POSITION_FOLLOWING)')
+    detail=panel.locator('.qa-beginner-professional')
+    expect(detail).not_to_have_attribute('open','')
+    expect(detail.locator('a.qa-source')).not_to_be_visible()
+    if saa:
+        reference=article.locator('.qa-service-reference')
+        expect(reference).not_to_have_attribute('open','')
+        expect(reference.locator('.qa-beginner-concept').first).not_to_be_visible()
+        expect(example.locator('ol li')).to_have_count(3)
+    return detail
+
+def jump_to_reasons(shortcut,detail):
+    expect(shortcut).to_have_attribute('aria-controls',detail.get_attribute('id'))
+    expect(shortcut).to_have_attribute('aria-expanded','false')
+    shortcut.press('Enter')
+    expect(shortcut).to_have_attribute('aria-expanded','true')
+    expect(detail.locator('summary')).to_be_focused()
+    expect(detail.locator('.qa-choices').first).to_be_visible()
+    expect(detail.locator('.qa-source')).to_be_visible()
+    detail.locator('summary').press('Space')
+    expect(shortcut).to_have_attribute('aria-expanded','false')
+    expect(detail.locator('.qa-choices').first).not_to_be_visible()
+
+def practice(browser,track,suffix,phrase,width,mode,swap=False,stale=False):
+    rows=data(track)
+    i=next(i for i,q in enumerate(rows) if q['id']==f'{track}-v1-{suffix}')
+    q=rows[i]
+    if stale:q['explanation']+='（历史原解）'
+    blocked,errors=[],[]
+    with browser.new_context(viewport={'width':width,'height':840},color_scheme=mode) as ctx:
+        route_catalog(ctx,rows,track,blocked)
+        page=ctx.new_page()
+        page.on('pageerror', lambda error:errors.append(str(error)))
+        path='/practice.html' if track=='saa' else '/track-practice.html?course='+track
+        page.goto(base.ORIGIN+path)
+        expect(page.locator('#catalog-status')).to_contain_text(f'{len(rows)} 道原创题')
+        page.evaluate('i=>{let n=0;Math.random=()=>n++===i?0.0001:0.95}',i)
+        page.locator('#round-start').click()
+        expect(page.locator('.qa-decision')).to_have_count(0)
+        for j in wrong_key(q):
+            page.locator('#choices input').nth(j).check()
+        page.locator('#next').click()
+        expect(page.locator('#qa-answer-status')).to_have_text('答错了。')
+        expect(page.locator('#saa-feedback-title')).to_be_focused()
+        panel=page.locator('#qa-answer-content')
+        jump=page.locator('#jump-to-reasons')
+        letters='、'.join(chr(65+j) for j in q['correct'])
+        if phrase:
+            detail=show_example(panel,phrase,letters,track=='saa')
+            expect(page.locator('#answer-comparison strong')).to_contain_text(letters)
+            jump_to_reasons(jump,detail)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if swap:
+                shot=os.environ.get('STUDY_REVIEW_SCREENSHOT')
+                if shot: page.locator('#feedback').screenshot(path=shot,animations='disabled')
+                other=next(item for item in rows if item['id']=='saa-v1-982')
+                page.evaluate('''rows=>{
+                  const preview=document.createElement('div');
+                  preview.id='qa-swap-fixture';
+                  document.querySelector('main').append(preview);
+                  for(const question of rows)window.StudyQaExplanation.render(preview,question,[]);
+                }''',[q,other])
+                preview=page.locator('#qa-swap-fixture')
+                expect(preview.locator('.qa-worked-example')).to_contain_text('覆盖率却是 100%')
+                expect(preview.locator('.qa-worked-example')).not_to_contain_text('100 份店铺日志')
+                expect(preview.locator('.qa-beginner-professional')).to_have_count(1)
+                preview.evaluate('e=>e.remove()')
+                old=detail.get_attribute('id')
+                page.locator('#next').click()
+                expect(page.locator('#feedback')).to_be_hidden()
+                expect(detail).to_have_count(0)
+                page.locator('#previous').click()
+                expect(page.locator('#back-to-answer')).to_be_visible()
+                page.locator('#back-to-answer').press('Enter')
+                fresh=show_example(panel,phrase,letters,True)
+                assert fresh.get_attribute('id')!=old
+                jump_to_reasons(jump,fresh)
+        else:
+            expect(panel.locator('.qa-learning')).to_have_count(0)
+            if track=='saa' and not stale:
+                expect(panel.locator('.qa-beginner .qa-beginner-concept').first).to_be_visible()
+            else:
+                expect(panel.locator('.qa-overview')).to_be_visible()
+                expect(jump).to_be_hidden()
+                if stale: expect(panel.locator('.qa-overview')).to_contain_text('（历史原解）')
+                else: expect(panel.get_by_role('button',name='直接看大白话')).to_be_visible()
+    assert not blocked and not errors,(blocked,errors)
+    print(track,suffix,width, 'default, key and shortcut' if phrase else 'original fallback',flush=True)
+
+def mock_review(browser,width,mode):
+    rows=data('saa')
+    lookup={q['id']:q for q in rows}
+    paper=next(p for p in mock.PLAN['papers'] if 'saa-v1-953' in p['ids'])
+    q=lookup['saa-v1-953']
+    index=paper['ids'].index(q['id'])
+    letters='、'.join(chr(65+j) for j in q['correct'])
+    blocked,errors=[],[]
+    with browser.new_context(viewport={'width':width,'height':840},color_scheme=mode) as ctx:
+        route_catalog(ctx,rows,'saa',blocked)
+        page=ctx.new_page()
+        page.on('pageerror',lambda error:errors.append(str(error)))
+        page.goto(mock.URL)
+        page.locator('#paper-start-'+str(paper['id'])).click()
+        expect(page.locator('.qa-decision')).to_have_count(0)
+        for j in lookup[paper['ids'][0]]['correct']:
+            page.locator('#option-list input').nth(j).check()
+        page.locator('#open-navigator').click()
+        page.locator('#navigator button').nth(index).click()
+        for j in wrong_key(q):
+            page.locator('#option-list input').nth(j).check()
+        page.locator('#open-submit').click()
+        page.get_by_role('button',name='确认交卷').click()
+        expect(page.locator('#result-title')).to_contain_text('答对 1 / 65')
+        rows_el=page.locator('#review > li')
+        expect(rows_el).to_have_count(64)
+        target=rows_el.filter(has_text=f'{index+1}. 答错')
+        # Two distinct materializations: a new wrong-first view after toggling,
+        # and the same completed score after a complete reload.
+        def verify():
+            target.locator(':scope > details > summary').press('Enter')
+            panel=target.locator('.mock-review-explanation')
+            detail=show_example(panel,'100 份店铺日志',letters,True)
+            jump_to_reasons(panel.locator('.qa-learning-jump'),detail)
+            return detail.get_attribute('id')
+        initial=verify()
+        page.locator('#toggle-review').click()
+        expect(rows_el).to_have_count(65)
+        assert verify()!=initial
+        page.reload()
+        expect(page.locator('#result-title')).to_contain_text('答对 1 / 65')
+        expect(rows_el).to_have_count(64)
+        verify()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not blocked and not errors,(blocked,errors)
+    print('mock',width,'wrong-only, full view, native jump and saved score',flush=True)
+
+if __name__=='__main__':
+    with sync_playwright() as p,p.chromium.launch(executable_path=os.environ['BROWSER_EXECUTABLE']) as browser:
+        for case in [
+            ('saa',953,'100 份店铺日志',320,'dark',True),
+            ('saa',982,'覆盖率却是 100%',1280,'light'),
+            ('dva',518,'一万笔结算里，八十笔慢了',390,'dark'),
+            ('dop',509,'能读镜像清单，为什么下载卡在第一层？',1280,'light'),
+            ('sap',541,'快递没送到与拆包后办失败，是两类故障',390,'light'),
+            ('saa',602,None,390,'dark'),('dva',548,None,390,'light'),
+            ('dop',509,None,390,'light',False,True),
+        ]: practice(browser,*case)
+        mock_review(browser,390,'dark')
+        mock_review(browser,1280,'light')

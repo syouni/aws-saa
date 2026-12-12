@@ -25,12 +25,22 @@ def check_lesson(panel, row):
     authored = book['entries'][row['id']]
     module = panel.locator('.qa-beginner')
     expect(module.get_by_role('heading',name='零基础解析')).to_be_visible()
-    expect(module.locator('h5')).to_have_text(book['cards'][authored['concepts'][0]]['title'])
-    expect(module.locator('.qa-beginner-concept')).to_contain_text('实际怎么做')
     expect(module.locator('.qa-beginner-answer')).to_contain_text('正确答案：'+'、'.join(chr(65+i) for i in row['correct']))
-    expect(module.get_by_role('heading',name='4. 为什么另一个办法不行')).to_be_visible()
     if 'walk' in authored:
-        expect(module.locator(':scope > ol > li')).to_have_count(3)
+        expect(module.locator('.qa-worked-example')).to_be_visible()
+        expect(module.locator('.qa-worked-example > ol > li')).to_have_count(len(authored['walk']))
+        reference=module.locator('.qa-service-reference')
+        expect(reference).not_to_have_attribute('open','')
+        expect(reference.locator('.qa-beginner-concept').first).not_to_be_visible()
+        reference.locator('summary').press('Enter')
+        expect(reference.locator('.qa-beginner-concept h4').first).to_have_text(book['cards'][authored['concepts'][0]]['title'])
+        expect(reference.locator('.qa-beginner-concept').first).to_contain_text('实际怎么做')
+        reference.locator('summary').press('Enter')
+        expect(reference).not_to_have_attribute('open','')
+    else:
+        expect(module.locator('h5')).to_have_text(book['cards'][authored['concepts'][0]]['title'])
+        expect(module.locator('.qa-beginner-concept')).to_contain_text('实际怎么做')
+        expect(module.get_by_role('heading',name='4. 为什么另一个办法不行')).to_be_visible()
     expert = panel.locator('.qa-beginner-professional')
     expect(expert).not_to_have_attribute('open','')
     expect(expert.locator('.qa-overview')).not_to_be_visible()
@@ -103,11 +113,11 @@ def run(browser,width,mode,failure=False):
                 }""",sample)
                 example_panel=page.locator('#example-review')
                 check_lesson(example_panel,sample)
-                expect(example_panel.locator('h5')).to_have_text(heading)
+                expect(example_panel.locator('.qa-beginner-concept').first.locator('h4,h5')).to_have_text(heading)
                 expect(example_panel.locator('.qa-beginner')).to_contain_text(example)
                 if n==638:
                     expect(example_panel.locator('.qa-beginner')).not_to_contain_text('Spark')
-                    expect(example_panel.locator('.qa-beginner-more')).to_have_count(0)
+                    expect(example_panel.locator('.qa-beginner-concept')).to_have_count(1)
                 elif n==830:
                     # Visibility controls when a consumer can receive the task again,
                     # not the receive-count limit or whether the underlying file is fixed.
