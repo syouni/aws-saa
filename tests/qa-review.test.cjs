@@ -52,7 +52,11 @@ test('DMS preserves the destination; ALB and Aurora teach the actually relevant 
 
 test('non-SAA review distinguishes routes, evidence, recovery, old instances and JSON types',()=>{
   assert.match(get('dva','566').choices[2],/子网路由表.*S3 网关端点/);
-  assert.match(get('sap','569').prompt,/收集审计证据/);
+  const audit=get('sap','569');
+  assert.match(audit.prompt,/已经?在.*启用 Audit Manager/);
+  assert.match(audit.prompt,/收集自动证据.*人工证明/);
+  assert.match(audit.prompt,/收集完不代表已通过审核/);
+  assert.match(audit.explanation,/2026-04-30.*已有组织/);
   assert.match(get('sap','707').prompt,/Pilot Light/);
   assert.match(get('dop','008').choices[1],/Retain/);
   assert.match(get('dop','008').option_reasons[3],/拍完会删除旧实例/);
