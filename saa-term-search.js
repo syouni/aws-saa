@@ -41,13 +41,69 @@
     event.preventDefault();
     reset();
   });
-  addEventListener('hashchange', () => {
-    const id = location.hash.slice(1);
-    const destination = document.getElementById(id);
-    if (!destination || !destination.id.startsWith('term-') || !destination.hidden) return;
+  let activeReference;
+  const termsByHash = new Map(groups.flatMap(({terms}) => terms.map(({term}) => ['#'+term.id, term])));
+  const plainClick = event => !event.defaultPrevented && event.button === 0 &&
+    !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  const clearReference = () => {
+    if (!activeReference) return;
+    const {term, back, keyboard} = activeReference;
+    back.remove();
+    if (keyboard) for (const attr of ['tabindex','aria-label','role']) term.removeAttribute(attr);
+    activeReference = null;
+  };
+  const revealTerm = term => {
+    if (!term?.hidden) return false;
     input.value = '';
     update();
-    requestAnimationFrame(() => destination.scrollIntoView({block:'start'}));
+    return true;
+  };
+
+  document.addEventListener('click', event => {
+    if (!plainClick(event)) return;
+    const origin = event.target.closest?.('.reader-article a.term-ref[href^="#term-"]');
+    const hash = origin?.getAttribute('href');
+    const source = origin?.closest('section.unit[id]');
+    const term = termsByHash.get(hash);
+    const definition = term?.querySelector('dd');
+    if (!source || source === list || !definition) return;
+    clearReference();
+    revealTerm(term);
+
+    // Prepare the real target before the browser's native fragment navigation.
+    // This also keeps an immediate Tab inside the definition, without extra tab stops.
+    const keyboard = event.detail === 0;
+    if (keyboard) {
+      term.tabIndex = -1;
+      term.setAttribute('role','group');
+      term.setAttribute('aria-label',term.querySelector('dt')?.textContent.trim() || '');
+    }
+    const back = document.createElement('a');
+    const chapter = '#'+source.id;
+    back.href = chapter;
+    back.className = 'reader-term-return';
+    back.textContent = '回到刚才的阅读位置';
+    definition.append(back);
+    activeReference = {term,back,keyboard,hash};
+    back.addEventListener('click', event => {
+      if (!plainClick(event)) return;
+      const keyboardBack = event.detail === 0;
+      requestAnimationFrame(() => {
+        if (location.hash !== chapter || !origin.isConnected ||
+            ![document.body,source,back,origin].includes(document.activeElement)) return;
+        if (keyboardBack) origin.focus({preventScroll:true});
+        origin.scrollIntoView({block:'center',behavior:'instant'});
+      });
+    });
+  });
+  addEventListener('hashchange', () => {
+    const hash = location.hash;
+    if (activeReference?.hash === hash) return;
+    clearReference();
+    const term = termsByHash.get(hash);
+    if (revealTerm(term)) requestAnimationFrame(() => {
+      if (location.hash === hash) term.scrollIntoView({block:'start',behavior:'instant'});
+    });
   });
   input.closest('.saa-term-search').hidden = false;
   update();
