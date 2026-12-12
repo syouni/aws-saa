@@ -466,6 +466,12 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
 .study-practice-page .practice #question-title {
   font-size: clamp(1.25rem, 3.7vw, 1.65rem); font-weight: 695; line-height: 1.59;
 }
+/* The mobile browser's default light focus ring is too faint on white. */
+@media (pointer: coarse) and (not (forced-colors: active)) {
+  .study-practice-page:not([data-study-dark]) .practice #question-title:focus-visible {
+    outline: 2px solid var(--practice-focus); outline-offset: 2px;
+  }
+}
 .study-practice-page .practice .answer {
   border: 1px solid var(--line); border-radius: 8px; padding: .85rem .72rem; column-gap: .66rem; margin-block: .5rem; color: var(--practice-prose);
 }
