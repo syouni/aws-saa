@@ -1,5 +1,7 @@
 /* Study workspace: paper, slate-blue navigation and a quiet reading surface. */
 body.study-reader {
+  --reader-nav-size: 44px;
+  --reader-nav-edge: max(2px,env(safe-area-inset-right,0px));
   --reader-bg: var(--sd-bg,#f6f4ef);
   --reader-surface: var(--sd-surface,#fffdf8);
   --reader-ink: var(--sd-ink,#1c2f49);
@@ -136,6 +138,7 @@ html body.study-reader:is(.saa-course-page,.lab-page) {
   border: 0; border-radius: 4px; overflow-wrap: anywhere;
   padding-inline: clamp(1rem,3.3vw,2.6rem);
 }
+
 .study-reader .reader-article > :is(.unit,.lesson-map,.lab-chapter,.lab-glossary,.reader-overview) {
   margin: 0; padding: clamp(1.25rem,3vw,2.2rem) 0;
   background: transparent; border: 0; border-radius: 0; scroll-margin-top: calc(var(--sd-sticky-top,1rem) + .4rem);
@@ -386,4 +389,28 @@ body.study-reader {
 .study-reader .reader-article h2[data-reader-focus]:focus-visible {
   outline: 2px solid var(--reader-focus);
   outline-offset: 4px;
+}
+
+/* Keep the reading shortcut in an edge gutter, not on top of the current line.
+   The short visual label wraps if needed; the full accessible name stays put. */
+@supports (content: '导航' / '') {
+  .study-reader .exam-nav-back {
+    right: var(--reader-nav-edge); inline-size: var(--reader-nav-size);
+    padding: .2rem 0; justify-content: center; font-size: 0;
+  }
+  .study-reader .exam-nav-back::before {
+    content: '导航' / ''; max-inline-size: 100%;
+    text-align: center; white-space: normal; font-size: .78rem; line-height: 1.1;
+  }
+  .study-reader .exam-nav-back:focus-visible {
+    inline-size: auto; padding: .32rem .78rem; font-size: .86rem;
+  }
+  .study-reader .exam-nav-back:focus-visible::before { display: none; }
+  @media (max-width: 48rem) {
+    .study-reader .reader-article {
+      --reader-nav-reclaim: max(0px,calc(var(--reader-nav-size) + var(--reader-nav-edge) + 1px - var(--sd-gutter) - .82rem));
+      padding-inline-start: max(0px,calc(.82rem - var(--reader-nav-reclaim)));
+      padding-inline-end: calc(.82rem + var(--reader-nav-reclaim));
+    }
+  }
 }

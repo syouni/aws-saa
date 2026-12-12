@@ -31,7 +31,11 @@ def run(browser,width,height,mode):
             expect(shortcut).to_be_visible()
             # Scroll naturally just enough to reveal the end-of-chapter button at the bottom edge.
             button.evaluate("el => window.scrollBy(0, el.getBoundingClientRect().bottom - (innerHeight - 15))")
+            # The normal shortcut now sits in the edge gutter. Exercise the
+            # retained safety fallback with a real overlap of the present box.
             if width < 700:
+                right=button.evaluate("el=>innerWidth-(el.getBoundingClientRect().x+el.offsetWidth/2)-22")
+                shortcut.evaluate("(el,right)=>{el.style.right=right+'px';window.dispatchEvent(new Event('resize'));}",right)
                 expect(shortcut).to_have_attribute('data-yield-to-reader','')
                 expect(shortcut).to_be_hidden()
             page.wait_for_function("""selector => {
@@ -46,6 +50,7 @@ def run(browser,width,height,mode):
             assert hit['hits'], (route,hit)
             page.mouse.click(hit['x'],hit['y'])
             expect(button).to_have_attribute('aria-pressed','true')
+            shortcut.evaluate("el=>el.style.removeProperty('right')")
             button.evaluate("el => window.scrollBy(0, el.getBoundingClientRect().bottom - (innerHeight - 235))")
             expect(shortcut).to_be_visible()
             # Keyboard use of the helper still lands at the main exam chooser.
