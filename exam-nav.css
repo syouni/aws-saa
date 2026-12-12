@@ -52,3 +52,13 @@ body[data-study-dark] .exam-nav-back{background:#253c61;color:#edf3ff!important}
 
 .exam-nav__references{margin-top:5px;padding-top:5px;border-top:1px solid var(--jump-line)}
 [data-exam-nav] .exam-nav__references a{font-size:.82rem}
+
+/* Forced colors removes the shadow that marks the active learning view.
+   Keep the marker visible without overriding the user's color palette. */
+@media (forced-colors: active) {
+  body.study-shell:is(.study-reader,.study-practice-page,.study-coverage) [data-exam-nav] .exam-nav__tabs > a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: .12em;
+    text-underline-offset: .24em;
+  }
+}
