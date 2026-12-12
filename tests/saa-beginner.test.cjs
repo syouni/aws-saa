@@ -86,7 +86,7 @@ test('reviewed lessons open with the service that solves the stated problem',()=
     ['787',/S3 CORS/,/签名/],
     ['749',/CloudFront 看图/,/限定文件位置/],
     ['539',/Athena.*Quick Sight/,/东京店.*折线图.*图表随之更新/],
-    ['806',/Athena 查旧日志/,/原日志继续放在原桶/],
+    ['806',/Athena 查旧日志/,/Athena 表指向原桶.*不必将半年的文件再导入/],
     ['764',/有状态检查/,/去程和回程.*同一条连接固定经过同一可用区内的检查端点/],
   ]){
     const entry=lesson(id);
@@ -108,5 +108,6 @@ test('async lessons distinguish acceptance, storage, execution and replay',()=>{
   assert.match(card(625).steps[2],/密钥策略/);
   assert.match(card(681).boundary,/死信队列.*原事件.*完整执行记录/);
   assert.match(card(709).boundary,/每批.*并发/);
-  assert.match(card(833).boundary,/已收到.*新事件/);
+  assert.match(card(833).steps[1],/主路径被判故障.*新事件交给大阪总线/);
+  assert.match(card(833).boundary,/事件复制是另一项功能/);
 });

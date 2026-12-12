@@ -91,7 +91,8 @@ def run(browser,width,mode,failure=False):
                 (953, 'EMR 负责准备环境，Spark 负责算', '100 份店铺日志'),
                 (534, 'SQS 排队，Polly 把字读出来，S3 存声音', '确认保存后再结束任务'),
                 (681, 'S3 发通知，Lambda 失败目的地留完整记录', '标准 SQS 队列'),
-                (830, '坏文件从普通队伍移走，修好再排队', '暂时不可见不是删除'),
+                (830, '坏文件被隔离时，队列里留下了什么', '再把任务单送回源队列'),
+                (833, 'EventBridge 全局端点：一个入口，两地接收', '切换完成后新事件交给大阪总线'),
             ):
                 sample=rows[f'saa-v1-{n}']
                 page.evaluate("""q=>{
@@ -107,6 +108,13 @@ def run(browser,width,mode,failure=False):
                 if n==638:
                     expect(example_panel.locator('.qa-beginner')).not_to_contain_text('Spark')
                     expect(example_panel.locator('.qa-beginner-more')).to_have_count(0)
+                elif n==830:
+                    # Visibility controls when a consumer can receive the task again,
+                    # not the receive-count limit or whether the underlying file is fixed.
+                    expect(example_panel.locator('.qa-choices > li').nth(1)).to_contain_text('超时决定下一次多久后能领取，不能限制一共领几次')
+                    expect(example_panel.locator('.qa-beginner')).to_contain_text('重新投递也不会自动改写消息或修复它指向的文件')
+                elif n==833:
+                    expect(example_panel.locator('.qa-choices > li').nth(2)).to_contain_text('只复制已经收到的事件，不能替发布程序换一个能用的入口')
             page.goto(mock.URL)
             page.locator('#paper-start-1').click()
             ids=mock.PLAN['papers'][0]['ids']
