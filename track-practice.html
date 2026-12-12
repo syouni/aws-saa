@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./qa-explanation.css?v=6">
   <link rel="stylesheet" href="./exam-nav.css?v=3">
   <link rel="stylesheet" href="./study-design.css?v=3">
-  <link rel="stylesheet" href="./saa-practice.css?v=29">
+  <link rel="stylesheet" href="./saa-practice.css?v=30">
   <script defer src="./qa-glossary.js?v=10"></script>
   <script defer src="./saa-plain.js?v=42"></script>
   <script defer src="./qa-explanation.js?v=5"></script>
@@ -18,7 +18,7 @@
   <script defer src="./practice-sampler.js?v=1"></script>
   <script defer src="./practice-config.js?v=2"></script>
   <script defer src="./track-coverage.js?v=7"></script>
-  <script defer src="./track-practice.js?v=30"></script>
+  <script defer src="./track-practice.js?v=31"></script>
   <script defer src="./exam-nav.js?v=7"></script>
 <script>(()=>{try{const t=localStorage.getItem('study-lab-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}})();</script><link rel="stylesheet" href="./study-workspace.css?v=1">
 </head>
@@ -93,7 +93,7 @@
                 <div><dt>答错</dt><dd id="round-score-wrong"></dd></div>
               </dl>
             </div>
-            <div class="practice-controls saa-result-actions"><button id="round-again" type="button">再练一轮</button><button id="round-retry-wrong" type="button" hidden>只练错题</button><a href="#round-history" id="round-result-history">回看本轮解析</a><a id="round-chapter-back" class="saa-review-chapter" hidden>回到原章节</a></div>
+            <div class="practice-controls saa-result-actions"><button id="round-again" type="button">再练一轮</button><button id="round-retry-wrong" type="button" hidden>只练错题</button><a href="#round-history" id="round-result-history-wrong" hidden>回看本轮错题</a><a href="#round-history" id="round-result-history">回看本轮解析</a><a id="round-chapter-back" class="saa-review-chapter" hidden>回到原章节</a></div>
             <p id="round-result-status" role="status"></p>
           </section>
           <section class="card saa-question" id="round-question" aria-labelledby="question-title" hidden>

@@ -154,6 +154,7 @@
   let roundSyncError = false, roundLocalError = false, roundHistoryLoaded = false;
   const historyRetry = el('round-history-retry');
   const historySignatures=new WeakMap();
+  let historyReviewId=0;
   const resultViewKey='studyLabPracticeResult';
   function rememberResultView(id=null) {
     // A navigation entry may remember which result was open. No score or answer enters the URL.
@@ -537,9 +538,17 @@
     } else {
       el('round-result-score').textContent='正确率 '+correctPercent(completed)+' · '+roundTotals(completed);
     }
+    const wrongReview=el('round-result-history-wrong');
+    if(wrongReview)wrongReview.hidden=completed.correct_count===completed.total_count;
     el('round-result-history').textContent='回看本轮全部解析';
     renderHistory();
     if(focus)focusSection('round-result-title');
+  }
+  function setHistoryWrongOnly(details,onlyWrong) {
+    const scope=details.querySelector(':scope > .saa-review-scope input');
+    const right=details.querySelector(':scope > .saa-review-groups > [data-outcome="right"]');
+    if(!scope || !right)return;
+    scope.checked=right.hidden=onlyWrong;
   }
   function reviewContents(details,record) {
     if(details.querySelector('.round-review')) return;
@@ -587,10 +596,24 @@
       group.dataset.outcome=correct?'right':'wrong';
       const title=document.createElement('h3');
       title.textContent=(correct?'答对 ':'错题 ')+matches.length;
+      if(!correct)title.tabIndex=-1;
       const list=createReviewList();
       for(const {a,i} of matches)addReviewItem(list,a,i);
       group.append(title,list);
       groups.append(group);
+    }
+    const wrong=groups.querySelector('[data-outcome="wrong"]');
+    const right=groups.querySelector('[data-outcome="right"]');
+    if(wrong&&right){
+      const label=document.createElement('label');
+      label.className='saa-review-scope';
+      const filter=document.createElement('input');
+      filter.type='checkbox';
+      right.id='history-correct-'+(++historyReviewId);
+      filter.setAttribute('aria-controls',right.id);
+      filter.addEventListener('change',()=>setHistoryWrongOnly(details,filter.checked));
+      label.append(filter,document.createTextNode('只看错题'));
+      details.append(label);
     }
     details.append(groups);
   }
@@ -627,6 +650,7 @@
       let li=existing.get(record.round_id);
       if(!li||historySignatures.get(li)!==signature){
         const wasOpen=li?.firstElementChild.open;
+        const wasOnlyWrong=li?.querySelector('.saa-review-scope input')?.checked===true;
         li=document.createElement('li');
         const details=document.createElement('details'),summary=document.createElement('summary');
         const score=document.createElement('strong');score.textContent=correctPercent(record);
@@ -647,7 +671,11 @@
         details.dataset.roundId=record.round_id;
         details.append(summary);
         details.addEventListener('toggle',()=>{if(details.open)reviewContents(details,record);});
-        if(wasOpen){details.open=true;reviewContents(details,record);}
+        if(wasOpen){
+          details.open=true;
+          reviewContents(details,record);
+          setHistoryWrongOnly(details,wasOnlyWrong);
+        }
         li.append(details);
         historySignatures.set(li,signature);
       }
@@ -898,16 +926,22 @@
   el('round-history-back').addEventListener('click',e=>{
     if(plainClick(e)){e.preventDefault();focusSection('progress-title');}
   });
-  el('round-result-history').addEventListener('click',e=>{
+  function openResultReview(e,onlyWrong) {
     if(!plainClick(e))return;
     e.preventDefault();
-    const item=[...el('round-history-list').querySelectorAll('details')].find(d=>d.dataset.roundId===completed?.round_id);
-    if(item){
-      item.open=true;reviewContents(item,completed);
-      const link=item.querySelector('summary');
-      link.focus({preventScroll:true});link.scrollIntoView({block:'start'});
-    } else focusSection('round-history-title');
-  });
+    const item=[...el('round-history-list').querySelectorAll(':scope > li > details')]
+      .find(d=>d.dataset.roundId===completed?.round_id);
+    if(!item){focusSection('round-history-title');return;}
+    item.open=true;
+    reviewContents(item,completed);
+    setHistoryWrongOnly(item,onlyWrong);
+    const destination=(onlyWrong && item.querySelector('.saa-review-group[data-outcome="wrong"] h3'))
+      || item.querySelector('summary');
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:'start'});
+  }
+  el('round-result-history').addEventListener('click',e=>openResultReview(e,false));
+  el('round-result-history-wrong')?.addEventListener('click',e=>openResultReview(e,true));
   el('auth-mode').addEventListener('click',()=>{
     if (authPending) return;
     el('signup-password').value = '';

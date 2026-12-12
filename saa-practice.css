@@ -606,3 +606,24 @@ details[open] > .saa-round-history-summary::after { transform: rotate(225deg); }
 @media (max-width: 360px) {
   .study-practice-page .saa-setup-body { padding-block-end: .35rem; }
 }
+
+/* A result can focus its missed questions without changing the practice scope. */
+.study-practice-page .saa-history .saa-review-scope {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-inline: 8px;
+  font-size: .86rem;
+  cursor: pointer;
+}
+.study-practice-page .saa-history .saa-review-scope input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.study-practice-page .saa-history .saa-review-group h3[tabindex] { scroll-margin-block: .85rem; }
+.study-practice-page .saa-history .saa-review-group h3:focus-visible {
+  outline: 2px solid var(--practice-focus);
+  outline-offset: 2px;
+}
