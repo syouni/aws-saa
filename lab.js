@@ -233,9 +233,6 @@
           toggleRead(id){ reading?.toggle(id); }
         }
       });
-      const components=window.ArcoVue?.default||window.ArcoVue;
-      if(components?.install)app.use(components);
-      else app.component('a-tag',{template:'<span class="lab-inline-tag"><slot></slot></span>'});
       const vm = app.mount('#lab-app');
       byId('lab-app').addEventListener('click',notePracticeReturn);
       addEventListener('pageshow',event=>{
