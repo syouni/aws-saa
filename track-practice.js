@@ -25,7 +25,13 @@
   async function init() {
     try {
       // This route shows a chapter title too, so use the same manifest edition as lab.js.
-      const response = await fetch('./track-' + slug + '.json?v=6');
+      const courseRequest = fetch('./track-' + slug + '.json?v=6');
+      const mapping = window.StudyTrackCoverage;
+      const mappingRequest = mapping?.preload?.(slug);
+      // Handle an early failure even if the course never finishes loading.
+      // Passing the original promise below preserves the fallback without refetching.
+      mappingRequest?.catch(() => {});
+      const response = await courseRequest;
       if (!response.ok) throw Error('Unable to open catalog.');
       const course = await response.json();
       if (course?.slug !== slug || !Array.isArray(course.domains) || !course.domains.length ||
@@ -50,7 +56,7 @@
         byId('catalog-type').add(option);
       }
       let coverage=[];
-      try { coverage=await window.StudyTrackCoverage?.load(slug,course.domains)||[]; } catch {}
+      try { coverage=await mapping?.load(slug,course.domains,mappingRequest)||[]; } catch {}
       const coverageLink=byId('track-coverage-link');
       if(coverage.length&&coverageLink) {
         coverageLink.href='./track-coverage.html?course='+slug;

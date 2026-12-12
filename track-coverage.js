@@ -26,21 +26,24 @@
     if(count!==specs[slug].tasks)throw Error('Incomplete AWS task list');
     return domains;
   }
+  async function preload(slug){
+    if(!Object.hasOwn(specs,slug))throw Error('Invalid exam');
+    const r=await fetch('./qa-coverage-'+slug+'.json?v=7',{signal:AbortSignal.timeout(5000)});
+    if(!r.ok)throw Error('Guide unavailable');
+    return r.json();
+  }
   const domainsByCourse=new Map();
-  async function load(slug,courseDomains){
+  async function load(slug,courseDomains,pending){
     if(!Object.hasOwn(specs,slug))throw Error('Invalid exam');
     if(!domainsByCourse.has(slug)){
-      domainsByCourse.set(slug,(async()=>{
-        const r=await fetch('./qa-coverage-'+slug+'.json?v=7',{signal:AbortSignal.timeout(5000)});
-        if(!r.ok)throw Error('Guide unavailable');
-        return validate(await r.json(),slug,courseDomains);
-      })());
+      // A caller may begin the same download sooner; still validate against the course domains.
+      domainsByCourse.set(slug,(pending??preload(slug)).then(raw=>validate(raw,slug,courseDomains)));
     }
     try{return await domainsByCourse.get(slug);}
     catch(e){domainsByCourse.delete(slug);throw e;}
   }
   const guideURL=slug=>Object.hasOwn(specs,slug)
     ? 'https://docs.aws.amazon.com/aws-certification/latest/'+specs[slug].path+'.html' : '';
-  root.StudyTrackCoverage=Object.freeze({specs,validate,load,guideURL});
+  root.StudyTrackCoverage=Object.freeze({specs,validate,preload,load,guideURL});
   if(typeof module!=='undefined')module.exports=root.StudyTrackCoverage;
 })(typeof window==='undefined'?globalThis:window);
