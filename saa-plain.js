@@ -25,7 +25,7 @@
     (row.reviewRevision===undefined||row.reviewRevision===reviewFingerprint(q));
   const isFor=(q,row)=>matches(q,row,'saa');
   const pending=new Map(), editorial=new Map(), targets=new WeakMap();
-  let detailsId=0;
+  let detailsId=0, saaBeginnerFailed=false;
   const editions=Object.freeze({saa:'-saa-009',dva:'-dva-022',sap:'-sap-021',dop:'-dop-022'});
   function bank(course){
     if(!pending.has(course)){
@@ -64,7 +64,10 @@
   }
   const loadSaa=()=>{
     const editorial=bank('saa'), beginner=root.StudySaaBeginner?.load();
-    return beginner?Promise.all([editorial,beginner]).then(([data])=>data):editorial;
+    return beginner?Promise.all([editorial,beginner]).then(([data,book])=>{
+      saaBeginnerFailed=book===null;
+      return data;
+    }):editorial;
   };
   const loadCourse=course=>course==='saa'?loadSaa():['dva','sap','dop'].includes(course)?bank(course):null;
   function exampleCard(example){
@@ -88,6 +91,69 @@
     c.append(el('h4',example.title),roles,steps,limit);
     return c;
   }
+  function explainSaaRetry(target,q,row,isCurrent,content,shortcut){
+    const beginner=root.StudySaaBeginner, feedback=target.closest('#feedback');
+    const activeVerdict=()=>!feedback?.hidden&&['right','wrong'].includes(feedback?.dataset.outcome);
+    if(!saaBeginnerFailed||!beginner?.select||root.location?.pathname.split('/').at(-1)!=='practice.html'||
+       target.id!=='qa-answer-content'||!feedback?.closest('#round-question')||!activeVerdict()||
+       row.reviewRevision!==reviewFingerprint(q))return;
+    const notice=document.createElement('div');
+    notice.className='qa-saa-example-retry';
+    const status=document.createElement('p');
+    status.setAttribute('role','status');
+    status.textContent='零基础示例暂未载入，已有解析仍可看。';
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.className='qa-plain-jump';
+    retry.textContent='重试零基础示例';
+    notice.append(status,retry);
+    shortcut.after(notice);
+    let loading=false;
+    const stillHere=()=>notice.isConnected&&activeVerdict()&&isCurrent()&&matches(q,row,'saa')&&
+      row.reviewRevision===reviewFingerprint(q);
+    retry.addEventListener('click',async()=>{
+      if(loading||!stillHere())return;
+      loading=true;
+      // Keep the current keyboard focus and deduplicate via the existing loader.
+      retry.setAttribute('aria-disabled','true');
+      status.textContent='正在重试零基础示例…';
+      const book=await beginner.load().catch(()=>null);
+      saaBeginnerFailed=book===null;
+      if(!stillHere())return;
+      loading=false;
+      if(!book){
+        status.textContent='零基础示例还没载入。可继续查看已有解析，或再试一次。';
+        retry.removeAttribute('aria-disabled');
+        return;
+      }
+      const focus=document.activeElement, followingRetry=focus===retry;
+      const usingPlain=focus===shortcut||content.contains(focus);
+      const heldPosition=!followingRetry&&target.contains(focus)?focus.getBoundingClientRect():null;
+      if(!beginner.select(q,row,book)?.walk||!beginner.render(target,q,row)){
+        status.textContent='这道题的零基础示例暂不可用，仍可查看已有解析。';
+        if(followingRetry){status.tabIndex=-1;status.focus({preventScroll:true});}
+        retry.remove();
+        return;
+      }
+      notice.remove();
+      // Don't remove the plain explanation while the learner is using it.
+      if(!usingPlain){content.remove();shortcut.remove();}
+      if(followingRetry){
+        const heading=target.querySelector(':scope > .qa-learning > h3');
+        const professional=target.querySelector(':scope > .qa-beginner-professional');
+        if(professional)professional.open=false;
+        if(heading){
+          heading.tabIndex=-1;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'nearest'});
+        }
+      }else if(heldPosition&&heldPosition.top<root.innerHeight&&heldPosition.bottom>0&&document.activeElement===focus){
+        // The new lesson is inserted above the existing explanations.
+        const delta=focus.getBoundingClientRect().top-heldPosition.top;
+        if(Math.abs(delta)>1)root.scrollBy({top:delta,behavior:'instant'});
+      }
+    });
+  }
   function add(target,q){
     const token={}, overview=target.firstElementChild;
     targets.set(target,token);
@@ -95,7 +161,8 @@
     if(!course)return;
     void bank(course).then(entries=>{
       const row=entries&&Object.hasOwn(entries,q.id)?entries[q.id]:null;
-      if(targets.get(target)!==token||!target.isConnected||target.firstElementChild!==overview||!matches(q,row,course))return;
+      const isCurrent=()=>targets.get(target)===token&&target.isConnected&&target.firstElementChild===overview;
+      if(!isCurrent()||!matches(q,row,course))return;
       if(course==='saa'&&root.StudySaaBeginner?.render(target,q,row))return;
       if(course!=='saa'&&validExample(row.example)&&root.StudyQaExplanation?.introduce?.(
         target,q,row,{worked:exampleCard(row.example),context:row.scene}))return;
@@ -126,6 +193,7 @@
         summary.scrollIntoView({block:'start'});
       });
       if(overview)overview.after(shortcut);
+      if(course==='saa')explainSaaRetry(target,q,row,isCurrent,content,shortcut);
     });
   }
   const api=Object.freeze({add,fingerprint,reviewFingerprint,isSaa,isFor,validCopy,validExample,courseOf,matches,displayFor,display,loadSaa,loadCourse});
