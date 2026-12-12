@@ -95,14 +95,17 @@
   const ordered = rows => [...rows].sort((a,b) => a.answered_at.localeCompare(b.answered_at) || a.attempt_id.localeCompare(b.attempt_id));
   const latest = () => new Map(ordered(state.data).filter(a => byId.has(a.question_id)).map(a => [a.question_id, a]));
   const isCorrect = (q, a) => q.correct.length === a.length && q.correct.every(x => a.includes(x));
-  function renderStats() {
+  function renderStats(eligible) {
     const current = latest();
     const correct = [...current].filter(([id,a]) => isCorrect(byId.get(id), a.selected)).length;
+    const wrongCount=current.size-correct;
+    const emptyWrongScope=wrongCount && catalogReady && authReady && onlinePracticeBank &&
+      el('catalog-type').value!=='all' && el('filter').value==='wrong' && (eligible??filteredRange().length)===0;
     const wrongAction=el('practice-wrong');
     if (wrongAction && catalogReady && authReady) {
-      const wrongCount=current.size-correct;
       wrongAction.disabled=!wrongCount;
-      wrongAction.textContent=wrongCount ? '错题练习（'+wrongCount+'）' : '暂无错题';
+      wrongAction.textContent=wrongCount
+        ? (emptyWrongScope?'本课全部错题':'错题练习')+'（'+wrongCount+'）' : '暂无错题';
     }
     const archived = new Set(state.data.map(a=>a.question_id).filter(id=>
       !byId.has(id) && (archive.has(id) || (!study && saaCatalogOnline && archivedSaaIds.has(id))))).size;
@@ -116,6 +119,7 @@
       historical.hidden = !archived;
       historical.textContent = archived ? `已保留下架题目的 ${archived} 条作答。` : '';
     }
+    return emptyWrongScope;
   }
   function addedScenario(q) {
     return q.category === 'scenario' && q.id >= 'saa-v1-052' && q.id <= 'saa-v1-083';
@@ -222,8 +226,8 @@
   }
   function updateAvailability(revealScope=false) {
     if (!catalogReady || !authReady) return;
-    renderStats();
     const eligible=filteredRange().length;
+    const emptyWrongScope=renderStats(eligible);
     const n=Math.min(roundSize,eligible);
     renderEligibleCount(eligible);
     const guideSelection=el('saa-guide-selection');
@@ -262,13 +266,15 @@
     const scopeMissing=missingSourceTask && new URLSearchParams(location.search).get('set')===originKey;
     if (scopeMissing) start.setAttribute('aria-describedby','round-range');
     else start.removeAttribute('aria-describedby');
+    const emptyScopeHasQuestions=n===0 && bank.some(q=>matchesGroup(q,categorySelect.value));
     el('round-range').textContent=unavailable ? '未完成的一轮有题目暂时无法加载，进度已保留。请刷新页面重试。'
       : scopeMissing ? '原考纲任务未载入。当前是普通练习，不限定在原任务；可刷新重试或返回考纲。'
       : activeRound ? `本轮 ${activeRound.ids.length} 题。切换范围会保留这轮进度。`
       : !window.StudyPracticeSampler ? '抽题组件没载入，请刷新页面。'
-      : n===0 && guideGroups.has(el('catalog-type').value) &&
-        !bank.some(q=>matchesGroup(q,el('catalog-type').value))
+      : n===0 && guideGroups.has(categorySelect.value) && !emptyScopeHasQuestions
         ? '本次未加载此考点的代表题，可以刷新重试或返回考纲。'
+      : emptyScopeHasQuestions && emptyWrongScope
+        ? '当前范围没有错题。可把作答状态改为「不限状态」。'
       : n===0 ? '当前筛选没有题目，试试切换题库或作答状态。'
       : n<roundSize ? `这个范围只有 ${n} 道符合条件的题，本轮按 ${n} 题计分。`
       : '每轮随机抽 20 题，不重复，优先抽常错和少做的题。';
