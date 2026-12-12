@@ -84,7 +84,8 @@ html body.study-reader:is(.saa-course-page,.lab-page) {
 }
 .study-reader .reader-side-links a:hover, .study-reader .reader-reference-nav a:hover { text-decoration: underline; }
 .study-reader .reader-layout {
-  display: grid; grid-template-columns: minmax(13rem,15.5rem) minmax(0,1fr);
+  /* Enlarged type must not let the chapter rail outrun the reading column. */
+  display: grid; grid-template-columns: min(15.5rem,28%) minmax(0,1fr);
   gap: clamp(1rem,2.7vw,2rem); align-items: start; margin-top: 0;
 }
 .study-reader :is(.saa-aside,.lab-side).reader-aside {
@@ -109,6 +110,7 @@ html body.study-reader:is(.saa-course-page,.lab-page) {
 .study-reader .reader-progress a { color: var(--reader-accent); padding: .3rem 0; font-weight: 650; }
 .study-reader .reader-outline { margin: 0; }
 .study-reader .reader-outline > summary {
+  display: flow-root list-item; /* Keep a wrapped chapter count inside its own heading. */
   color: var(--reader-ink); padding: .5rem .6rem; min-height: 44px; cursor: pointer;
   font-size: .88rem; font-weight: 740; border-top: 1px solid var(--reader-line);
 }
