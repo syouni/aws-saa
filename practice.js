@@ -407,8 +407,10 @@
     destination.focus({preventScroll:true});
     destination.scrollIntoView({block:'start'});
   });
-  function renderPracticeExplanation(target,q,selected) {
+  function renderPracticeExplanation(target,q,selected,showOfficialTabHint=true) {
     window.StudyQaExplanation.render(target,q,selected);
+    const source=modernPractice && showOfficialTabHint && target.querySelector('a.qa-source[target="_blank"]');
+    if(source)source.textContent='AWS 官方文档 · 新标签页';
     const terms=target.querySelector(':scope > .qa-terms');
     if(!modernPractice || !terms)return;
     // A separate tab leaves this answer, and any other draft or open review,
@@ -659,7 +661,7 @@
       item.addEventListener('toggle',()=>{
         if(!item.open || item.querySelector('.qa-explanation'))return;
         const content=document.createElement('div');content.className='qa-explanation';
-        renderPracticeExplanation(content,q,answer.selected);item.append(content);
+        renderPracticeExplanation(content,q,answer.selected,!answer.correct && byId.has(q.id));item.append(content);
       });
       li.append(item);list.append(li);
     };
