@@ -39,7 +39,8 @@
     }
     return course;
   }
-  const lookupText = text => text.normalize('NFKC').toLowerCase();
+  const lookupText = window.StudyGlossary?.normalize || (text => text.normalize('NFKC').toLowerCase());
+  const termAnchor = /^#term-[a-z0-9]+(?:-[a-z0-9]+)*$/;
   async function loadGlossary(vm) {
     try {
       const response = await fetch('./study-glossary.json?v=2');
@@ -48,7 +49,13 @@
       if (!Array.isArray(glossary) || !glossary.length ||
           !glossary.every(row => row && [row.term,row.full,row.zh,row.use].every(goodText)) ||
           new Set(glossary.map(row => row.term)).size !== glossary.length) throw Error('Invalid glossary.');
-      vm.terms = glossary;
+      const anchored = glossary.map(({term,full,zh,use})=>({
+        term,full,zh,use,anchor:window.StudyGlossary?.termId(term)||null
+      }));
+      // Only validated, unique glossary codes can become document IDs. A
+      // malformed future manifest must not hide its readable definitions.
+      const unique = anchored.every(row=>row.anchor) && new Set(anchored.map(row=>row.anchor)).size===anchored.length;
+      vm.terms = unique ? anchored : anchored.map(row=>({...row,anchor:null}));
       vm.glossaryState = 'ready';
     } catch {
       vm.glossaryState = 'failed';
@@ -70,9 +77,10 @@
       if (!approved.length) return;
       // The glossary follows resources; don't push a visible search field down
       // when a late resource response makes the preceding section taller.
-      const search=byId('glossary-search');
       const reference=byId('glossary');
-      const marker=search===document.activeElement ? search : reference;
+      const focus=document.activeElement;
+      const target=termAnchor.test(location.hash) ? byId(location.hash.slice(1)) : null;
+      const marker=reference?.contains(focus) ? focus : reference?.contains(target) ? target : reference;
       const before=marker?.getBoundingClientRect();
       const preserve=before && before.top<innerHeight && before.bottom>0;
       vm.resources=approved;
@@ -115,7 +123,12 @@
         methods:{
           clearTermSearch(){
             this.termQuery='';
-            byId('glossary-search')?.focus();
+            byId('glossary-search')?.focus({preventScroll:true});
+          },
+          clearTermOnEscape(event){
+            if (event.isComposing || !this.termQuery) return;
+            event.preventDefault();
+            this.clearTermSearch();
           },
           toggleRead(id){ reading?.toggle(id); }
         }
@@ -134,7 +147,22 @@
       const initialAnchor=location.hash;
       const glossaryReady=loadGlossary(vm);
       const resourceReady=loadResources(vm);
-      if(initialAnchor === '#glossary' || initialAnchor === '#resources') {
+      async function revealTerm(hash,stillCurrent) {
+        await glossaryReady;
+        if (!stillCurrent() || !vm.terms.some(row=>'#'+row.anchor===hash)) return;
+        const id=hash.slice(1);
+        if (!byId(id)) {
+          // A direct term link can name an entry hidden by the current query.
+          vm.termQuery='';
+          await window.Vue.nextTick();
+        }
+        if (stillCurrent()) byId(id)?.scrollIntoView({block:'start',behavior:'instant'});
+      }
+      addEventListener('hashchange',()=>{
+        const hash=location.hash;
+        if (termAnchor.test(hash)) void revealTerm(hash,()=>location.hash===hash);
+      });
+      if(initialAnchor === '#glossary' || initialAnchor === '#resources' || termAnchor.test(initialAnchor)) {
         const interaction=new AbortController();
         let moved=false;
         for (const event of ['wheel','touchmove','pointerdown','keydown']) {
@@ -145,12 +173,16 @@
             byId(initialAnchor.slice(1))?.scrollIntoView({block:'start',behavior:'instant'});
           }
         };
-        requestAnimationFrame(reveal);
-        const layoutReady=initialAnchor==='#glossary' ? Promise.all([glossaryReady,resourceReady]) : resourceReady;
-        void layoutReady.then(async()=>{
-          await window.Vue.nextTick();
-          requestAnimationFrame(()=>{reveal();interaction.abort();});
-        });
+        if (termAnchor.test(initialAnchor)) {
+          void revealTerm(initialAnchor,()=>!moved && location.hash===initialAnchor).finally(()=>interaction.abort());
+        } else {
+          requestAnimationFrame(reveal);
+          const layoutReady=initialAnchor==='#glossary' ? Promise.all([glossaryReady,resourceReady]) : resourceReady;
+          void layoutReady.then(async()=>{
+            await window.Vue.nextTick();
+            requestAnimationFrame(()=>{reveal();interaction.abort();});
+          });
+        }
       } else if(initialAnchor === '#chapters' || initialAnchor.startsWith('#section-')) {
         requestAnimationFrame(()=>{if(location.hash===initialAnchor)byId(initialAnchor.slice(1))?.scrollIntoView();});
       }

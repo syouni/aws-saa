@@ -341,3 +341,34 @@ body.study-reader {
 }
 .study-reader .saa-chapter-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 .study-reader .saa-chapter-actions .saa-mark { margin: 0; }
+
+/* Stable one-row glossary search: the clear button doesn't resize the field. */
+.study-reader .reader-article .reader-term-controls {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-inline-size: 29rem;
+}
+.study-reader .reader-article .reader-term-controls input {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  width: auto;
+  min-height: 44px;
+  font-size: 16px;
+}
+.study-reader .reader-term-controls input::-webkit-search-cancel-button { display: none; }
+.study-reader .reader-article .reader-term-controls button {
+  min-height: 44px;
+  padding: .35rem .7rem;
+  border: 1px solid var(--reader-line);
+  border-radius: 4px;
+  background: var(--reader-surface);
+  color: var(--reader-accent);
+  font: inherit;
+  white-space: nowrap;
+}
+.study-reader .reader-article .reader-term-controls button:disabled {
+  color: var(--reader-muted); opacity: .72; cursor: default;
+}
+.study-reader .reader-article .lab-glossary-card[id] { scroll-margin-block-start: calc(var(--sd-sticky-top,1rem) + .4rem); }
+.study-reader .reader-article .lab-glossary-card:target { background: var(--reader-wash); }

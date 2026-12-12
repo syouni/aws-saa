@@ -72,7 +72,7 @@
   function renderCurrentView() {
     const hash = location.hash.slice(1);
     const section = hash === 'resources' ? 'resources' :
-      hash === 'glossary' || (slug === 'saa' && /^term-[a-z0-9-]+$/.test(hash) && document.getElementById(hash)) ? 'glossary' : '';
+      hash === 'glossary' || (/^term-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(hash) && (slug !== 'saa' || document.getElementById(hash))) ? 'glossary' : '';
     const current = mode === 'learn' && section ? section : mode;
     // Keep the current view when changing exams; mock is only available for SAA.
     for (const [key, node] of examLinks) {

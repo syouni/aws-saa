@@ -4,7 +4,8 @@
   const input = document.getElementById('saa-term-query');
   const count = document.getElementById('saa-term-count');
   if (!list || !input || !count) return;
-  const norm = text => text.normalize('NFKC').toLowerCase();
+  const clear = document.getElementById('saa-term-clear');
+  const norm = window.StudyGlossary?.normalize || (text => text.normalize('NFKC').toLowerCase());
   const groups = [...list.querySelectorAll('.term-group')].map(group => ({
     group,
     terms: [...group.querySelectorAll('.terms > div')].map(term => ({
@@ -14,6 +15,7 @@
   const total = groups.reduce((n, { terms }) => n + terms.length, 0);
   const update = () => {
     const query = norm(input.value.trim()).split(/\s+/).filter(Boolean);
+    if (clear)clear.disabled=!input.value;
     let visible = 0;
     for (const {group, terms} of groups) {
       let matches = 0;
@@ -27,7 +29,18 @@
     }
     count.textContent = visible ? '显示 '+visible+' / '+total+' 项' : '没有匹配的术语，试试更短的关键词。';
   };
-  input.addEventListener('input', update);
+  const reset = () => {
+    input.value='';
+    update();
+    input.focus({preventScroll:true});
+  };
+  clear?.addEventListener('click',reset);
+  input.addEventListener('input',update);
+  input.addEventListener('keydown',event=>{
+    if (event.key!=='Escape'||event.isComposing||!input.value) return;
+    event.preventDefault();
+    reset();
+  });
   addEventListener('hashchange', () => {
     const id = location.hash.slice(1);
     const destination = document.getElementById(id);
