@@ -1,6 +1,8 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const {merge}=require('../scripts/prepare-track-examples.cjs');
 const {fingerprint,validExample}=require('../saa-plain.js');
 const q={id:'dva-v1-680',correct:[0],prompt:'题干',choices:['甲','乙','丙','丁']};
@@ -20,7 +22,9 @@ test('worked examples are attached to exact questions, without rewriting the ori
   assert.equal(validExample({...example,steps:['Input','Different']}),false);
 });
 test('published worked examples cover the chosen scopes without dropping other explanations',()=>{
-  for(const [slug,count,id,pattern] of [["dva",31,998,/SNS.*SQS/],["sap",28,954,/PrivateLink.*私有入口/],["dop",40,992,/Fargate.*Step Functions/]]){
+  for(const [slug,id,pattern] of [["dva",998,/SNS.*SQS/],["sap",954,/PrivateLink.*私有入口/],["dop",992,/Fargate.*Step Functions/]]){
+    const source=fs.readFileSync(path.join(__dirname,"../scripts/editorial/"+slug+"-examples.txt"),"utf8");
+    const count=source.split(/\r?\n/).filter(line=>/^\d{3}\|/.test(line)).length;
     const {entries}=require('../'+slug+'-plain-explanations.json');
     assert.equal(Object.keys(entries).length,500);
     assert.equal(Object.values(entries).filter(q=>q.example).length,count);
