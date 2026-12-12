@@ -87,13 +87,14 @@ test('reviewed lessons open with the service that solves the stated problem',()=
     ['749',/CloudFront 看图/,/限定文件位置/],
     ['539',/Athena.*Quick Sight/,/东京店.*折线图.*图表随之更新/],
     ['806',/Athena 查旧日志/,/原日志继续放在原桶/],
-    ['764',/Network Firewall/,/回复也走同一检查路径/],
+    ['764',/有状态检查/,/去程和回程.*同一条连接固定经过同一可用区内的检查端点/],
   ]){
     const entry=lesson(id);
     assert.equal(entry.cards.length,1,id);
     assert.match(entry.cards[0].title,concept);
     assert.match(entry.walk.join(' '),detail);
   }
+  assert.match(lesson('764').cards[0].what,/Network Firewall.*有状态/);
 });
 
 test('async lessons distinguish acceptance, storage, execution and replay',()=>{

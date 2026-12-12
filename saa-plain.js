@@ -28,7 +28,7 @@
   let detailsId=0;
   function bank(course){
     if(!pending.has(course)){
-      const p=fetch('./'+course+'-plain-explanations.json?v=20261212-review'+(course==='saa'?'-saa-004':''),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
+      const p=fetch('./'+course+'-plain-explanations.json?v=20261212-review'+(course==='saa'?'-saa-005':''),{cache:'no-cache',signal:AbortSignal.timeout(6000)})
         .then(r=>{if(!r.ok)throw Error('Plain explanations unavailable');return r.json();})
         .then(value=>{
           if(value?.version!==1||(course!=='saa'&&value.track!==course)||

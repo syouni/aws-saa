@@ -1,44 +1,43 @@
 # Pin central concepts where the narrowest card would only explain a secondary concern.
 028 621|ECS、Fargate 和任务角色|IAM 角色与临时凭证
 029 748 789|S3 网关端点与接口端点|S3：存对象与控制入口
-030 603 747 750|CloudFront 私有内容和签名
-031 742 803|IAM Identity Center、Organizations 与权限上限
+030 603|CloudFront 私有内容和签名
+031 803|IAM Identity Center、Organizations 与权限上限
 033 794 815|S3 预签名链接
-034 757 766 793|WAF、Shield 与网络防火墙
+034 793|WAF、Shield 与网络防火墙
 036 606 870|可用区、区域与灾备
 037 831 984|SQS：先存任务，后做事
 047 863 979|计算费用：按需、承诺、Spot 与容量预留
-752 792|Systems Manager 与私网运维
-759 761 795 797|Cognito、令牌与 API 授权
-780 785|S3 审计与文件完整性
-624 783|GuardDuty、Macie、Inspector 与 Security Hub
+792|Systems Manager 与私网运维
+795 797|Cognito、令牌与 API 授权
+624|GuardDuty、Macie、Inspector 与 Security Hub
 836 857 858|Step Functions：给多步骤任务做流程表
 674 703 825 826 909 910|RDS 只读副本、Aurora 与读写入口
 845 850 886 968|AWS Backup 与不可随意删除的备份
-675 769 800 828 972|S3 版本、保留与 Object Lock
+675 800 828 972|S3 版本、保留与 Object Lock
 817 918 926|Lambda：有活时才跑一段代码
 808|数据库连接、缓存与只读扩展
 951 952 965 998|Athena：用 SQL 查存放在 S3 的文件
 880 881 894 895 959|EFS、FSx 与访问协议
 668 912 913 949 950 992 993|ElastiCache、DAX 与 MemoryDB
-051 626 773 960 963|EBS：电脑的盘、IOPS 与吞吐
+051 626 960 963|EBS：电脑的盘、IOPS 与吞吐
 629 876|EC2 与自动扩缩
 947|Aurora Serverless v2、ACU 与暂停
 841 866|CloudWatch、链路追踪与故障演练
-630 745 784|共享责任与多账号基线
+630|共享责任与多账号基线
 706 734 916 955 999|Redshift、并行分析与看板
 816 827 851 871 872 873 882 883|PITR、时间目标与切流前对账
 904 905 908 990 991|DynamoDB：按键取数据
 633 735 900 901 938 939|CloudFront 缓存键、回源和版本
 744 790 791 798 801 804|跨账号、跨租户与最小权限
 682 683 888|EventBridge 的规则、归档与重放
-768 788 810|安全组、网络 ACL 与流日志
-770 771 772 774 778 779 799 805 842|KMS、密钥与信封加密
+788 810|安全组、网络 ACL 与流日志
+799 805 842|KMS、密钥与信封加密
 710 921|SQS FIFO、顺序与接收重试
 834 837 839 840 877 887 889 890|暂存待发事件与分工隔离
 686 899 902 936|全球接入：加速器、CDN 与延迟路由
-775 807 813 944|ACM、TLS 与证书
-756 868|VPC DNS 与 Route 53 Resolver
+807 813 944|ACM、TLS 与证书
+868|VPC DNS 与 Route 53 Resolver
 855 856 925|EKS 与 Kubernetes：容器怎么摆、机器怎么加
 885 924 929 978 980|ECS、Fargate 和任务角色
 080|S3 网关端点与接口端点|VPC、子网与路由表
@@ -46,9 +45,8 @@
 864 987|本地临时盘与外部进度
 601|AWS RAM 与可用区 ID
 605|S3 所有权、访问点与阻止公开
-765|CloudTrail、Flow Logs、Traffic Mirroring
 961 967|Requester Pays 与 S3 Inventory
-865 884 977 989|AWS 区域配额和实际可用容量
+865 977 989|AWS 区域配额和实际可用容量
 937 941|HTTP 保持连接与 NLB 穿透加密
 713 822|EC2 预热池：忙起来之前准备机器
 861|SQS：先存任务，后做事|队列拥堵、并发与下游保护
@@ -70,7 +68,6 @@
 838|CloudFront 源站故障转移
 997|Athena：少读文件，限制一条查询的扫描量
 806|CloudTrail 记操作，Athena 查旧日志
-764|Transit Gateway 转送，Network Firewall 检查
 670|EFS Regional：不同机房共用一套目录
 671|EFS 跨区复制：准备只读的异地副本
 982|计算费用：按需、承诺、Spot 与容量预留|EC2 与自动扩缩
@@ -79,7 +76,6 @@
 676|S3 复制：还有多少没复制，哪些失败了
 681|S3 发通知，Lambda 失败目的地留完整记录
 709|别让队列同时启动超过 30 个请求
-781|GuardDuty 发现风险，EventBridge 挑出交给工单的事件
 829|同一条订单通知，只补送失败的那一份
 830|坏文件从普通队伍移走，修好再排队
 833|保持同一个事件入口，主区域坏了换投备区
@@ -116,7 +112,6 @@
 557|NAT 与访问互联网
 623|CI 联合登录、IMDS 与角色传递|Systems Manager 与私网运维
 741|共享责任与多账号基线|IAM Identity Center、Organizations 与权限上限
-751|ACM、TLS 与证书|DNSSEC、CORS 与协议校验
 819|EC2 与自动扩缩|静态预留、分区和故障半径
 854|静态预留、分区和故障半径|ELB：ALB、NLB 和后端健康
 862|暂存待发事件与分工隔离|静态预留、分区和故障半径
@@ -143,7 +138,6 @@
 664|S3 审计与文件完整性
 665|AWS Backup 与不可随意删除的备份
 755|PrivateLink 与私有 API|安全组、网络 ACL 与流日志
-767|安全组、网络 ACL 与流日志|RDS：关系库与 Multi-AZ
 814|DynamoDB：按键取数据|跨账号、跨租户与最小权限
 848|NAT 与访问互联网|静态预留、分区和故障半径
 867|Direct Connect、VPN 与 Transit Gateway|静态预留、分区和故障半径
@@ -159,9 +153,24 @@
 721|S3 版本、保留与 Object Lock
 726|队列拥堵、并发与下游保护|SQS：先存任务，后做事
 560|API Gateway、配额与调用控制|Lambda：有活时才跑一段代码
-758|Cognito、令牌与 API 授权
-776|Secrets Manager 与 Parameter Store|RDS：关系库与 Multi-AZ
-777|Secrets Manager 与 Parameter Store|RDS：关系库与 Multi-AZ
 809|Secrets Manager 与 Parameter Store|RDS：关系库与 Multi-AZ
 958|S3 存储层、生命周期与归档取回|选存储：对象、磁盘和共享文件夹
 995|数据迁移：DMS、转换与校验|S3 存储层、生命周期与归档取回
+751|ACM、TLS 与证书
+752|Systems Manager 与私网运维
+756|VPC DNS 与 Route 53 Resolver
+758|API Gateway、配额与调用控制
+760|PrivateLink 与私有 API
+775|ACM、TLS 与证书
+777|Secrets Manager 与 Parameter Store
+778|KMS、密钥与信封加密
+779|KMS、密钥与信封加密|S3：存对象与控制入口
+781|GuardDuty 发现风险，EventBridge 挑出交给工单的事件
+782|CloudTrail、Config 与安全发现
+783|GuardDuty、Macie、Inspector 与 Security Hub
+785|S3 审计与文件完整性
+786|S3 所有权、访问点与阻止公开
+796|CI 联合登录、IMDS 与角色传递|跨账号、跨租户与最小权限
+802|CI 联合登录、IMDS 与角色传递|CloudTrail、Config 与安全发现
+875|AWS Backup 与不可随意删除的备份|蓝绿发布、回滚与配置开关
+884|AWS 区域配额和实际可用容量|静态预留、分区和故障半径
