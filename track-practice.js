@@ -74,7 +74,7 @@
       });
       // The same engine, session and progress keys are used at both legacy and new URLs.
       const engine = document.createElement('script');
-      engine.src = './practice.js?v=58';
+      engine.src = './practice.js?v=59';
       engine.onerror = () => {
         const range = byId('round-range'), start = byId('round-start'), status = byId('catalog-status');
         if(range) range.textContent = '练习组件没载入。请刷新重试，也可先点上方「教程」。';

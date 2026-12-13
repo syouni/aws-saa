@@ -728,7 +728,13 @@
     for(const [i,record] of sorted.slice(0,historyLimit).entries()) {
       const when=dateLabel.format(new Date(record.completed_at));
       const category=categoryLabel(record.category), filter=rangeNames[record.filter_mode];
-      const range=category===filter?category:category+' · '+filter;
+      const chapter=modernPractice && !study && category===record.category && category.startsWith('chapter-')
+        ? window.StudySaaChapters?.lookup(category.slice('chapter-'.length)) : null;
+      const scope=chapter?.group===record.category ? '章节相关题：'+chapter.title : category;
+      // A known question subset can include every answer status without being the entire catalog.
+      const status=modernPractice && record.filter_mode==='all' && record.category!=='all' && scope!==record.category
+        ? '不限状态' : filter;
+      const range=scope===status?scope:scope+' · '+status;
       const totals=roundTotals(record);
       const signature=JSON.stringify([when,range,totals,record.answers.map(a=>[a.question_id,a.correct,a.selected])]);
       let li=existing.get(record.round_id);
