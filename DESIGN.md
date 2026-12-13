@@ -1,4 +1,4 @@
-# 学习实验室 · 界面设计约定
+# 灰鲸 · 界面设计约定
 
 参考 [GitBook 官网](https://www.gitbook.com/)、[GitBook 文档内页](https://gitbook.com/docs/getting-started/quickstart) 和 [社区收录的 GitBook DESIGN.md](https://getdesign.md/gitbook/design-md)。借鉴信息层级和色彩节奏，不使用品牌标识、字体文件、插图或文案。
 

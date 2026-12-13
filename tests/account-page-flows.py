@@ -91,7 +91,7 @@ def exercise(browser,width,scheme):
         page.reload()
         expect(page.get_by_role('button',name='退出登录')).to_be_visible()
         page.goto(origin+'account.html?'+urlencode({'return':'https://third-party.invalid/collect'}))
-        expect(page.get_by_role('link',name='返回学习实验室',exact=True)).to_have_attribute('href','./')
+        expect(page.get_by_role('link',name='返回灰鲸',exact=True)).to_have_attribute('href','./')
         page.get_by_role('button',name='退出登录').click()
         expect(page.locator('#account-status')).to_have_text('已退出登录。')
         expect(page.get_by_role('heading',name='登录')).to_be_focused()

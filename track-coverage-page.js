@@ -16,7 +16,7 @@
   }
   const practice='./track-practice.html?course='+slug;
   by('coverage-exam').textContent=exam.code+' · 公开考纲';
-  document.title=exam.code+' 考纲与练习覆盖 · 学习实验室';
+  document.title=exam.code+' 考纲与练习覆盖 · 灰鲸';
   by('coverage-practice').href=practice;by('coverage-practice').hidden=false;
   by('coverage-official').href=service.guideURL(slug);by('coverage-official').hidden=false;
   try{

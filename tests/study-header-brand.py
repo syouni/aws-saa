@@ -1,6 +1,7 @@
 """The full header wordmark must not inherit the legacy mini-logo box."""
 import importlib.util
 import os
+import re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -10,7 +11,21 @@ spec.loader.exec_module(loop)
 site=loop.site
 routes=('/saa.html','/index.html','/track.html?course=dva','/track.html?course=sap',
         '/track.html?course=dop','/practice.html','/track-practice.html?course=dva',
-        '/mock.html','/account.html','/saa-coverage.html','/track-coverage.html?course=dva')
+        '/mock.html','/account.html','/saa-coverage.html','/tailwind.html',
+        '/track-practice.html?course=sap','/track-practice.html?course=dop',
+        '/track-coverage.html?course=dva','/track-coverage.html?course=sap',
+        '/track-coverage.html?course=dop')
+
+def expected_title(path):
+    if '?course=' not in path:
+        return re.compile('灰鲸')
+    route, slug = path.split('?course=')
+    code = {'dva':'DVA-C03', 'sap':'SAP-C03', 'dop':'DOP-C02'}[slug]
+    return {
+        '/track.html': f'灰鲸 · {code} · 中文教程',
+        '/track-practice.html': f'灰鲸 · {code} · 刷题',
+        '/track-coverage.html': f'{code} 考纲与练习覆盖 · 灰鲸',
+    }[route]
 
 def verify(browser,width,mode):
     with browser.new_context(viewport={'width':width,'height':850},color_scheme=mode) as ctx:
@@ -18,6 +33,7 @@ def verify(browser,width,mode):
         page=ctx.new_page()
         for path in routes:
             page.goto(site+path)
+            expect(page).to_have_title(expected_title(path))
             brand=page.locator('.study-top .study-brand')
             expect(brand).to_be_visible()
             expect(brand.locator('.study-mark svg')).to_have_count(1)
@@ -32,7 +48,9 @@ def verify(browser,width,mode):
                 fits:chars.left>=r.left-1 && chars.right<=r.right+1 && chars.bottom<=r.bottom+1,
                 width:r.width};
             }""")
-            assert layout['text']=='学习实验室' and layout['background']=='rgba(0, 0, 0, 0)' and layout['fits'] and layout['sameInk'],(path,mode,layout)
+            assert layout['text']=='灰鲸' and layout['background']=='rgba(0, 0, 0, 0)' and layout['fits'] and layout['sameInk'],(path,mode,layout)
+            if path == '/index.html':
+                expect(page.locator('.site-footer strong')).to_have_text('灰鲸')
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),path
         print(f'{width}px {mode}: all {len(routes)} headers display the complete wordmark and only one book mark',flush=True)
 

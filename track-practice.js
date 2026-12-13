@@ -15,7 +15,7 @@
     return;
   }
   const exam = exams[slug];
-  document.title = '学习实验室 · ' + exam.code + ' · 刷题';
+  document.title = '灰鲸 · ' + exam.code + ' · 刷题';
   const code = byId('practice-course-code');
   const name = byId('practice-course-name');
   // During a Pages rollout, a cached earlier shell can request the new loader.

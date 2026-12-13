@@ -243,7 +243,7 @@
         loginHref:'./account.html?mode=login&return='+encodeURIComponent(location.pathname+location.search+location.hash),
         onChange(read,ready){vm.read=read;vm.readingReady=ready;}
       });
-      document.title='学习实验室 · '+course.exam+' · 中文教程';
+      document.title='灰鲸 · '+course.exam+' · 中文教程';
       loading.hidden=true;
       const initialAnchor=location.hash;
       let glossaryReady=loadGlossary(vm);
